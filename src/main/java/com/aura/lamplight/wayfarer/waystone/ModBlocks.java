@@ -24,6 +24,7 @@ public class ModBlocks {
         new WaystoneBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE)
             .noOcclusion()
+            .forceSolidOn()
             .strength(-1.0F, 3600000.0F)
             .pushReaction(PushReaction.BLOCK)
             .sound(SoundType.STONE)

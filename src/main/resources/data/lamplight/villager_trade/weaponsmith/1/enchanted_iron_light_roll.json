@@ -1,0 +1,77 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "gives": {
+    "id": "minecraft:iron_sword"
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.2,
+  "xp": 1,
+  "given_item_modifiers": [
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:iron_dagger",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:iron_rapier",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.333333
+        }
+      ]
+    },
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:iron_chakram",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ]
+    },
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:iron_katana",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "function": "minecraft:enchant_with_levels",
+      "levels": {
+        "type": "minecraft:uniform",
+        "min": 5,
+        "max": 19
+      },
+      "options": "#minecraft:on_traded_equipment",
+      "include_additional_cost_component": true
+    },
+    {
+      "function": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:enchantments": [
+            {}
+          ]
+        }
+      },
+      "on_fail": {
+        "function": "minecraft:discard"
+      }
+    }
+  ]
+}

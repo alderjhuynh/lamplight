@@ -17,6 +17,8 @@ public abstract class AvatarRendererMixin {
         if (avatar instanceof CrowShoulderData data && state instanceof CrowShoulderRenderState crowState) {
             crowState.menagerie$setCrowOnLeftShoulder(data.menagerie$hasCrowOnLeftShoulder());
             crowState.menagerie$setCrowOnRightShoulder(data.menagerie$hasCrowOnRightShoulder());
+            crowState.menagerie$setCrowOnLeftShoulderBaby(data.menagerie$isCrowOnLeftShoulderBaby());
+            crowState.menagerie$setCrowOnRightShoulderBaby(data.menagerie$isCrowOnRightShoulderBaby());
         }
     }
 }

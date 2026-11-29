@@ -28,18 +28,22 @@ public class CrowOnShoulderLayer extends RenderLayer<AvatarRenderState, PlayerMo
             return;
         }
         if (crowState.menagerie$hasCrowOnLeftShoulder()) {
-            submitCrow(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot, true);
+            submitCrow(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot, true,
+                    crowState.menagerie$isCrowOnLeftShoulderBaby());
         }
         if (crowState.menagerie$hasCrowOnRightShoulder()) {
-            submitCrow(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot, false);
+            submitCrow(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot, false,
+                    crowState.menagerie$isCrowOnRightShoulderBaby());
         }
     }
 
     private void submitCrow(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
-            AvatarRenderState playerState, float yRot, float xRot, boolean isLeft) {
+            AvatarRenderState playerState, float yRot, float xRot, boolean isLeft, boolean isBaby) {
         poseStack.pushPose();
-        poseStack.translate(isLeft ? 0.4F : -0.4F, playerState.isCrouching ? -1.3F : -1.5F, 0.0F);
+        this.getParentModel().body.translateAndRotate(poseStack);
+        poseStack.translate(isLeft ? 0.4F : -0.4F, -1.5F, 0.0F);
         CrowRenderState crowState = new CrowRenderState();
+        crowState.isBaby = isBaby;
         crowState.ageInTicks = playerState.ageInTicks;
         crowState.walkAnimationPos = 0.0F;
         crowState.walkAnimationSpeed = 0.0F;

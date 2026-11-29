@@ -13,7 +13,7 @@
       },
       {
         "type": "lamplight:flag",
-        "flag": "using_item"
+        "flag": "using_off_hand"
       }
     ]
   },

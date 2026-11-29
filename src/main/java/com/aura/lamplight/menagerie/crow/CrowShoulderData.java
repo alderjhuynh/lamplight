@@ -5,7 +5,15 @@ public interface CrowShoulderData {
 
     boolean menagerie$hasCrowOnRightShoulder();
 
+    boolean menagerie$isCrowOnLeftShoulderBaby();
+
+    boolean menagerie$isCrowOnRightShoulderBaby();
+
     void menagerie$setCrowOnLeftShoulder(boolean present);
 
     void menagerie$setCrowOnRightShoulder(boolean present);
+
+    void menagerie$setCrowOnLeftShoulderBaby(boolean baby);
+
+    void menagerie$setCrowOnRightShoulderBaby(boolean baby);
 }

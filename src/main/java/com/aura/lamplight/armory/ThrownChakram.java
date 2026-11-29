@@ -304,7 +304,11 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	private void steerHome(final Vec3 ownerCenter, final double distToOwner) {
 		if (distToOwner > 1.0E-4D && this.heading != null) {
 			Vec3 want = ownerCenter.subtract(this.position()).scale(1.0D / distToOwner);
-			this.heading = this.heading.scale(1.0D - RETURN_STEER).add(want.scale(RETURN_STEER)).normalize();
+			if (this.heading.dot(want) <= 0.0D) {
+				this.heading = want;
+			} else {
+				this.heading = this.heading.scale(1.0D - RETURN_STEER).add(want.scale(RETURN_STEER)).normalize();
+			}
 		}
 		this.speed = Math.min(RETURN_MAX_SPEED, this.speed + RETURN_ACCELERATION);
 	}
@@ -490,6 +494,13 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	}
 
 	private void giveBack(final ServerLevel level, final Player player, final ItemStack stack) {
+		if (this.returnSlot == BackSlot.RETURN_SLOT && BackSlotAttachments.getBackStack(player).isEmpty()) {
+			// thrown from the back slot: return it there (single item rule holds,
+			// the slot was emptied by the throw). if something else was put in the
+			// back slot meanwhile, fall through to the regular inventory path.
+			BackSlotAttachments.setBackStack(player, stack);
+			return;
+		}
 		Inventory inventory = player.getInventory();
 		if (this.returnSlot >= 0 && inventory.getItem(this.returnSlot).isEmpty()) {
 			inventory.setItem(this.returnSlot, stack);

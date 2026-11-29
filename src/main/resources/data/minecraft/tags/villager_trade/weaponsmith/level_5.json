@@ -1,0 +1,7 @@
+{
+  "replace": true,
+  "values": [
+    "#minecraft:common_smith/level_5",
+    "lamplight:weaponsmith/5/enchanted_diamond_light_roll"
+  ]
+}

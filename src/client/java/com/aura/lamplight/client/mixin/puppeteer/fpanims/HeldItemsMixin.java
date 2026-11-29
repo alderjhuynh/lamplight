@@ -63,6 +63,7 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SplashPotionItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -73,6 +74,7 @@ import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -1516,6 +1518,14 @@ public abstract class HeldItemsMixin {
                                                     }
 
                                                     BlockEmissionRenderer.renderSingleBlockEmission((BlockState) blockState.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), poseStack, submitNodeCollector, light);
+                                                } else if (blockState.hasProperty(BedBlock.PART)) {
+                                                    Direction connected = BedBlock.getConnectedDirection(blockState);
+                                                    BedPart otherPart = blockState.getValue(BedBlock.PART) == BedPart.FOOT
+                                                        ? BedPart.HEAD : BedPart.FOOT;
+                                                    poseStack.translate(connected.getStepX(), 0.0F, connected.getStepZ());
+                                                    BlockEmissionRenderer.renderSingleBlockEmission(
+                                                        (BlockState) blockState.setValue(BedBlock.PART, otherPart),
+                                                        poseStack, submitNodeCollector, light);
                                                 }
 
                                                 if (blockState.is(FpAnimsTags.CHAINS)) {

@@ -1,0 +1,8 @@
+{
+  "replace": true,
+  "values": [
+    "#minecraft:common_smith/level_1",
+    "lamplight:weaponsmith/1/iron_heavy_roll",
+    "lamplight:weaponsmith/1/enchanted_iron_light_roll"
+  ]
+}

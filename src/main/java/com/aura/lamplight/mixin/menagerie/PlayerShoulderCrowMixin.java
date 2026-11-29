@@ -19,11 +19,19 @@ public abstract class PlayerShoulderCrowMixin implements CrowShoulderData {
     @Unique
     private static final EntityDataAccessor<Boolean> MENAGERIE_CROW_RIGHT =
             SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
+    @Unique
+    private static final EntityDataAccessor<Boolean> MENAGERIE_CROW_LEFT_BABY =
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
+    @Unique
+    private static final EntityDataAccessor<Boolean> MENAGERIE_CROW_RIGHT_BABY =
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void menagerie$defineCrowShoulders(SynchedEntityData.Builder builder, CallbackInfo ci) {
         builder.define(MENAGERIE_CROW_LEFT, false);
         builder.define(MENAGERIE_CROW_RIGHT, false);
+        builder.define(MENAGERIE_CROW_LEFT_BABY, false);
+        builder.define(MENAGERIE_CROW_RIGHT_BABY, false);
     }
 
     @Unique
@@ -42,6 +50,16 @@ public abstract class PlayerShoulderCrowMixin implements CrowShoulderData {
     }
 
     @Override
+    public boolean menagerie$isCrowOnLeftShoulderBaby() {
+        return menagerie$self().getEntityData().get(MENAGERIE_CROW_LEFT_BABY);
+    }
+
+    @Override
+    public boolean menagerie$isCrowOnRightShoulderBaby() {
+        return menagerie$self().getEntityData().get(MENAGERIE_CROW_RIGHT_BABY);
+    }
+
+    @Override
     public void menagerie$setCrowOnLeftShoulder(boolean present) {
         menagerie$self().getEntityData().set(MENAGERIE_CROW_LEFT, present);
     }
@@ -49,5 +67,15 @@ public abstract class PlayerShoulderCrowMixin implements CrowShoulderData {
     @Override
     public void menagerie$setCrowOnRightShoulder(boolean present) {
         menagerie$self().getEntityData().set(MENAGERIE_CROW_RIGHT, present);
+    }
+
+    @Override
+    public void menagerie$setCrowOnLeftShoulderBaby(boolean baby) {
+        menagerie$self().getEntityData().set(MENAGERIE_CROW_LEFT_BABY, baby);
+    }
+
+    @Override
+    public void menagerie$setCrowOnRightShoulderBaby(boolean baby) {
+        menagerie$self().getEntityData().set(MENAGERIE_CROW_RIGHT_BABY, baby);
     }
 }

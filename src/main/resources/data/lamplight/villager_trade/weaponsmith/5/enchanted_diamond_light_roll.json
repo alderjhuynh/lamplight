@@ -1,0 +1,67 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 8
+  },
+  "gives": {
+    "id": "minecraft:diamond_sword"
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.2,
+  "xp": 30,
+  "given_item_modifiers": [
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:diamond_dagger",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:diamond_rapier",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.333333
+        }
+      ]
+    },
+    {
+      "function": "minecraft:set_item",
+      "item": "lamplight:diamond_chakram",
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ]
+    },
+    {
+      "function": "minecraft:enchant_with_levels",
+      "levels": {
+        "type": "minecraft:uniform",
+        "min": 5,
+        "max": 19
+      },
+      "options": "#minecraft:on_traded_equipment",
+      "include_additional_cost_component": true
+    },
+    {
+      "function": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:enchantments": [
+            {}
+          ]
+        }
+      },
+      "on_fail": {
+        "function": "minecraft:discard"
+      }
+    }
+  ]
+}

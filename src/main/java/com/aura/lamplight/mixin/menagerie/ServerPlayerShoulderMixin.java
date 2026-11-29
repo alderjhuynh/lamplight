@@ -11,20 +11,20 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Mirrors the parrot-variant sync: whenever the shoulder NBT changes (mount, dismount/respawn,
- * login, respawn), update the crow flags so clients render the perched crow.
- */
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerShoulderMixin {
     @Inject(method = "setShoulderEntityLeft", at = @At("TAIL"))
     private void menagerie$syncCrowLeft(CompoundTag tag, CallbackInfo ci) {
-        ((CrowShoulderData) this).menagerie$setCrowOnLeftShoulder(isCrowTag(tag));
+        CrowShoulderData data = (CrowShoulderData) this;
+        data.menagerie$setCrowOnLeftShoulder(isCrowTag(tag));
+        data.menagerie$setCrowOnLeftShoulderBaby(isBabyCrowTag(tag));
     }
 
     @Inject(method = "setShoulderEntityRight", at = @At("TAIL"))
     private void menagerie$syncCrowRight(CompoundTag tag, CallbackInfo ci) {
-        ((CrowShoulderData) this).menagerie$setCrowOnRightShoulder(isCrowTag(tag));
+        CrowShoulderData data = (CrowShoulderData) this;
+        data.menagerie$setCrowOnRightShoulder(isCrowTag(tag));
+        data.menagerie$setCrowOnRightShoulderBaby(isBabyCrowTag(tag));
     }
 
     @Unique
@@ -33,5 +33,10 @@ public abstract class ServerPlayerShoulderMixin {
             return false;
         }
         return tag.read("id", EntityType.CODEC).orElse(null) == MenagerieEntities.CROW;
+    }
+
+    @Unique
+    private static boolean isBabyCrowTag(CompoundTag tag) {
+        return isCrowTag(tag) && tag.getIntOr("Age", 0) < 0;
     }
 }

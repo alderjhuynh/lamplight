@@ -1,6 +1,8 @@
 package com.aura.lamplight.mixin.arcanum;
 
 import com.aura.lamplight.arcanum.enchantment.LeechHandler;
+import com.aura.lamplight.armory.BackSlot;
+import com.aura.lamplight.armory.BackSlotAttachments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +29,7 @@ public class TridentLoyaltyMixin {
 
     @Inject(method = "getLoyaltyFromItem", at = @At("HEAD"), cancellable = true, remap = false)
     private void arcanum$alwaysLoyalty(ItemStack stack, CallbackInfoReturnable<Byte> cir) {
-        cir.setReturnValue((byte) 1);
+        cir.setReturnValue((byte) 3);
     }
 
     @Inject(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V", at = @At("TAIL"), remap = false)
@@ -35,9 +37,13 @@ public class TridentLoyaltyMixin {
         if (!(thrower instanceof Player player)) {
             return;
         }
-        this.arcanum$thrownFromSlot = player.getUsedItemHand() == InteractionHand.OFF_HAND
-            ? Inventory.SLOT_OFFHAND
-            : player.getInventory().getSelectedSlot();
+        if (player.getUsedItemHand() == InteractionHand.OFF_HAND) {
+            this.arcanum$thrownFromSlot = Inventory.SLOT_OFFHAND;
+        } else if (BackSlotAttachments.isHolding(player)) {
+            this.arcanum$thrownFromSlot = BackSlot.RETURN_SLOT;
+        } else {
+            this.arcanum$thrownFromSlot = player.getInventory().getSelectedSlot();
+        }
     }
 
     @Inject(method = "tryPickup", at = @At("HEAD"), cancellable = true)
@@ -49,12 +55,15 @@ public class TridentLoyaltyMixin {
         }
         AbstractArrow arrow = (AbstractArrow) self;
         int slot = this.arcanum$thrownFromSlot;
-        if (slot < 0 || self.getOwner() != player || arrow.pickup == AbstractArrow.Pickup.CREATIVE_ONLY) {
+        boolean fromBackSlot = slot == BackSlot.RETURN_SLOT;
+        if ((slot < 0 && !fromBackSlot) || self.getOwner() != player || arrow.pickup == AbstractArrow.Pickup.CREATIVE_ONLY) {
             return;
         }
         Inventory inventory = player.getInventory();
         ItemStack trident = arrow.getPickupItemStackOrigin().copy();
-        if (slot < inventory.getContainerSize() && inventory.getItem(slot).isEmpty()) {
+        if (fromBackSlot && BackSlotAttachments.getBackStack(player).isEmpty()) {
+            BackSlotAttachments.setBackStack(player, trident);
+        } else if (!fromBackSlot && slot < inventory.getContainerSize() && inventory.getItem(slot).isEmpty()) {
             inventory.setItem(slot, trident);
         } else if (!inventory.add(trident)) {
             if (self.level() instanceof ServerLevel server) {
@@ -66,7 +75,7 @@ public class TridentLoyaltyMixin {
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void arcanum$saveThrownFromSlot(ValueOutput output, CallbackInfo ci) {
-        if (this.arcanum$thrownFromSlot >= 0) {
+        if (this.arcanum$thrownFromSlot != -1) {
             output.putInt("ThrownFromSlot", this.arcanum$thrownFromSlot);
         }
     }

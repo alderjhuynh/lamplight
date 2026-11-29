@@ -14,10 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 
-// virtual hand for the back slot (unsheath without removing.)
-// while holding flag is set, getSelectedItem resolves to back-slot stack.
-// since playerequipment resolves the mainhand through here, attack, use,
-// mining speed, and hand renderers operate via the back item. 
 @Mixin(Inventory.class)
 public abstract class InventoryMixin {
 	@Shadow
@@ -29,38 +25,37 @@ public abstract class InventoryMixin {
 		if (!BackSlotAttachments.isHolding(this.player)) {
 			return;
 		}
-		ItemStack back = BackSlotAttachments.getBackStack(this.player);
-		if (back.isEmpty()) {
-			// Broke, consumed, dropped, or moved away: sheathe quietly.
-			BackSlotAttachments.setHolding(this.player, false);
-			return;
-		}
-		cir.setReturnValue(back);
+		cir.setReturnValue(BackSlotAttachments.getBackStack(this.player));
 	}
 
-	// while held, every mainhand-equipment write is directed at the virtual hand
 	@Inject(method = "setSelectedItem", at = @At("HEAD"), cancellable = true)
-	private void armory$protectParkedHand(ItemStack stack, CallbackInfoReturnable<ItemStack> cir) {
+	private void armory$redirectVirtualHandWrite(ItemStack stack, CallbackInfoReturnable<ItemStack> cir) {
 		if (!BackSlotAttachments.isHolding(this.player)) {
 			return;
 		}
-		if (BackSlotAttachments.getBackStack(this.player).isEmpty()) {
+		ItemStack previous = BackSlotAttachments.getBackStack(this.player);
+		if (stack.isEmpty()) {
+			BackSlotAttachments.setBackStack(this.player, ItemStack.EMPTY);
 			BackSlotAttachments.setHolding(this.player, false);
-			return;
+		} else {
+			BackSlotAttachments.setBackStack(this.player, stack);
 		}
-		Inventory self = (Inventory) (Object) this;
-		cir.setReturnValue(self.getItem(self.getSelectedSlot()));
+		cir.setReturnValue(previous);
 	}
 
-	// ticks the wielded back item as the held item
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void armory$tickHeldBackWeapon(CallbackInfo ci) {
-		if (!BackSlotAttachments.isHolding(this.player)) {
-			return;
-		}
 		ItemStack back = BackSlotAttachments.getBackStack(this.player);
 		if (back.isEmpty()) {
-			BackSlotAttachments.setHolding(this.player, false);
+			if (back != ItemStack.EMPTY) {
+				BackSlotAttachments.setBackStack(this.player, ItemStack.EMPTY);
+			}
+			if (BackSlotAttachments.isHolding(this.player)) {
+				BackSlotAttachments.setHolding(this.player, false);
+			}
+			return;
+		}
+		if (!BackSlotAttachments.isHolding(this.player)) {
 			return;
 		}
 		back.inventoryTick(this.player.level(), this.player, EquipmentSlot.MAINHAND);

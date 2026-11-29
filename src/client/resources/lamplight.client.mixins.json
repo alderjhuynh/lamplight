@@ -26,6 +26,8 @@
     "armory.AvatarRendererMixin",
     "armory.CreativeModeInventoryScreenMixin",
     "armory.HudMixin",
+    "armory.MinecraftHotbarSheatheMixin",
+    "armory.AbstractContainerScreenBackSwapMixin",
     "armory.HumanoidModelScythePoseMixin",
     "armory.LocalPlayerDualWieldMixin",
     "armory.ScytheHeldItemDeltaMixin",
@@ -77,6 +79,7 @@
     "puppeteer.HumanoidModelAnimationMixin",
     "puppeteer.AvatarRendererAnimationMixin",
     "puppeteer.ShieldItemModelMixin",
+    "puppeteer.ParrotShoulderAnimationMixin",
     "wayfarer.LevelChunkHookMixin"
   ],
   "injectors": {

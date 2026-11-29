@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 
 public record PlayerFlagCondition(Flag flag, boolean match) implements TriggerCondition {
 
@@ -36,6 +37,8 @@ public record PlayerFlagCondition(Flag flag, boolean match) implements TriggerCo
         FALL_FLYING("fall_flying", p -> p.isFallFlying()),
         CLIMBING("climbing", p -> p.onClimbable()),
         USING_ITEM("using_item", p -> p.isUsingItem()),
+        USING_MAIN_HAND("using_main_hand", p -> p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND),
+        USING_OFF_HAND("using_off_hand", p -> p.isUsingItem() && p.getUsedItemHand() == InteractionHand.OFF_HAND),
         PASSENGER("passenger", p -> p.isPassenger()),
         CRAWLING("crawling", p -> !p.isInWater() && p.isVisuallySwimming());
 

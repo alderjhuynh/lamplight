@@ -18,6 +18,7 @@ import com.aura.lamplight.armory.ArmoryEntityTypes;
 public class ArmoryClient implements ClientModInitializer {
 	private static final boolean ENABLE_TRANSFORM_EDITOR = false;
 	private static final boolean ENABLE_SCYTHE_POSE_EDITOR = false;
+	public static KeyMapping drawSheathKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -39,7 +40,7 @@ public class ArmoryClient implements ClientModInitializer {
 
 		// registerScythePoseEditor(category); // TEMP scythe pose editor 
 
-		KeyMapping drawSheathKey = KeyMappingHelper.registerKeyMapping(
+		drawSheathKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping("key.lamplight.draw_sheath", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(new SelectionDisarmTracker(drawSheathKey));
@@ -69,7 +70,7 @@ public class ArmoryClient implements ClientModInitializer {
 		});
 	}
 
-	// g toggles wielding flag, other hotbar selection changes sheathes. 
+
 	private static final class SelectionDisarmTracker implements ClientTickEvents.EndTick {
 		private final KeyMapping drawSheathKey;
 		private int lastSelected = -1;

@@ -46,6 +46,11 @@ public class Armory implements ModInitializer {
 			});
 		});
 
+		PayloadTypeRegistry.serverboundPlay().register(BackSlotSwapPayload.TYPE, BackSlotSwapPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(BackSlotSwapPayload.TYPE, (payload, context) -> {
+			context.server().execute(() -> BackSlotSwap.handle(context.player(), payload.containerId(), payload.slotIndex()));
+		});
+
 		PayloadTypeRegistry.serverboundPlay().register(ArmorVisibilityTogglePayload.TYPE, ArmorVisibilityTogglePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ArmorVisibilityTogglePayload.TYPE, (payload, context) -> {
 			context.server().execute(() -> {

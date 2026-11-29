@@ -53,7 +53,14 @@ public class ChakramItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 
-		int returnSlot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
+		int returnSlot;
+		if (hand != InteractionHand.MAIN_HAND) {
+			returnSlot = Inventory.SLOT_OFFHAND;
+		} else if (BackSlotAttachments.isHolding(player)) {
+			returnSlot = BackSlot.RETURN_SLOT;
+		} else {
+			returnSlot = player.getInventory().getSelectedSlot();
+		}
 
 		float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 

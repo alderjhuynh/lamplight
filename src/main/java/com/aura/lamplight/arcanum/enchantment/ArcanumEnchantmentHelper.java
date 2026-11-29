@@ -243,10 +243,13 @@ public final class ArcanumEnchantmentHelper {
         if (!getSlotsForItem(target).contains(slot)) {
             return false;
         }
-        if (!isSlotEmpty(target, slot)) {
+        // A filled slot can still accept the enchantment if it is the same enchantment at the
+        // same level, which combines into one level higher (vanilla book behaviour).
+        if (!isSlotEmpty(target, slot) && getResultingLevel(target, enchantHolder, level) < 0) {
             return false;
         }
-        if (ArcanumEnchantmentTags.isCapstone(enchantHolder) && hasCapstone(target)) {
+        if (ArcanumEnchantmentTags.isCapstone(enchantHolder) && hasCapstone(target)
+                && isSlotEmpty(target, slot)) {
             return false;
         }
 
@@ -261,9 +264,25 @@ public final class ArcanumEnchantmentHelper {
         return true;
     }
 
+    public static int getResultingLevel(ItemStack target, Holder<Enchantment> holder, int level) {
+        Optional<SlotType> slotOpt = SlotType.forEnchantment(holder);
+        if (slotOpt.isEmpty()) return -1;
+
+        Optional<Holder<Enchantment>> existing = getEnchantmentInSlot(target, slotOpt.get());
+        if (existing.isEmpty()) return level;
+        if (!existing.get().equals(holder)) return -1;
+
+        int existingLevel = getLevelInSlot(target, slotOpt.get());
+        if (existingLevel != level) return -1;
+
+        int combined = existingLevel + 1;
+        return combined <= holder.value().getMaxLevel() ? combined : -1;
+    }
+
     public static boolean applyEnchantment(ItemStack target, Holder<Enchantment> holder, int level) {
         if (!canApplyEnchantment(target, holder, level)) return false;
-        target.enchant(holder, level);
+        int resulting = getResultingLevel(target, holder, level);
+        target.enchant(holder, resulting < 0 ? level : resulting);
         return true;
     }
 
@@ -285,10 +304,12 @@ public final class ArcanumEnchantmentHelper {
 
             SlotType role = roleOpt.get();
             if (!itemSlots.contains(role)) return false;
-            if (!isSlotEmpty(target, role)) return false;
+
+            boolean combining = !isSlotEmpty(target, role);
+            if (combining && getResultingLevel(target, holder, level) < 0) return false;
             if (!usedSlots.add(role)) return false;
 
-            if (ArcanumEnchantmentTags.isCapstone(holder)) {
+            if (ArcanumEnchantmentTags.isCapstone(holder) && !combining) {
                 capstones++;
                 if (capstones > 1) return false;
             }

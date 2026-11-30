@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 public class ThrownChakramRenderer extends EntityRenderer<ThrownChakram, ThrownChakramRenderState> {
 	private static final float SPIN_OUT = 55.0F;
 	private static final float SPIN_BACK = 80.0F;
+	private static final float SPIN_HOVER = 150.0F;
 	private static final float SCALE = 0.85F;
 
 	private final ItemModelResolver itemModelResolver;
@@ -32,6 +33,7 @@ public class ThrownChakramRenderer extends EntityRenderer<ThrownChakram, ThrownC
 	public void extractRenderState(final ThrownChakram entity, final ThrownChakramRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.returning = entity.isReturning();
+		state.spinning = entity.isSpinning();
 		this.itemModelResolver.updateForNonLiving(state.item, entity.getItem(), ItemDisplayContext.NONE, entity);
 	}
 
@@ -40,7 +42,7 @@ public class ThrownChakramRenderer extends EntityRenderer<ThrownChakram, ThrownC
 			final SubmitNodeCollector collector, final CameraRenderState camera) {
 		poseStack.pushPose();
 		poseStack.translate(0.0F, 0.25F, 0.0F);
-		poseStack.mulPose(Axis.YP.rotationDegrees(state.ageInTicks * (state.returning ? SPIN_BACK : SPIN_OUT)));
+		poseStack.mulPose(Axis.YP.rotationDegrees(state.ageInTicks * (state.spinning ? SPIN_HOVER : state.returning ? SPIN_BACK : SPIN_OUT)));
 		poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
 		poseStack.scale(SCALE, SCALE, SCALE);
 		state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);

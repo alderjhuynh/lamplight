@@ -48,6 +48,12 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> SHROUD = key("shroud");
     public static final ResourceKey<Enchantment> PROVISIONER = key("provisioner");
 
+    // chakram
+    public static final ResourceKey<Enchantment> BUZZSAW = key("buzzsaw");
+    public static final ResourceKey<Enchantment> ACCELERANDO = key("accelerando");
+    public static final ResourceKey<Enchantment> SQUALL = key("squall");
+    public static final ResourceKey<Enchantment> TETHER = key("tether");
+
     private static ResourceKey<Enchantment> key(String path) {
         return ResourceKey.create(Registries.ENCHANTMENT, Arcanum.id(path));
     }

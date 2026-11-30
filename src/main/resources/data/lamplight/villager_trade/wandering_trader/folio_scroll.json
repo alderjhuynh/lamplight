@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": {
+      "type": "minecraft:uniform",
+      "min": 20,
+      "max": 64
+    }
+  },
+  "gives": {
+    "id": "lamplight:blank_scroll"
+  },
+  "given_item_modifiers": [
+    {
+      "function": "lamplight:random_folio_scroll"
+    }
+  ],
+  "max_uses": 1,
+  "reputation_discount": 0.05,
+  "xp": 10
+}

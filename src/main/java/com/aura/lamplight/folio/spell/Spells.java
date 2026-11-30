@@ -1,6 +1,8 @@
 package com.aura.lamplight.folio.spell;
 
 import com.aura.lamplight.folio.Folio;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
@@ -39,6 +41,10 @@ public final class Spells {
 
     public static @Nullable Spell byId(final Identifier id) {
         return BY_ID.get(id);
+    }
+
+    public static Collection<Spell> all() {
+        return Collections.unmodifiableCollection(BY_ID.values());
     }
 
     public static void initialize() {

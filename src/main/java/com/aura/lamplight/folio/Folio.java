@@ -23,6 +23,7 @@ import com.aura.lamplight.folio.spell.Spells;
 import com.aura.lamplight.folio.attribute.FolioAttributes;
 import com.aura.lamplight.folio.particle.ModParticles;
 import com.aura.lamplight.folio.temporal.TemporalFields;
+import com.aura.lamplight.folio.trade.FolioTrades;
 
 public class Folio implements ModInitializer {
 	public static final String MOD_ID = "lamplight";
@@ -56,6 +57,7 @@ public class Folio implements ModInitializer {
 		FolioBossBars.initialize();
 		TemporalFields.initialize();
 		ModItems.initialize();
+		FolioTrades.initialize();
 	}
 
 	public static Identifier id(String path) {

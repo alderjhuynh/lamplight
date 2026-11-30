@@ -48,6 +48,11 @@ public final class SpawnWaystonePlacer {
 	}
 
 	private static void placeAtWorldSpawn(ServerLevel level) {
+		SpawnWaystoneState state = SpawnWaystoneState.get(level);
+		if (state.isPlaced()) {
+			return;
+		}
+
 		List<Holder<Structure>> candidates = new ArrayList<>();
 		level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getTagOrEmpty(WAYSTONE_STRUCTURES).forEach(candidates::add);
 		if (candidates.isEmpty()) {
@@ -59,6 +64,7 @@ public final class SpawnWaystonePlacer {
 		ChunkPos origin = ChunkPos.containing(spawnPos(level));
 		if (waystoneAlreadyPlaced(level, origin, waystoneStructures)) {
 			Vantage.LOGGER.info("A waystone structure was already generated near the world spawn, not placing another");
+			state.markPlaced();
 			return;
 		}
 
@@ -109,6 +115,7 @@ public final class SpawnWaystonePlacer {
 		});
 
 		level.getChunk(origin.x(), origin.z(), ChunkStatus.STRUCTURE_STARTS, true).setStartForStructure(structure, start);
+		state.markPlaced();
 	}
 
 	private static BlockPos spawnPos(ServerLevel level) {
@@ -118,10 +125,7 @@ public final class SpawnWaystonePlacer {
 	private static boolean waystoneAlreadyPlaced(ServerLevel level, ChunkPos origin, Set<Structure> waystoneStructures) {
 		for (int x = origin.x() - 1; x <= origin.x() + 1; x++) {
 			for (int z = origin.z() - 1; z <= origin.z() + 1; z++) {
-				ChunkAccess chunk = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS, false);
-				if (chunk == null) {
-					continue;
-				}
+				ChunkAccess chunk = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS, true);
 				for (var entry : chunk.getAllStarts().entrySet()) {
 					if (waystoneStructures.contains(entry.getKey()) && entry.getValue().isValid()) {
 						return true;

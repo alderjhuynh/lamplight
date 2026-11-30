@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import com.aura.lamplight.arcanum.enchantment.ChakramEnchantments;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,8 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,6 +34,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,10 +82,14 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 
 	public static final ResourceKey<DamageType> CHAKRAM_DAMAGE =
 			ResourceKey.create(Registries.DAMAGE_TYPE, Armory.id("chakram"));
+	public static final ResourceKey<DamageType> CHAKRAM_SPIN_DAMAGE =
+			ResourceKey.create(Registries.DAMAGE_TYPE, Armory.id("chakram_spin"));
 
 	private static final EntityDataAccessor<ItemStack> DATA_ITEM =
 			SynchedEntityData.defineId(ThrownChakram.class, EntityDataSerializers.ITEM_STACK);
 	private static final EntityDataAccessor<Boolean> DATA_RETURNING =
+			SynchedEntityData.defineId(ThrownChakram.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_SPINNING =
 			SynchedEntityData.defineId(ThrownChakram.class, EntityDataSerializers.BOOLEAN);
 
 	private float damage = 5.0F;
@@ -100,6 +104,13 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	private int seekTicks;
 	private int ownerMissingTicks;
 	private final IntOpenHashSet hitThisLeg = new IntOpenHashSet();
+
+	private ChakramEnchantments.Levels levels = ChakramEnchantments.Levels.NONE;
+	private boolean spinUsed;
+	private int spinTicksLeft;
+	private int spinDuration;
+	private @Nullable Vec3 spinAnchor;
+	private int lastBurstTick = -1000;
 
 	public ThrownChakram(final EntityType<? extends ThrownChakram> type, final Level level) {
 		super(type, level);
@@ -120,6 +131,7 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 
 	public void setItem(final ItemStack stack) {
 		this.entityData.set(DATA_ITEM, stack.copyWithCount(1));
+		this.levels = ChakramEnchantments.Levels.of(stack);
 	}
 
 	@Override
@@ -131,10 +143,15 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		return this.entityData.get(DATA_RETURNING);
 	}
 
+	public boolean isSpinning() {
+		return this.entityData.get(DATA_SPINNING);
+	}
+
 	@Override
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		builder.define(DATA_ITEM, new ItemStack(ModItems.DIAMOND_CHAKRAM));
 		builder.define(DATA_RETURNING, false);
+		builder.define(DATA_SPINNING, false);
 	}
 
 	@Override
@@ -149,6 +166,9 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		output.putDouble("Travelled", this.travelled);
 		output.putInt("Bounces", this.bounces);
 		output.putInt("Hits", this.hits);
+		output.putBoolean("SpinUsed", this.spinUsed);
+		output.putInt("SpinTicks", this.spinTicksLeft);
+		output.putInt("SpinDuration", this.spinDuration);
 	}
 
 	@Override
@@ -163,6 +183,10 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		this.travelled = input.getDoubleOr("Travelled", 0.0D);
 		this.bounces = input.getIntOr("Bounces", 0);
 		this.hits = input.getIntOr("Hits", 0);
+		this.spinUsed = input.getBooleanOr("SpinUsed", false);
+		this.spinTicksLeft = input.getIntOr("SpinTicks", 0);
+		this.spinDuration = input.getIntOr("SpinDuration", 0);
+		this.entityData.set(DATA_SPINNING, this.spinTicksLeft > 0);
 	}
 
 	@Override
@@ -174,6 +198,12 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	public boolean canUsePortal(final boolean ignorePassenger) {
 		return false;
 	}
+
+	@Override
+	public boolean ignoreExplosion(final Explosion explosion) {
+		return true;
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
@@ -221,8 +251,19 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 					ArmorySounds.CHAKRAM_WHIRR, SoundSource.PLAYERS, 0.35F, pitch);
 		}
 
-		if (!this.isReturning() && this.shouldTurnAround(owner)) {
-			this.beginReturn(level);
+		if (this.isSpinning()) {
+			this.tickSpin(level, owner);
+			return;
+		}
+
+		if (!this.isReturning()) {
+			boolean atMaxDistance = this.reachedMaxDistance(owner);
+			if (atMaxDistance && this.beginSpin(level, this.position())) {
+				return;
+			}
+			if (atMaxDistance || this.bounces >= MAX_BOUNCES) {
+				this.beginReturn(level);
+			}
 		}
 
 		Vec3 ownerCenter = owner.getBoundingBox().getCenter();
@@ -258,6 +299,14 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 			return;
 		}
 
+		if (this.spinAnchor != null) {
+			Vec3 anchor = this.spinAnchor;
+			this.spinAnchor = null;
+			if (this.beginSpin(level, anchor)) {
+				return;
+			}
+		}
+
 		this.setPos(to);
 		if (!this.isReturning()) {
 			this.travelled += from.distanceTo(to);
@@ -265,7 +314,7 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		this.cutCobwebs(level);
 
 		if (blockHit != null) {
-			this.ricochet(level, blockHit);
+			this.ricochet(level, owner, blockHit);
 		}
 
 		if (this.isReturning() && this.position().distanceTo(ownerCenter) <= CATCH_RADIUS) {
@@ -282,11 +331,67 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		return owner != null && owner.isAlive() && !(owner instanceof ServerPlayer player && player.isSpectator());
 	}
 
-	private boolean shouldTurnAround(final Entity owner) {
-		if (this.travelled >= PATH_BUDGET || this.bounces >= MAX_BOUNCES) {
+	private boolean reachedMaxDistance(final Entity owner) {
+		if (this.travelled >= PATH_BUDGET) {
 			return true;
 		}
 		return this.position().distanceToSqr(owner.getBoundingBox().getCenter()) >= RANGE * RANGE;
+	}
+
+	private boolean canBeginSpin() {
+		return this.levels.buzzsaw() > 0 && !this.spinUsed && !this.isReturning() && !this.isSpinning();
+	}
+
+	private boolean beginSpin(final ServerLevel level, final Vec3 at) {
+		if (!this.canBeginSpin()) {
+			return false;
+		}
+		this.spinUsed = true;
+		this.spinDuration = ChakramEnchantments.buzzsawDurationTicks(this.levels.buzzsaw());
+		this.spinTicksLeft = this.spinDuration;
+		this.entityData.set(DATA_SPINNING, true);
+		this.setPos(at);
+		this.setDeltaMovement(Vec3.ZERO);
+		this.needsSync = true;
+		level.playSound(null, at.x, at.y, at.z, ArmorySounds.CHAKRAM_HIT,
+				SoundSource.PLAYERS, 0.6F, 0.6F);
+		return true;
+	}
+
+	private void tickSpin(final ServerLevel level, final Entity owner) {
+		this.setDeltaMovement(Vec3.ZERO);
+		Vec3 center = this.getBoundingBox().getCenter();
+
+		int elapsed = this.spinDuration - this.spinTicksLeft;
+		if (elapsed % ChakramEnchantments.BUZZSAW_PULSE_INTERVAL_TICKS == 0) {
+			this.spinPulse(level, owner, center);
+		}
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 2, 0.25D, 0.05D, 0.25D, 0.15D);
+
+		if (--this.spinTicksLeft <= 0) {
+			this.endSpin(level);
+		}
+	}
+
+	private void spinPulse(final ServerLevel level, final Entity owner, final Vec3 center) {
+		float radius = ChakramEnchantments.buzzsawRadius(this.levels.buzzsaw());
+		float dealt = ChakramEnchantments.buzzsawPulse(level, this,
+				owner instanceof LivingEntity living ? living : null,
+				center, radius,
+				ChakramEnchantments.buzzsawPulseDamage(this.damage),
+				this.damageSource(level, owner, CHAKRAM_SPIN_DAMAGE),
+				target -> !target.isSpectator() && this.canDamage(target, owner));
+
+		if (dealt > 0.0F) {
+			level.playSound(null, center.x, center.y, center.z, ArmorySounds.CHAKRAM_HIT,
+					SoundSource.PLAYERS, 0.5F, 1.1F + this.random.nextFloat() * 0.2F);
+		}
+	}
+
+	private void endSpin(final ServerLevel level) {
+		this.spinTicksLeft = 0;
+		this.entityData.set(DATA_SPINNING, false);
+		this.beginReturn(level);
 	}
 
 	private void beginReturn(final ServerLevel level) {
@@ -295,6 +400,10 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		this.seekTicks = 0;
 		this.hitThisLeg.clear();
 		this.needsSync = true;
+		Entity tetherOwner = this.getOwner();
+		if (this.levels.tether() > 0 && tetherOwner != null) {
+			ChakramEnchantments.tetherPull(tetherOwner, this.position(), this.levels.tether());
+		}
 		level.playSound(null, this.getX(), this.getY(), this.getZ(),
 				ArmorySounds.CHAKRAM_RETURN, SoundSource.PLAYERS, 0.8F, 1.0F);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + 0.1D, this.getZ(),
@@ -357,17 +466,18 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		return entity instanceof Enemy || (entity instanceof Mob mob && mob.getTarget() == owner);
 	}
 
-	private boolean canSlice(final Entity entity, final Entity owner) {
+	private boolean canDamage(final Entity entity, final Entity owner) {
 		if (!(entity instanceof LivingEntity living) || entity == owner || !living.isAlive()) {
 			return false;
 		}
-		if (this.hitThisLeg.contains(entity.getId()) || !this.canHitEntity(entity)) {
+		if (entity instanceof OwnableEntity ownable && ownable.getOwner() == owner) {
 			return false;
 		}
-		if (entity instanceof OwnableEntity ownable && ownable.getOwner() == owner) {
-			return false; 
-		}
 		return !(entity instanceof Player target && owner instanceof Player thrower && !thrower.canHarmPlayer(target));
+	}
+
+	private boolean canSlice(final Entity entity, final Entity owner) {
+		return this.canDamage(entity, owner) && !this.hitThisLeg.contains(entity.getId()) && this.canHitEntity(entity);
 	}
 
 	private void sliceEntities(final ServerLevel level, final Entity owner, final Vec3 from, final Vec3 to) {
@@ -381,7 +491,7 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		hitList.sort(Comparator.comparingDouble(h -> from.distanceToSqr(h.getLocation())));
 
 		for (EntityHitResult hit : hitList) {
-			if (!this.isAlive()) {
+			if (!this.isAlive() || this.spinAnchor != null) {
 				return;
 			}
 			if (hit.getEntity() instanceof LivingEntity living) {
@@ -391,9 +501,13 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	}
 
 	private DamageSource damageSource(final ServerLevel level, final @Nullable Entity owner) {
+		return this.damageSource(level, owner, CHAKRAM_DAMAGE);
+	}
+
+	private DamageSource damageSource(final ServerLevel level, final @Nullable Entity owner, final ResourceKey<DamageType> key) {
 		Holder.Reference<DamageType> type = level.registryAccess()
 				.lookupOrThrow(Registries.DAMAGE_TYPE)
-				.getOrThrow(CHAKRAM_DAMAGE);
+				.getOrThrow(key);
 		return new DamageSource(type, this, owner);
 	}
 
@@ -414,6 +528,10 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		}
 		this.hits++;
 
+		if (this.spinAnchor == null && this.canBeginSpin()) {
+			this.spinAnchor = at;
+		}
+
 		if (this.heading != null) {
 			float knockback = EnchantmentHelper.modifyKnockback(level, weapon, target, source, HIT_KNOCKBACK);
 			if (knockback > 0.0F) {
@@ -429,7 +547,7 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 				SoundSource.PLAYERS, 0.9F, 0.9F + this.random.nextFloat() * 0.3F);
 	}
 
-	private void ricochet(final ServerLevel level, final BlockHitResult hit) {
+	private void ricochet(final ServerLevel level, final Entity owner, final BlockHitResult hit) {
 		super.onHitBlock(hit);
 
 		Direction face = hit.getDirection();
@@ -450,6 +568,11 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 3, 0.1D, 0.1D, 0.1D, 0.2D);
 		level.playSound(null, p.x, p.y, p.z, ArmorySounds.CHAKRAM_BOUNCE,
 				SoundSource.PLAYERS, 0.9F, 0.9F + 0.08F * Math.min(this.bounces, 6));
+
+		if (this.levels.squall() > 0 && this.tickCount - this.lastBurstTick >= ChakramEnchantments.SQUALL_COOLDOWN_TICKS) {
+			this.lastBurstTick = this.tickCount;
+			ChakramEnchantments.squallBurst(level, owner, p, normal, this.levels.squall());
+		}
 
 		if (this.bounces >= MAX_BOUNCES) {
 			this.beginReturn(level);
@@ -483,7 +606,7 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 
 		if (this.hits > 0 && owner instanceof LivingEntity living) {
 			int ticks = Math.min(MOMENTUM_MAX_TICKS, MOMENTUM_BASE_TICKS + MOMENTUM_PER_HIT_TICKS * this.hits);
-			living.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 0, false, true));
+			living.addEffect(ChakramEnchantments.catchSpeed(ticks, this.levels.accelerando()));
 		}
 
 		Vec3 c = owner.getBoundingBox().getCenter();
@@ -495,9 +618,6 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 
 	private void giveBack(final ServerLevel level, final Player player, final ItemStack stack) {
 		if (this.returnSlot == BackSlot.RETURN_SLOT && BackSlotAttachments.getBackStack(player).isEmpty()) {
-			// thrown from the back slot: return it there (single item rule holds,
-			// the slot was emptied by the throw). if something else was put in the
-			// back slot meanwhile, fall through to the regular inventory path.
 			BackSlotAttachments.setBackStack(player, stack);
 			return;
 		}

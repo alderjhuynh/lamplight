@@ -115,7 +115,9 @@
     "folio.FrozenPlayerMixin",
     "folio.FrozenGameModeMixin",
     "folio.FrozenEnderManMixin",
-    "folio.FrozenCreeperMixin"
+    "folio.FrozenCreeperMixin",
+    "folio.AbstractVillagerTradeInvoker",
+    "folio.WanderingTraderTradeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

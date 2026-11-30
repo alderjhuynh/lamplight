@@ -173,14 +173,12 @@ public final class ResonanceModelCheck {
         Analysis a = ResonanceModel.analyze(List.of(full("frost", 1)), CATALOG);
         Plan p = ResonanceModel.plan(a, fixed(0.0, 0.0, 0.0, 0.0), List.of(0, 1, 2), id -> false);
         ok(p.seed() == null, "inapplicable locked enchantment never seeds");
-        // a six-Frost shelf is also a discipline shelf, so draw 1 is the prune roll, draw 2 the inclusion roll
         Plan q = ResonanceModel.plan(a, fixed(0.99, 0.99, 0.0, 0.0), List.of(0, 1, 2), id -> true);
         ok(q.seed() == null, "failed inclusion roll -> no seed");
         Plan r = ResonanceModel.plan(a, fixed(0.0, 0.0, 0.0), List.of(), id -> true);
         ok(r.seed() == null, "no active slots -> no seed");
     }
 
-    // --- Rule 3: capstone ----------------------------------------------------------------------
     static void capstone() {
         Analysis none = ResonanceModel.analyze(List.of(full("frost", 1)), CATALOG);
         eq(0, none.capstoneShelves(), "no capstone");
@@ -194,7 +192,6 @@ public final class ResonanceModelCheck {
         near(0.10, ResonanceModel.capstoneInject(1), 1e-9, "10%");
         near(0.45, ResonanceModel.capstoneInject(9), 1e-9, "45% cap");
 
-        // injection only on slot index 2, and not if the seed claimed it
         Analysis a = ResonanceModel.analyze(List.of(shelf(book("cap1", 1)), shelf(book("cap1", 1))), CATALOG);
         Plan p = ResonanceModel.plan(a, fixed(0.0), List.of(0, 1, 2), id -> true);
         ok(p.injectCapstone(), "20% chance hit -> inject");
@@ -202,14 +199,11 @@ public final class ResonanceModelCheck {
         ok(!q.injectCapstone(), "third slot not on offer -> no injection");
 
         Analysis both = ResonanceModel.analyze(List.of(full("frost", 1), shelf(book("cap1", 1)), shelf(book("cap1", 1))), CATALOG);
-        // draws: prune (frost shelf is a discipline shelf), inclusion(frost)=0.0 -> trigger,
-        // slot draw 0.99 -> index 2 (the third slot), frost is single-level so no rung draw, capstone draw 0.0
         Plan claimed = ResonanceModel.plan(both, fixed(0.0, 0.0, 0.99, 0.0), List.of(0, 1, 2), id -> true);
         eq(2, claimed.seed().slot(), "seed took the third slot");
         ok(!claimed.injectCapstone(), "a locked seed claims slot 3 first; no capstone injection");
     }
 
-    // --- Rule 4: overlevel ---------------------------------------------------------------------
     static void overlevelTable() {
         double[][] expected = {{0, 0}, {0, 0}, {0.12, 0}, {0.24, 0.04}, {0.36, 0.09}, {0.36, 0.09}, {0.36, 0.09}};
         for (int n = 0; n < expected.length; n++) {
@@ -220,7 +214,6 @@ public final class ResonanceModelCheck {
     }
 
     static void overlevelEligibility() {
-        // single dedicated shelf at ceiling: never overlevel
         Analysis one = ResonanceModel.analyze(List.of(full("cold", 3)), CATALOG);
         ok(one.locked().get("cold").overlevelEligible(), "cold: max 3, ceiling 3 -> eligible");
         Random rnd = new Random(7);
@@ -231,15 +224,12 @@ public final class ResonanceModelCheck {
         }
         eq(0, over, "one dedicated shelf: 0% overlevel");
 
-        // ceiling below max -> not eligible
         Analysis low = ResonanceModel.analyze(List.of(full("cold", 2), full("cold", 1)), CATALOG);
         ok(!low.locked().get("cold").overlevelEligible(), "ceiling II < max III -> no overlevel");
 
-        // single-level and level-1 capstones are excluded entirely
         Analysis singles = ResonanceModel.analyze(List.of(full("frost", 1), full("frost", 1), full("frost", 1), full("frost", 1), full("cap1", 1), full("cap1", 1)), CATALOG);
         ok(!singles.locked().get("frost").overlevelEligible(), "single-level enchantment excluded");
         ok(!singles.locked().get("cap1").overlevelEligible(), "level-1 capstone excluded");
-        // a multi-level capstone is NOT excluded
         Analysis cap4 = ResonanceModel.analyze(List.of(full("cap4", 4), full("cap4", 4)), CATALOG);
         ok(cap4.locked().get("cap4").overlevelEligible(), "multi-level capstone is eligible");
     }

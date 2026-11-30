@@ -1161,5 +1161,10 @@
   "block.lamplight.nullbloom": "Nullbloom",
   "key.lamplight.god_advance": "Next",
   "key.lamplight.god_yes": "Answer Yes",
-  "key.lamplight.god_no": "Answer No"
+  "key.lamplight.god_no": "Answer No",
+  "lamplight.resonance.attuned": "Attuned by nearby shelves — resonance: %s (%s)",
+  "lamplight.resonance.heightened": "Heightened by nearby shelves — resonance: %s (%s)",
+  "lamplight.resonance.overflowing": "Overflowing past its limit — resonance: %s (%s)",
+  "lamplight.resonance.grand": "Grand resonance",
+  "lamplight.resonance.table": "The room hums: %s discipline, %s capstone"
 }

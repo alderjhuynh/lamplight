@@ -23,8 +23,8 @@ public final class FreezeHandler {
         int freezeTicks = base + Math.max(0, level - 1) * extraPerLevel;
         target.setTicksFrozen(Math.max(target.getTicksFrozen(), freezeTicks));
 
-        int duration = 60 + level * 40; // 100 @1, 140 @2, 180 @3 ...
-        int amplifier = Math.max(0, level - 1); // 0 = Slowness I
+        int duration = 60 + level * 40;
+        int amplifier = Math.max(0, level - 1);
         if (amplifier > 1) amplifier = 1;
 
         MobEffectInstance slowness = new MobEffectInstance(
@@ -41,7 +41,7 @@ public final class FreezeHandler {
         ItemEnchantments enchants = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         for (Holder<Enchantment> holder : enchants.keySet()) {
             if (holder.unwrapKey().map(k -> k.equals(key)).orElse(false)) {
-                return enchants.getLevel(holder);
+                return ArcanumEnchantmentHelper.resolveEffectLevelInt(holder, enchants.getLevel(holder));
             }
         }
         return 0;

@@ -49,7 +49,8 @@ public class ItemStackEnchantMixin {
             return;
         }
 
-        if (!ArcanumEnchantmentHelper.canApplyEnchantment(self, enchantment, level)) {
+        if (!ArcanumEnchantmentHelper.canApplyEnchantment(self, enchantment, level,
+                com.aura.lamplight.arcanum.enchantment.OverlevelPermit.ceilingFor(enchantment))) {
             ci.cancel();
         }
     }

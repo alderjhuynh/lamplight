@@ -231,6 +231,10 @@ public final class ArcanumEnchantmentHelper {
     }
 
     public static boolean canApplyEnchantment(ItemStack target, Holder<Enchantment> enchantHolder, int level) {
+        return canApplyEnchantment(target, enchantHolder, level, enchantHolder.value().getMaxLevel());
+    }
+
+    public static boolean canApplyEnchantment(ItemStack target, Holder<Enchantment> enchantHolder, int level, int levelCeiling) {
         if (RemovedEnchantments.isRemoved(enchantHolder)) {
             return false;
         }
@@ -243,8 +247,6 @@ public final class ArcanumEnchantmentHelper {
         if (!getSlotsForItem(target).contains(slot)) {
             return false;
         }
-        // A filled slot can still accept the enchantment if it is the same enchantment at the
-        // same level, which combines into one level higher (vanilla book behaviour).
         if (!isSlotEmpty(target, slot) && getResultingLevel(target, enchantHolder, level) < 0) {
             return false;
         }
@@ -257,11 +259,28 @@ public final class ArcanumEnchantmentHelper {
         if (!ench.isSupportedItem(target)) {
             return false;
         }
-        if (level < ench.getMinLevel() || level > ench.getMaxLevel()) {
+        if (level < ench.getMinLevel() || level > Math.max(ench.getMaxLevel(), levelCeiling)) {
             return false;
         }
 
         return true;
+    }
+
+    public static boolean canApplyForTable(ItemStack target, Holder<Enchantment> holder, int level, int levelCeiling) {
+        if (target.is(Items.BOOK)) {
+            if (RemovedEnchantments.isRemoved(holder) || SlotType.forEnchantment(holder).isEmpty()) return false;
+            Enchantment ench = holder.value();
+            return level >= ench.getMinLevel() && level <= Math.max(ench.getMaxLevel(), levelCeiling);
+        }
+        return canApplyEnchantment(target, holder, level, levelCeiling);
+    }
+
+    public static float resolveEffectLevel(Holder<Enchantment> holder, int rawLevel) {
+        return OverlevelScaling.effectiveLevel(rawLevel, holder.value().getMaxLevel());
+    }
+
+    public static int resolveEffectLevelInt(Holder<Enchantment> holder, int rawLevel) {
+        return OverlevelScaling.effectiveLevelFloor(rawLevel, holder.value().getMaxLevel());
     }
 
     public static int getResultingLevel(ItemStack target, Holder<Enchantment> holder, int level) {

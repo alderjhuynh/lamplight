@@ -33,6 +33,7 @@ public class Arcanum implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DoubleJumpPayload.TYPE, ArcanumPackets.DoubleJumpPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.FlowGlidePayload.TYPE, ArcanumPackets.FlowGlidePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.JetBoostPayload.TYPE, ArcanumPackets.JetBoostPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceSyncPayload.TYPE, ArcanumPackets.ResonanceSyncPayload.CODEC);
 
 		JetServerHandler.register();
 		AerodynamicsHandler.register();

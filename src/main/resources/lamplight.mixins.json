@@ -44,6 +44,13 @@
   "arcanum.WhirlwindMixin",
   "arcanum.MiserMixin",
   "arcanum.WallKickMixin",
+    "arcanum.ArsenalHurtMixin",
+    "arcanum.ArsenalSwingMixin",
+    "arcanum.PlayerAttackStrengthAccessor",
+    "arcanum.ArrowBaseDamageAccessor",
+    "arcanum.ShieldDisableMixin",
+    "arcanum.FishingHookArsenalMixin",
+
   "arcanum.WebWalkerMixin",
   "arcanum.HollowStepsMixin",
   "arcanum.SoothingPresenceMixin",

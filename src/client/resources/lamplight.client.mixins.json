@@ -65,7 +65,6 @@
     "picturesque.raytrace.RaytraceWaterMixin",
     "impactframe.ImpactFrameGameMixin",
     "folio.DragonbladeAttackMixin",
-    "folio.FlameStrikeAttackMixin",
     "folio.DragonbladeRenderStateMixin",
     "folio.DragonbladeExtractMixin",
     "folio.DragonbladeRenderTypeMixin",

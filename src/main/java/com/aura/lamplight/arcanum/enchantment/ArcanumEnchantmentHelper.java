@@ -46,6 +46,10 @@ public final class ArcanumEnchantmentHelper {
             };
         }
 
+        if (stack.is(Items.SHIELD)) {
+            return List.of(SlotType.WARD, SlotType.TEMPO, SlotType.FLOURISH);
+        }
+
         if (isRangedWeapon(stack)) {
             return List.of(SlotType.MAIN_EFFECT, SlotType.SECONDARY_EFFECT, SlotType.FLOURISH);
         }
@@ -65,6 +69,23 @@ public final class ArcanumEnchantmentHelper {
         }
 
         return List.of();
+    }
+
+    public static int armorLevel(net.minecraft.world.entity.LivingEntity entity, ResourceKey<Enchantment> key) {
+        int best = 0;
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            best = Math.max(best, levelOf(entity.getItemBySlot(slot), key));
+        }
+        return best;
+    }
+
+    public static int levelOf(ItemStack stack, ResourceKey<Enchantment> key) {
+        if (stack == null || stack.isEmpty()) return 0;
+        ItemEnchantments enchants = getEnchantments(stack);
+        for (Holder<Enchantment> holder : enchants.keySet()) {
+            if (holder.is(key)) return enchants.getLevel(holder);
+        }
+        return 0;
     }
 
     private static boolean isTool(ItemStack stack) {

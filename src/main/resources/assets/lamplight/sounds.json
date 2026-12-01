@@ -538,22 +538,6 @@
     ],
     "subtitle": "lamplight.sound.subtitle.shield_hit"
   },
-  "spell.flame_strike.cast": {
-    "sounds": [
-      {
-        "name": "lamplight:spell/flame_strike_cast"
-      }
-    ],
-    "subtitle": "lamplight.sound.subtitle.flame_strike_cast"
-  },
-  "spell.flame_strike.hit": {
-    "sounds": [
-      {
-        "name": "lamplight:spell/flame_strike_hit"
-      }
-    ],
-    "subtitle": "lamplight.sound.subtitle.flame_strike_hit"
-  },
   "ambient.nullbloom.loop": {
     "sounds": [
       {

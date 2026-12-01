@@ -19,6 +19,15 @@
     "lamplight:reap",
     "lamplight:splinter",
     "lamplight:stormbrand",
-    "lamplight:buzzsaw"
+    "lamplight:buzzsaw",
+    "lamplight:backstab",
+    "lamplight:dismount",
+    "lamplight:duelist",
+    "lamplight:giantkiller",
+    "lamplight:pile_driver",
+    "lamplight:skewer",
+    "lamplight:splitter",
+    "lamplight:stoccata",
+    "lamplight:swath"
   ]
 }

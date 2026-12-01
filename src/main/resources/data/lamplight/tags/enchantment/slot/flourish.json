@@ -10,6 +10,17 @@
     "lamplight:gravedigger",
     "lamplight:tuition",
     "lamplight:squall",
-    "lamplight:tether"
+    "lamplight:tether",
+    "lamplight:aftershock",
+    "lamplight:arrow_rain",
+    "lamplight:bash",
+    "lamplight:disarm",
+    "lamplight:dread",
+    "lamplight:parapet",
+    "lamplight:rebound",
+    "lamplight:rebuke",
+    "lamplight:repeater",
+    "lamplight:stagger",
+    "lamplight:vault"
   ]
 }

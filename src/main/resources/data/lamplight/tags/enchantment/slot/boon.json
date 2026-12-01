@@ -2,6 +2,10 @@
   "values": [
     "lamplight:magnum_opus",
     "lamplight:prospector",
-    "lamplight:kiln_hands"
+    "lamplight:kiln_hands",
+    "lamplight:barbed",
+    "lamplight:chum",
+    "lamplight:ore_sense",
+    "lamplight:sifter"
   ]
 }

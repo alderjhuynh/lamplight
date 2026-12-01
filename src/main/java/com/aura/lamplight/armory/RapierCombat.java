@@ -159,6 +159,7 @@ public final class RapierCombat {
 
 		if (direct == source.getEntity() && direct instanceof LivingEntity attacker) {
 			stagger(victim, attacker, source);
+			com.aura.lamplight.arcanum.server.ArsenalHandler.onRapierParry(victim, attacker, parryStack);
 		}
 		return true;
 	}
@@ -199,6 +200,7 @@ public final class RapierCombat {
 		if (wasThrust) {
 			s.hits = 0;
 			thrustEffects(player, target);
+			com.aura.lamplight.arcanum.server.ArsenalHandler.onRapierThrust(player);
 		} else {
 			s.hits++;
 		}
@@ -223,7 +225,9 @@ public final class RapierCombat {
 		boolean want = s.hits >= THRUST_EVERY - 1 && RapierItem.isRapier(player.getMainHandItem());
 		boolean has = range.hasModifier(THRUST_REACH_ID);
 		if (want && !has) {
-			range.addTransientModifier(new AttributeModifier(THRUST_REACH_ID, THRUST_REACH_BONUS, AttributeModifier.Operation.ADD_VALUE));
+			range.addTransientModifier(new AttributeModifier(THRUST_REACH_ID,
+					THRUST_REACH_BONUS + com.aura.lamplight.arcanum.server.ArsenalHandler.stoccataReach(player.getMainHandItem()),
+					AttributeModifier.Operation.ADD_VALUE));
 		} else if (!want && has) {
 			range.removeModifier(THRUST_REACH_ID);
 		}

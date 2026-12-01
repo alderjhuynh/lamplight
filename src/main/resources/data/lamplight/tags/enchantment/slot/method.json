@@ -9,6 +9,10 @@
     "lamplight:replanter",
     "lamplight:magnetism",
     "lamplight:tiller",
-    "lamplight:gleaner"
+    "lamplight:gleaner",
+    "lamplight:grapple",
+    "lamplight:lode",
+    "lamplight:longcast",
+    "lamplight:tunneler"
   ]
 }

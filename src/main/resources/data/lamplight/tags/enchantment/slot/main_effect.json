@@ -12,6 +12,8 @@
     "lamplight:scavenger",
     "lamplight:ricochet",
     "lamplight:chain_load",
-    "lamplight:kiting"
+    "lamplight:kiting",
+    "lamplight:overdraw",
+    "lamplight:pointblank"
   ]
 }

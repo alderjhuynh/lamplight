@@ -57,6 +57,17 @@ public final class ArcanumPackets {
         }
     }
 
+    public record SidestepPayload(int direction) implements CustomPacketPayload {
+        public static final Type<SidestepPayload> TYPE = new Type<>(Arcanum.id("sidestep"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SidestepPayload> CODEC =
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, SidestepPayload::direction, SidestepPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record DoubleJumpPayload() implements CustomPacketPayload {
         public static final Type<DoubleJumpPayload> TYPE = new Type<>(Arcanum.id("double_jump"));
         public static final StreamCodec<RegistryFriendlyByteBuf, DoubleJumpPayload> CODEC =

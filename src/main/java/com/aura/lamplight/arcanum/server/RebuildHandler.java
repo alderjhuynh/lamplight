@@ -73,6 +73,7 @@ public final class RebuildHandler {
     private static final Map<UUID, Integer> PENDING_TUITION = new HashMap<>();
 
     public static void clearPlayer(UUID uuid) {
+        ArsenalHandler.clearPlayer(uuid);
 
         endBleed(uuid, null);
 
@@ -162,7 +163,7 @@ public final class RebuildHandler {
                 reduced = 0.0F;
             }
         }
-        return reduced;
+        return ArsenalHandler.modifyDamage(level, victim, source, reduced);
     }
 
     private static float severingAmount(LivingEntity victim, DamageSource source, float amount, int lvl) {
@@ -213,6 +214,7 @@ public final class RebuildHandler {
 
      public static void onHurt(ServerLevel level, LivingEntity victim, DamageSource source, float amount, boolean dealt) {
         if (RECURSING.get() || victim == null || !dealt) return;
+        ArsenalHandler.onHurt(level, victim, source, amount, dealt);
         if (source.getEntity() instanceof LivingEntity attacker && attacker != victim) {
             handleAttackSide(level, attacker, source.getWeaponItem(), victim, source, amount);
         }
@@ -221,6 +223,7 @@ public final class RebuildHandler {
 
     public static void onDeath(ServerLevel level, LivingEntity dead, DamageSource source) {
         if (RECURSING.get() || dead == null) return;
+        ArsenalHandler.onDeath(level, dead, source);
         handleDeath(level, dead, source);
     }
 
@@ -1060,6 +1063,7 @@ public final class RebuildHandler {
     private record SingeFire(ServerLevel level, BlockPos pos, long expire) {}
 
     public static void onArrowLaunch(ServerLevel level, AbstractArrow arrow) {
+        ArsenalHandler.onArrowLaunch(level, arrow);
         int steadyLvl = lvl(arrow.getWeaponItem(), ArcanumEnchantments.STEADY_AIM);
         if (steadyLvl > 0) {
             arrow.setDeltaMovement(arrow.getDeltaMovement().scale(1.0D + 0.20D * steadyLvl));
@@ -1068,6 +1072,7 @@ public final class RebuildHandler {
 
     public static void onArrowHitBlock(ServerLevel level, AbstractArrow arrow, BlockPos pos) {
         if (RECURSING.get()) return;
+        ArsenalHandler.onArrowHitBlock(level, arrow, pos);
         LivingEntity shooter = arrow.getOwner() instanceof LivingEntity l ? l : null;
         if (shooter == null) return;
         ItemStack weapon = arrow.getWeaponItem();
@@ -1404,6 +1409,7 @@ public final class RebuildHandler {
     }
 
     private static void tickPerPlayer(ServerLevel level, ServerPlayer player) {
+        ArsenalHandler.tick(level, player);
 
         if (ArcanumEnchantmentHelper.wearsEnchantment(player, ArcanumEnchantments.SPITE)
                 && player.getHealth() < player.getMaxHealth() * 0.5F) {

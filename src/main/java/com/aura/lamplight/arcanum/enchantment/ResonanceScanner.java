@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-// do NOT cache this
 public final class ResonanceScanner {
     private ResonanceScanner() {}
 
@@ -61,9 +60,10 @@ public final class ResonanceScanner {
         for (Holder<Enchantment> holder : stored.keySet()) {
             holder.unwrapKey().ifPresent(k -> entries.add(new Entry(k.identifier().toString(), stored.getLevel(holder))));
         }
-        return Slot.enchanted(entries);
+        return Slot.enchanted(entries); // a blank enchanted book is "enchanted" with no entries
     }
 
+    /** Live view of the enchantment registry and tags; rebuilt for every refresh. */
     public static final class RegistryCatalog implements ResonanceModel.Catalog {
         private final HolderLookup.RegistryLookup<Enchantment> lookup;
         private final Map<String, Optional<Holder<Enchantment>>> cache = new HashMap<>();

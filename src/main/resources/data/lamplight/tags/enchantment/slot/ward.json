@@ -12,6 +12,9 @@
     "lamplight:storm_coil",
     "lamplight:kiln",
     "lamplight:rampart",
-    "lamplight:last_stand"
+    "lamplight:last_stand",
+    "lamplight:ablative",
+    "lamplight:clear_head",
+    "lamplight:cover"
   ]
 }

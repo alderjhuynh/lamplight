@@ -17,6 +17,13 @@
     "lamplight:viper",
     "lamplight:riposte",
     "lamplight:cometfall",
-    "lamplight:accelerando"
+    "lamplight:accelerando",
+    "lamplight:cross_cut",
+    "lamplight:drawcut",
+    "lamplight:fleche",
+    "lamplight:perfect_guard",
+    "lamplight:quickdraw",
+    "lamplight:second_wind",
+    "lamplight:stored_blow"
   ]
 }

@@ -26,6 +26,10 @@ public final class ModParticles {
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("fiery_smoke"),
         FabricParticleTypes.simple());
 
+    public static final ParticleType<FlameStrikeParticleOptions> FLAME_STRIKE = Registry.register(
+        BuiltInRegistries.PARTICLE_TYPE, Folio.id("flame_strike"),
+        FabricParticleTypes.complex(FlameStrikeParticleOptions.CODEC, FlameStrikeParticleOptions.STREAM_CODEC));
+
     public static final ParticleType<ShieldParticleOptions> SHIELD = Registry.register(
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("shield"),
         FabricParticleTypes.complex(ShieldParticleOptions.CODEC, ShieldParticleOptions.STREAM_CODEC));

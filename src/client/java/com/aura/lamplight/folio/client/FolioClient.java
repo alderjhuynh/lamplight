@@ -32,6 +32,7 @@ public class FolioClient implements ClientModInitializer {
 		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_CHARGE, FlameOrbParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.BLASTWAVE, BlastwaveParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FIERY_SMOKE, FierySmokeParticle.Provider::new);
+		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_STRIKE, FlameStrikeParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.GRAVITY_WELL, GravityWellParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.SHIELD, ShieldParticle.Provider::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,

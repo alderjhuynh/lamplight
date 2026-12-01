@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -56,8 +57,6 @@ public final class CapstoneHandler {
     private static final float STORMWARD_RETALIATION = 5.0F;
     private static final int EMBERFORGE_MAX = 4;
     private static final int EMBERFORGE_BURN_TICKS = 60;
-    private static final float HEARTWOOD_LIFESTEAL = 3.0F;
-    private static final float HEARTWOOD_ABSORPTION_CAP = 8.0F;
     private static final float GRAVECALLER_EXECUTE_THRESHOLD = 0.3F;
     private static final float GRAVECALLER_EXECUTE_BONUS = 6.0F;
     private static final float SHROUD_LIFESTEAL = 1.5F;
@@ -98,13 +97,11 @@ public final class CapstoneHandler {
         if (victim.getHealth() <= 0.0F) return;
 
         Entity attackerEntity = source.getEntity();
-        if (attackerEntity instanceof LivingEntity attacker) {
-            ItemStack weapon = source.getWeaponItem();
-            if (dealt) {
-                handleAttackSide(level, attacker, weapon, victim, source);
-            }
-            handleWearerSide(level, victim, attacker, source, dealt);
+        LivingEntity attacker = attackerEntity instanceof LivingEntity living ? living : null;
+        if (attacker != null && dealt) {
+            handleAttackSide(level, attacker, source.getWeaponItem(), victim, source);
         }
+        handleWearerSide(level, victim, attacker, source, dealt);
     }
 
     public static boolean tryDodge(LivingEntity victim, DamageSource source) {
@@ -227,9 +224,6 @@ public final class CapstoneHandler {
         boolean direct = source.isDirect();
         if (!victim.isAlive()) return;
 
-        if (direct && weapon != null && ArcanumEnchantmentHelper.hasEnchantmentOnStack(weapon, ArcanumEnchantments.HEARTWOOD)) {
-            drainLife(attacker, HEARTWOOD_LIFESTEAL, HEARTWOOD_ABSORPTION_CAP);
-        }
         if (ArcanumEnchantmentHelper.wearsEnchantment(attacker, ArcanumEnchantments.SHROUD)
                 && attacker.getHealth() <= attacker.getMaxHealth() * SHROUD_LOW_HEALTH_FRACTION) {
             drainLife(attacker, SHROUD_LIFESTEAL, 0.0F);
@@ -294,7 +288,7 @@ public final class CapstoneHandler {
         }
     }
 
-    private static void handleWearerSide(ServerLevel level, LivingEntity victim, LivingEntity attacker,
+    private static void handleWearerSide(ServerLevel level, LivingEntity victim, @Nullable LivingEntity attacker,
                                          DamageSource source, boolean dealt) {
         if (!dealt) return;
 
@@ -304,12 +298,14 @@ public final class CapstoneHandler {
             int charge = EMBERFORGE_CHARGE.getOrDefault(id, 0) + 1;
             if (charge >= EMBERFORGE_MAX) {
                 EMBERFORGE_CHARGE.remove(id);
-                attacker.igniteForTicks(EMBERFORGE_BURN_TICKS);
+                if (attacker != null && attacker != victim) attacker.igniteForTicks(EMBERFORGE_BURN_TICKS);
                 victim.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 100, 0, false, false, true));
             } else {
                 EMBERFORGE_CHARGE.put(id, charge);
             }
         }
+
+        if (attacker == null) return;
 
         if (ArcanumEnchantmentHelper.wearsEnchantment(victim, ArcanumEnchantments.STORMWARD)
                 && STORMWARD_WINDOW.containsKey(victim.getUUID())) {

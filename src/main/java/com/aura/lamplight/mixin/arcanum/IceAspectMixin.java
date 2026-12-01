@@ -28,7 +28,8 @@ public class IceAspectMixin {
         if (!(attackerEntity instanceof LivingEntity attacker)) return;
         if (attacker == victim) return;
 
-        ItemStack weapon = attacker.getMainHandItem();
+        ItemStack weapon = source.getWeaponItem();
+        if (weapon == null || weapon.isEmpty()) weapon = attacker.getMainHandItem();
         if (weapon.isEmpty()) return;
 
         int lvl = FreezeHandler.getLevel(weapon, ArcanumEnchantments.ICE_ASPECT);

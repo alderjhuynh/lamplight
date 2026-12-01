@@ -19,6 +19,9 @@ public final class FolioSounds {
     public static final SoundEvent SHIELD_CAST = register("spell.shield.cast");
     public static final SoundEvent SHIELD_HIT = register("spell.shield.hit");
 
+    public static final SoundEvent FLAME_STRIKE_CAST = register("spell.flame_strike.cast");
+    public static final SoundEvent FLAME_STRIKE_HIT = register("spell.flame_strike.hit");
+
     private static SoundEvent register(final String path) {
         return Registry.register(BuiltInRegistries.SOUND_EVENT, Folio.id(path),
             SoundEvent.createVariableRangeEvent(Folio.id(path)));

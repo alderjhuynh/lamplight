@@ -22,6 +22,7 @@ public final class Spells {
 
     // flame
     public static final Spell FIREBALL = register(new FireballSpell());
+    public static final Spell FLAME_STRIKE = register(new FlameStrikeSpell());
 
     // uhhh whatever
     public static final Spell GRAVITY_WELL = register(new GravityWellSpell());

@@ -35,7 +35,6 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> WINTERS_EDGE = key("winters_edge");
     public static final ResourceKey<Enchantment> THUNDERSTEP = key("thunderstep");
     public static final ResourceKey<Enchantment> SUNDER = key("sunder");
-    public static final ResourceKey<Enchantment> HEARTWOOD = key("heartwood");
     public static final ResourceKey<Enchantment> WINDRUNNER = key("windrunner");
     public static final ResourceKey<Enchantment> GRAVECALLER = key("gravecaller");
     public static final ResourceKey<Enchantment> MAGNUM_OPUS = key("magnum_opus");
@@ -60,16 +59,13 @@ public final class ArcanumEnchantments {
     // generic enchant overhaul slop mod
     public static final ResourceKey<Enchantment> ADRENALINE = key("adrenaline");
     public static final ResourceKey<Enchantment> BANE_OF_ILLAGERS = key("bane_of_illagers");
-    public static final ResourceKey<Enchantment> BLOOM = key("bloom");
     public static final ResourceKey<Enchantment> BULWARK = key("bulwark");
     public static final ResourceKey<Enchantment> CHAIN_LOAD = key("chain_load");
     public static final ResourceKey<Enchantment> COMETFALL = key("cometfall");
-    public static final ResourceKey<Enchantment> COYOTE = key("coyote");
     public static final ResourceKey<Enchantment> CURRENT = key("current");
     public static final ResourceKey<Enchantment> DEADEYE = key("deadeye");
     public static final ResourceKey<Enchantment> DEEP_GAZE = key("deep_gaze");
     public static final ResourceKey<Enchantment> ECHO = key("echo");
-    public static final ResourceKey<Enchantment> EMBER_TREAD = key("ember_tread");
     public static final ResourceKey<Enchantment> FANFARE = key("fanfare");
     public static final ResourceKey<Enchantment> FEINT = key("feint");
     public static final ResourceKey<Enchantment> FELLER = key("feller");
@@ -112,7 +108,6 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> SIPHON = key("siphon");
     public static final ResourceKey<Enchantment> SMOKE_VEIL = key("smoke_veil");
     public static final ResourceKey<Enchantment> SOOTHING_PRESENCE = key("soothing_presence");
-    public static final ResourceKey<Enchantment> SPINES = key("spines");
     public static final ResourceKey<Enchantment> SPITE = key("spite");
     public static final ResourceKey<Enchantment> SPLINTER = key("splinter");
     public static final ResourceKey<Enchantment> STATIC_CHARGE = key("static_charge");

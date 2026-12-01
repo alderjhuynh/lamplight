@@ -2,6 +2,7 @@ package com.aura.lamplight.arcanum.server;
 
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantments;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Holder;
@@ -61,8 +62,11 @@ public final class RebuildHandler {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(RebuildHandler::tick);
-        ServerPlayConnectionEvents.DISCONNECT.register(
-                (handler, server) -> clearPlayer(handler.getPlayer().getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            clearPlayer(handler.getPlayer().getUUID());
+            LamplightGlow.remove(server, handler.getPlayer().getUUID());
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(LamplightGlow::removeAll);
     }
 
     private static final Set<UUID> PENDING_PLUNDER = new HashSet<>();
@@ -511,17 +515,21 @@ public final class RebuildHandler {
     private static final Map<UUID, Integer> FLURRY_LAST_HIT = new HashMap<>();
     private static final Map<UUID, Integer> FLURRY_STREAK = new HashMap<>();
 
+    private static final int FLURRY_MAX_STREAK = 5;
+    private static final double FLURRY_SPEED_PER_LEVEL_PER_HIT = 0.10D;
+
     private static void flurry(LivingEntity attacker, int lvl) {
         UUID id = attacker.getUUID();
         int now = attacker.tickCount;
         Integer last = FLURRY_LAST_HIT.get(id);
-        int streak = (last != null && now - last <= 60) ? FLURRY_STREAK.getOrDefault(id, 0) + 1 : 1;
-        boolean activating = streak >= 2 && FLURRY_STREAK.getOrDefault(id, 0) < 2;
+        int previous = FLURRY_STREAK.getOrDefault(id, 0);
+        int streak = (last != null && now - last <= 60) ? Math.min(FLURRY_MAX_STREAK, previous + 1) : 1;
+        boolean activating = streak >= 2 && streak > previous;
         FLURRY_LAST_HIT.put(id, now);
         FLURRY_STREAK.put(id, streak);
         if (activating && attacker.level() instanceof ServerLevel sLevel && attacker instanceof Player player) {
             sLevel.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1.2D), player.getZ(),
-                    6, 0.4D, 0.3D, 0.4D, 0.4D);
+                    4 + streak * 2, 0.4D, 0.3D, 0.4D, 0.4D);
         }
     }
 
@@ -535,8 +543,10 @@ public final class RebuildHandler {
         int streak = FLURRY_STREAK.getOrDefault(id, 0);
         boolean active = lvl > 0 && streak >= 2 && last != null && player.tickCount - last <= 60;
         if (active) {
-            if (!speed.hasModifier(modId)) {
-                speed.addOrUpdateTransientModifier(new AttributeModifier(modId, 0.20D * lvl,
+            double amount = FLURRY_SPEED_PER_LEVEL_PER_HIT * lvl * Math.min(streak, FLURRY_MAX_STREAK);
+            AttributeModifier current = speed.getModifier(modId);
+            if (current == null || current.amount() != amount) {
+                speed.addOrUpdateTransientModifier(new AttributeModifier(modId, amount,
                         AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
         } else if (speed.hasModifier(modId)) {
@@ -650,10 +660,6 @@ public final class RebuildHandler {
         int stormbrandLvl = lvl(weapon, ArcanumEnchantments.STORMBRAND);
         if (stormbrandLvl > 0 && stormbrandDamp(level, attacker, victim)) {
             bonusDamage(level, victim, attacker, 2.0F * stormbrandLvl);
-        }
-        int baneLvl = lvl(weapon, ArcanumEnchantments.BANE_OF_ILLAGERS);
-        if (baneLvl > 0 && victim.getType().builtInRegistryHolder().is(EntityTypeTags.ILLAGER)) {
-            bonusDamage(level, victim, attacker, 2.5F * baneLvl);
         }
         if (lvl(weapon, ArcanumEnchantments.RHYTHM) > 0) rhythm(level, attacker, victim, amount, lvl(weapon, ArcanumEnchantments.RHYTHM));
         if (lvl(weapon, ArcanumEnchantments.REND) > 0) startBleed(victim);
@@ -920,14 +926,6 @@ public final class RebuildHandler {
                                       Entity entity) {
         if (RECURSING.get()) return;
 
-        if (lvl(tool, ArcanumEnchantments.BLOOM) > 0 && state.is(BlockTags.LEAVES)
-                && player.getRandom().nextFloat() < 0.25F) {
-            ItemStack extra = leafBonus(state);
-            if (!extra.isEmpty()) {
-                level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, extra));
-            }
-        }
-
         if (lvl(tool, ArcanumEnchantments.GLEANER) > 0
                 && (state.is(BlockTags.LEAVES) || state.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS)
                         || state.is(net.minecraft.world.level.block.Blocks.TALL_GRASS))
@@ -939,19 +937,6 @@ public final class RebuildHandler {
                 RECURSING.set(false);
             }
         }
-    }
-
-    private static ItemStack leafBonus(BlockState state) {
-        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
-        String base = path.endsWith("_leaves") ? path.substring(0, path.length() - "_leaves".length()) : path;
-        if (base.equals("mangrove")) base = "mangrove_propagule";
-        else if (base.equals("azalea") || base.equals("flowering_azalea")) base = "azalea";
-        else base = base + "_sapling";
-        Identifier saplingId = Identifier.fromNamespaceAndPath("minecraft", base);
-        net.minecraft.world.item.Item sapling = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                .getOptional(saplingId)
-                .orElse(net.minecraft.world.item.Items.STICK);
-        return new ItemStack(sapling);
     }
 
     private static final ThreadLocal<Integer> BONE_MEAL_COUNT = new ThreadLocal<>();
@@ -1231,14 +1216,9 @@ public final class RebuildHandler {
     }
 
     private static void lamplightTick(ServerPlayer player) {
-        if (armorLvl(player, ArcanumEnchantments.LAMPLIGHT) <= 0) return;
-        if (player.hasEffect(MobEffects.DARKNESS)) player.removeEffect(MobEffects.DARKNESS);
-        boolean dark = player.level() instanceof ServerLevel pLevel
-                && pLevel.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,
-                player.blockPosition()) < 5;
-        if (dark && !player.hasEffect(MobEffects.NIGHT_VISION)) {
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, true, false, true));
-        }
+        boolean worn = armorLvl(player, ArcanumEnchantments.LAMPLIGHT) > 0;
+        LamplightGlow.update(player, worn);
+        if (worn && player.hasEffect(MobEffects.DARKNESS)) player.removeEffect(MobEffects.DARKNESS);
     }
 
     private static void deepGazeTick(ServerPlayer player) {

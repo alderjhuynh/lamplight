@@ -80,7 +80,8 @@ public final class ChakramEnchantments {
     }
 
     public static float buzzsawPulse(ServerLevel level, Entity chakram, @Nullable LivingEntity owner, Vec3 center,
-                                     float radius, float damage, DamageSource source, Predicate<LivingEntity> filter) {
+                                     float radius, float damage, DamageSource source, Predicate<LivingEntity> filter,
+                                     java.util.function.Consumer<LivingEntity> onHit) {
         AABB area = new AABB(center, center).inflate(radius);
         double radiusSqr = (double) radius * radius;
         float dealt = 0.0F;
@@ -96,6 +97,7 @@ public final class ChakramEnchantments {
             float before = target.getHealth();
             if (target.hurtServer(level, source, damage)) {
                 dealt += Math.max(0.0F, before - target.getHealth());
+                onHit.accept(target);
             }
         }
 

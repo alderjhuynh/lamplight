@@ -178,39 +178,6 @@
         ]
       }
     },
-    "heartwood_item": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:enchantments": [
-                {
-                  "enchantments": "lamplight:heartwood"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "heartwood_book": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:enchanted_book",
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "lamplight:heartwood"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
     "windrunner_item": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -595,10 +562,6 @@
     [
       "sunder_item",
       "sunder_book"
-    ],
-    [
-      "heartwood_item",
-      "heartwood_book"
     ],
     [
       "windrunner_item",

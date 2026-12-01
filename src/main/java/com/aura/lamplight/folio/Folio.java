@@ -18,6 +18,7 @@ import com.aura.lamplight.folio.server.FolioManaHandler;
 import com.aura.lamplight.folio.server.FolioCastHandler;
 import com.aura.lamplight.folio.server.GravityWellHandler;
 import com.aura.lamplight.folio.server.ShieldHandler;
+import com.aura.lamplight.folio.server.FlameStrikeHandler;
 import com.aura.lamplight.folio.sound.FolioSounds;
 import com.aura.lamplight.folio.spell.Spells;
 import com.aura.lamplight.folio.attribute.FolioAttributes;
@@ -43,6 +44,7 @@ public class Folio implements ModInitializer {
 		CastingStatePayload.initialize();
 		SpellCooldownPayload.initialize();
 		MulticastBarPayload.initialize();
+		FlameStrikeSwingPayload.initialize();
 		ModParticles.register();
 		FolioAttributes.initialize();
 		ModEntityTypes.initialize();
@@ -52,6 +54,7 @@ public class Folio implements ModInitializer {
 		DragonbladeHandler.initialize();
 		GravityWellHandler.initialize();
 		ShieldHandler.initialize();
+		FlameStrikeHandler.initialize();
 		FolioManaHandler.initialize();
 		FolioCastHandler.initialize();
 		FolioBossBars.initialize();

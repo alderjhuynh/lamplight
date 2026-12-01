@@ -375,12 +375,15 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 
 	private void spinPulse(final ServerLevel level, final Entity owner, final Vec3 center) {
 		float radius = ChakramEnchantments.buzzsawRadius(this.levels.buzzsaw());
+		DamageSource enchantSource = this.meleeSource(level, owner, CHAKRAM_SPIN_DAMAGE);
+		ItemStack weapon = this.getItem();
 		float dealt = ChakramEnchantments.buzzsawPulse(level, this,
 				owner instanceof LivingEntity living ? living : null,
 				center, radius,
 				ChakramEnchantments.buzzsawPulseDamage(this.damage),
 				this.damageSource(level, owner, CHAKRAM_SPIN_DAMAGE),
-				target -> !target.isSpectator() && this.canDamage(target, owner));
+				target -> !target.isSpectator() && this.canDamage(target, owner),
+				hit -> EnchantmentHelper.doPostAttackEffectsWithItemSource(level, hit, enchantSource, weapon));
 
 		if (dealt > 0.0F) {
 			level.playSound(null, center.x, center.y, center.z, ArmorySounds.CHAKRAM_HIT,
@@ -501,7 +504,19 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	}
 
 	private DamageSource damageSource(final ServerLevel level, final @Nullable Entity owner) {
-		return this.damageSource(level, owner, CHAKRAM_DAMAGE);
+		return this.meleeSource(level, owner, CHAKRAM_DAMAGE);
+	}
+
+	private DamageSource meleeSource(final ServerLevel level, final @Nullable Entity owner, final ResourceKey<DamageType> key) {
+		Holder.Reference<DamageType> type = level.registryAccess()
+				.lookupOrThrow(Registries.DAMAGE_TYPE)
+				.getOrThrow(key);
+		return new ChakramDamageSource(type, this, owner);
+	}
+
+	@Override
+	public ItemStack getWeaponItem() {
+		return this.getItem();
 	}
 
 	private DamageSource damageSource(final ServerLevel level, final @Nullable Entity owner, final ResourceKey<DamageType> key) {

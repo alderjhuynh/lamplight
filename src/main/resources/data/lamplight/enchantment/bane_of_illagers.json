@@ -73,6 +73,6 @@
   "slots": [
     "mainhand"
   ],
-  "supported_items": "#minecraft:melee_weapons/swords",
+  "supported_items": "#minecraft:melee_weapons/master",
   "weight": 5
 }

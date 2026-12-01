@@ -12,7 +12,9 @@ import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.phys.EntityHitResult;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,6 +22,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ThrownTrident.class)
 public class TridentLeechMixin {
+
+    /** Motion at impact, captured before vanilla's reverse-deflection distorts it. */
+    @Unique
+    private Vec3 arcanum$impactMotion = Vec3.ZERO;
+
+    @Inject(method = "onHitEntity", at = @At("HEAD"))
+    private void arcanum$captureImpactMotion(EntityHitResult hitResult, CallbackInfo ci) {
+        this.arcanum$impactMotion = ((ThrownTrident) (Object) this).getDeltaMovement();
+    }
 
     @WrapOperation(
         method = "onHitEntity",
@@ -43,7 +54,7 @@ public class TridentLeechMixin {
         if (!(hitResult.getEntity() instanceof LivingEntity victim)) return;
         int level = FreezeHandler.getLevel(self.getWeaponItem(), ArcanumEnchantments.LEECH);
         if (level <= 0) return;
-        LeechHandler.startLatch(self, victim, level);
+        LeechHandler.startLatch(self, victim, level, hitResult.getLocation(), this.arcanum$impactMotion);
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

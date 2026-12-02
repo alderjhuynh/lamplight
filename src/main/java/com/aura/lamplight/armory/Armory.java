@@ -1,6 +1,7 @@
 package com.aura.lamplight.armory;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.Identifier;
@@ -20,10 +21,12 @@ public class Armory implements ModInitializer {
 		// force attachment registration
 		Object ignored = BackSlotAttachments.BACK_STACK;
 		Object ignored2 = ArmorVisibility.VISIBILITY;
+		Object ignored3 = ArmorVisibility.LAST_HURT;
 
 		ModDataComponents.initialize();
 		ArmorySounds.initialize();
 		ArmoryEntityTypes.initialize();
+		ServerLivingEntityEvents.AFTER_DAMAGE.register(ArmorVisibility::onDamage);
 		TwoHanded.register();
 		DualWielded.register();
 		ModItems.register();

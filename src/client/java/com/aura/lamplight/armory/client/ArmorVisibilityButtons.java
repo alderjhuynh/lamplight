@@ -57,6 +57,20 @@ public final class ArmorVisibilityButtons {
 		return slot;
 	}
 
+	private static int buttonX(AbstractContainerScreen<?> screen, Slot slot) {
+		return leftPos(screen) + slot.x + 12;
+	}
+
+	private static int buttonY(AbstractContainerScreen<?> screen, Slot slot) {
+		return topPos(screen) + slot.y - 5;
+	}
+
+	private static boolean isOverButton(AbstractContainerScreen<?> screen, Slot slot, int mouseX, int mouseY) {
+		int x = buttonX(screen, slot);
+		int y = buttonY(screen, slot);
+		return mouseX >= x && mouseX < x + 8 && mouseY >= y && mouseY < y + 8;
+	}
+
 	private static int bitFor(Slot slot) {
 		Slot target = unwrap(slot);
 		if (target instanceof ArmorSlot armorSlot) {
@@ -75,8 +89,6 @@ public final class ArmorVisibilityButtons {
 		if (player == null || screen.getMenu() == null) {
 			return;
 		}
-		int lp = leftPos(screen);
-		int tp = topPos(screen);
 		for (Slot slot : screen.getMenu().slots) {
 			if (!slot.isActive()) {
 				continue;
@@ -85,9 +97,9 @@ public final class ArmorVisibilityButtons {
 			if (bit < 0) {
 				continue;
 			}
-			int x = lp + slot.x + 12;
-			int y = tp + slot.y - 5 ;
-			boolean hovered = mouseX >= x && mouseX < x + 8 && mouseY >= y && mouseY < y + 8;
+			int x = buttonX(screen, slot);
+			int y = buttonY(screen, slot);
+			boolean hovered = isOverButton(screen, slot, mouseX, mouseY);
 			boolean visible = ArmorVisibility.isVisibleBit(player, bit);
 			Identifier tex;
 			if (hovered) {
@@ -112,8 +124,6 @@ public final class ArmorVisibilityButtons {
 		}
 		int mx = (int) event.x();
 		int my = (int) event.y();
-		int lp = leftPos(screen);
-		int tp = topPos(screen);
 		for (Slot slot : screen.getMenu().slots) {
 			if (!slot.isActive()) {
 				continue;
@@ -122,9 +132,7 @@ public final class ArmorVisibilityButtons {
 			if (bit < 0) {
 				continue;
 			}
-			int x = lp + slot.x + 13;
-			int y = tp + slot.y - 2;
-			if (mx >= x && mx < x + 8 && my >= y && my < y + 8) {
+			if (isOverButton(screen, slot, mx, my)) {
 				ArmorVisibility.toggle(player, bit);
 				if (ClientPlayNetworking.canSend(ArmorVisibilityTogglePayload.TYPE)) {
 					ClientPlayNetworking.send(new ArmorVisibilityTogglePayload(bit));

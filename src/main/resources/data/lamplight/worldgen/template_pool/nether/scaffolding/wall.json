@@ -1,0 +1,104 @@
+{
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_1",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_2",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_3",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_4",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_5",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_6",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_7",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_ladder_1",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_ladder_2",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_ladder_3",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/wall_ladder_4",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

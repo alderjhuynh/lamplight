@@ -3,6 +3,7 @@
     {
       "id": "lamplight:setup",
       "required": false
-    }
+    },
+    "lamplight:nether/leash_striders"
   ]
 }

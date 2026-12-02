@@ -1,0 +1,59 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/extensions/leash_1",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/extensions/leash_2",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/extensions/leash_3",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/extensions/leash_4",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/extensions/pit_bottom",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/extensions/warped_bottom",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

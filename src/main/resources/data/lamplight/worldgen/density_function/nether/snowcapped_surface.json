@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:mul",
+    "argument1": "lamplight:nether/offset",
+    "argument2": 128
+  },
+  "argument2": 144
+}

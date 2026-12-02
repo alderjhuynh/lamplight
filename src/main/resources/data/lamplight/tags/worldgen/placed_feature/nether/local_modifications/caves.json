@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#lamplight:nether/local_modifications/base",
+    "lamplight:nether/cave_ceiling",
+    "lamplight:nether/cave_floor",
+    "lamplight:nether/lava_spring_caves"
+  ]
+}

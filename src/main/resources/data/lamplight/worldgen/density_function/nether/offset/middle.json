@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:spline",
+  "spline": {
+    "coordinate": "lamplight:nether/erosion",
+    "points": [
+      {
+        "location": -0.3,
+        "value": {
+          "coordinate": "lamplight:nether/offset/valley",
+          "points": [
+            {
+              "location": 0,
+              "value": 0,
+              "derivative": 1
+            }
+          ]
+        },
+        "derivative": 0
+      },
+      {
+        "location": -0.28,
+        "value": {
+          "coordinate": "lamplight:nether/offset/canyon",
+          "points": [
+            {
+              "location": 0,
+              "value": 0,
+              "derivative": 1
+            }
+          ]
+        },
+        "derivative": 0
+      },
+      {
+        "location": 0.2,
+        "value": {
+          "coordinate": "lamplight:nether/offset/canyon",
+          "points": [
+            {
+              "location": 0,
+              "value": 0,
+              "derivative": 1
+            }
+          ]
+        },
+        "derivative": 0
+      },
+      {
+        "location": 0.205,
+        "value": {
+          "coordinate": "lamplight:nether/offset/plateau",
+          "points": [
+            {
+              "location": 0,
+              "value": 0,
+              "derivative": 1
+            }
+          ]
+        },
+        "derivative": 0
+      }
+    ]
+  }
+}

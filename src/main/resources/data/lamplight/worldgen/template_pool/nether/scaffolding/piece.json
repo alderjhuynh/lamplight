@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/scaffolding/tower",
+        "processors": "lamplight:nether/scaffolding",
+        "projection": "rigid"
+      }
+    }
+  ],
+  "fallback": "lamplight:nether/scaffolding/top"
+}

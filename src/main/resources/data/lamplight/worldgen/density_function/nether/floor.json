@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:cache_once",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": "lamplight:nether/depth",
+      "argument2": "lamplight:nether/offset"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 0.05,
+      "argument2": "lamplight:nether/height_variation"
+    }
+  }
+}

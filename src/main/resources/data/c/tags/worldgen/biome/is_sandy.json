@@ -1,7 +1,9 @@
 {
   "values": [
     "#lamplight:is_desert",
-    "#lamplight:reference/desert_all"
+    "#lamplight:reference/desert_all",
+    "minecraft:nether_wastes",
+    "lamplight:nether/nether_wastes_layer"
   ],
   "replace": false
 }

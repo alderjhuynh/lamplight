@@ -1,0 +1,82 @@
+{
+  "features": [
+    [],
+    [],
+    "#lamplight:nether/local_modifications/base_cold",
+    [],
+    [],
+    [],
+    [],
+    "#lamplight:nether/underground_decoration/base",
+    [],
+    "#lamplight:nether/vegetal_decoration/ghost_forest"
+  ],
+  "carvers": "#lamplight:nether/caves",
+  "downfall": 0.0,
+  "has_precipitation": false,
+  "spawn_costs": {
+    "minecraft:skeleton": {
+      "charge": 0.7,
+      "energy_budget": 0.15
+    },
+    "minecraft:enderman": {
+      "charge": 0.7,
+      "energy_budget": 0.15
+    }
+  },
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "minecraft:skeleton",
+        "maxCount": 5,
+        "minCount": 5,
+        "weight": 20
+      },
+      {
+        "type": "minecraft:enderman",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 1
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 2.0,
+  "effects": {
+    "water_color": "#364d4b",
+    "grass_color": "#93a8a8"
+  },
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:ambient.soul_sand_valley.loop",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.soul_sand_valley.mood",
+        "tick_delay": 6000
+      },
+      "additions": {
+        "sound": "minecraft:ambient.soul_sand_valley.additions",
+        "tick_chance": 0.0111
+      }
+    },
+    "minecraft:audio/music_volume": 0,
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:firefly"
+        },
+        "probability": 0.005
+      }
+    ],
+    "minecraft:visual/fog_color": "#364d4b",
+    "minecraft:visual/sky_color": "#364d4b",
+    "minecraft:visual/water_fog_color": "#364d4b"
+  }
+}

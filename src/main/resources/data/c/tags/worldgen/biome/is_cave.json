@@ -2,7 +2,8 @@
   "values": [
     "#lamplight:all_caves",
     "#lamplight:reference/cave",
-    "#lamplight:reference/deep_cave"
+    "#lamplight:reference/deep_cave",
+    "lamplight:nether/caves"
   ],
   "replace": false
 }

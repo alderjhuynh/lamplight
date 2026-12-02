@@ -1,0 +1,50 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/start/lava",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/start/leash",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/start/pens",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/start/pit",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:nether/strider_staples/start/warped",
+        "processors": "lamplight:nether/strider_staples",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

@@ -1,6 +1,7 @@
 {
   "values": [
     "#lamplight:reference/jungle",
-    "#lamplight:reference/taiga"
+    "#lamplight:reference/taiga",
+    "#c:is_dense_vegetation/nether"
   ]
 }

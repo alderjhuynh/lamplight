@@ -2,7 +2,9 @@
   "values": [
     "lamplight:snowy_old_growth_taiga",
     "lamplight:mountain_grove",
-    "lamplight:shield"
+    "lamplight:shield",
+    "lamplight:nether/old_growth_crimson_forest",
+    "lamplight:nether/old_growth_warped_forest"
   ],
   "replace": false
 }

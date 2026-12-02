@@ -1,0 +1,13 @@
+{
+  "values": [
+    "lamplight:nether/blob_gravel",
+    "lamplight:nether/blob_netherrack",
+    "lamplight:nether/blob_magma",
+    "lamplight:nether/blob_blackstone",
+    "lamplight:nether/ore_gold",
+    "lamplight:nether/ore_gold_lower",
+    "minecraft:ore_quartz_nether",
+    "lamplight:nether/ore_debris_large",
+    "lamplight:nether/ore_debris_small"
+  ]
+}

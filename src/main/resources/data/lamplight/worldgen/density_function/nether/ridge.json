@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:shifted_noise",
+    "noise": "lamplight:nether/ridge",
+    "xz_scale": 1,
+    "y_scale": 0,
+    "shift_x": "lamplight:nether/shift_x",
+    "shift_y": 0,
+    "shift_z": "lamplight:nether/shift_z"
+  }
+}

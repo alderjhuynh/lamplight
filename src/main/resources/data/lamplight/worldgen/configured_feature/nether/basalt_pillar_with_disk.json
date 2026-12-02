@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:random_boolean_selector",
+  "config": {
+    "feature_false": {
+      "feature": {
+        "type": "minecraft:disk",
+        "config": {
+          "radius": 4,
+          "half_height": 0,
+          "state_provider": {
+            "type": "minecraft:rotated_block_provider",
+            "state": {
+              "Name": "minecraft:basalt"
+            }
+          },
+          "target": {
+            "type": "minecraft:true"
+          }
+        }
+      },
+      "placement": []
+    },
+    "feature_true": {
+      "feature": "lamplight:nether/basalt_pillar",
+      "placement": []
+    }
+  }
+}

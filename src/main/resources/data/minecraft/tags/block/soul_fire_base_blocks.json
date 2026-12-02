@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "minecraft:blue_ice"
+    "minecraft:blue_ice",
+    "minecraft:pale_moss_block",
+    "minecraft:pale_oak_leaves"
   ]
 }

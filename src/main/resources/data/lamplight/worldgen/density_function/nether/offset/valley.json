@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:spline",
+  "spline": {
+    "coordinate": "lamplight:nether/ridge_abs",
+    "points": [
+      {
+        "location": 0.03,
+        "value": -0.93,
+        "derivative": 0
+      },
+      {
+        "location": 0.1,
+        "value": -0.83,
+        "derivative": 0
+      },
+      {
+        "location": 0.4,
+        "value": -0.83,
+        "derivative": 0
+      },
+      {
+        "location": 0.5,
+        "value": -0.5,
+        "derivative": 0
+      }
+    ]
+  }
+}

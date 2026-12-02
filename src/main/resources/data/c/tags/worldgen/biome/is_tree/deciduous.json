@@ -1,5 +1,6 @@
 {
   "values": [
-    "#lamplight:reference/forest"
+    "#lamplight:reference/forest",
+    "lamplight:nether/ghost_forest"
   ]
 }

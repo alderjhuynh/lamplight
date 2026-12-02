@@ -15,6 +15,7 @@ public class Picturesque implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PicturesqueSounds.init();
+		HeldLight.register();
 		LOGGER.info("Picturesque gouache grade loaded.");
 	}
 

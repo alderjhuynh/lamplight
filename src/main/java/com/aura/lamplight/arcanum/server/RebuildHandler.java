@@ -109,6 +109,21 @@ public final class RebuildHandler {
         JOCKEY_LAST_MOUNT.remove(uuid);
     }
 
+    private static final ThreadLocal<Object[]> HURT_HANDLED = new ThreadLocal<>();
+
+    public static void markHurtHandled(LivingEntity victim, DamageSource source) {
+        HURT_HANDLED.set(new Object[] {victim, source});
+    }
+
+    public static boolean consumeHurtHandled(LivingEntity victim, DamageSource source) {
+        Object[] h = HURT_HANDLED.get();
+        if (h != null && h[0] == victim && h[1] == source) {
+            HURT_HANDLED.remove();
+            return true;
+        }
+        return false;
+    }
+
     public static boolean isRecursing() {
         return RECURSING.get();
     }
@@ -481,7 +496,7 @@ public final class RebuildHandler {
         return 11.0D + 0.5D * (fall - 8.0D);
     }
 
-    private static void slamParticles(ServerLevel level, double x, double y, double z, double fall,
+    static void slamParticles(ServerLevel level, double x, double y, double z, double fall,
                                   double scale, double spread) {
         BlockPos below = BlockPos.containing(x, y - 0.5D, z);
         BlockState ground = level.getBlockState(below);

@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -43,8 +44,10 @@ import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -60,11 +63,16 @@ import java.util.UUID;
 public final class ArsenalHandler {
     private ArsenalHandler() {}
 
-    private static final String TAG_PELLET = "lamplight_shrapnel";
     private static final String TAG_RAIN = "lamplight_arrow_rain";
+    private static final Identifier ABLATIVE_CAP_ID = Identifier.fromNamespaceAndPath("lamplight", "ablative_cap");
     private static final Identifier OVERDRAW_SLOW_ID = Identifier.fromNamespaceAndPath("lamplight", "overdraw_slow");
     private static final Identifier STAGGER_JUMP_ID = Identifier.fromNamespaceAndPath("lamplight", "stagger_jump");
     private static final int BOW_FULL_DRAW_TICKS = 20;
+    private static final int OVERDRAW_RAMP_TICKS = 30;
+    private static final int BASH_ITEM_COOLDOWN_TICKS = 40;
+    private static final int PILE_DRIVER_COOLDOWN_TICKS = 400;
+    private static final int SIDESTEP_COOLDOWN_TICKS = 30;
+    private static final int PERFECT_GUARD_ATTEMPT_TICKS = 24;
 
     private record Timed(ResourceKey<Level> dim, long until) {}
     private record Exposed(long until, int lvl) {}
@@ -72,6 +80,32 @@ public final class ArsenalHandler {
     private record Flee(ResourceKey<Level> dim, double fromX, double fromZ, long until) {}
     private record Expiring(ResourceKey<Level> dim, long until) {}
     private record Rebound(ResourceKey<Level> dim, UUID projectile, UUID shooter, UUID defender, int lvl) {}
+
+    private static final class RainVolley {
+        final ResourceKey<Level> dim;
+        final UUID owner;
+        final ItemStack weapon;
+        final double x;
+        final double y;
+        final double z;
+        final double radius;
+        final double damage;
+        int remaining;
+        int delay;
+
+        RainVolley(ResourceKey<Level> dim, UUID owner, ItemStack weapon, double x, double y, double z, double radius,
+                   double damage, int remaining) {
+            this.dim = dim;
+            this.owner = owner;
+            this.weapon = weapon;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.radius = radius;
+            this.damage = damage;
+            this.remaining = remaining;
+        }
+    }
 
     private static final Map<UUID, Long> LAST_COMBAT = new HashMap<>();
     private static final Set<UUID> ABLATIVE_ACTIVE = new HashSet<>();
@@ -95,7 +129,13 @@ public final class ArsenalHandler {
     private static final Map<UUID, long[]> SKEWER = new HashMap<>();
     private static final Map<UUID, long[]> SWEEP_COUNT = new HashMap<>();
     private static final Map<UUID, Object[]> CROSS_CUT = new HashMap<>();
-    private static final Map<UUID, Object[]> DRAWN = new HashMap<>();
+    private static final Set<UUID> DRAWCUT_PENDING = new HashSet<>();
+    private static final Set<UUID> PERFECT_GUARD_FAILED = new HashSet<>();
+    private static final Map<UUID, Long> LAST_SHRAPNEL = new HashMap<>();
+    private static final List<RainVolley> RAINS = new ArrayList<>();
+    private static int clientQuickdrawSlot = -1;
+    private static long clientQuickdrawCooldown = 0L;
+    private static boolean clientDrawcutPending = false;
     private static final Map<UUID, Float> ATTACK_REFUNDS = new HashMap<>();
     private static final Map<UUID, Integer> BOW_DRAW = new HashMap<>();
     private static final Map<UUID, Integer> HEADSHOT_BLIND = new HashMap<>();
@@ -127,6 +167,9 @@ public final class ArsenalHandler {
         CROSS_CUT.remove(id);
         ATTACK_REFUNDS.remove(id);
         BOW_DRAW.remove(id);
+        DRAWCUT_PENDING.remove(id);
+        PERFECT_GUARD_FAILED.remove(id);
+        LAST_SHRAPNEL.remove(id);
         ArsenalTools.clearPlayer(id);
     }
 
@@ -236,13 +279,20 @@ public final class ArsenalHandler {
             }
             if ((l = lvl(weapon, ArcanumEnchantments.PILE_DRIVER)) > 0 && isSmash(attacker, weapon)) {
                 a += attacker.fallDistance * 0.6F * l;
+                if (attacker instanceof Player smasher) {
+                    smasher.getCooldowns().addCooldown(weapon, PILE_DRIVER_COOLDOWN_TICKS);
+                }
             }
             if ((l = lvl(weapon, ArcanumEnchantments.SKEWER)) > 0) {
                 a *= 1.0F + 0.12F * l * skewerCount(attacker, now);
             }
             if ((l = lvl(weapon, ArcanumEnchantments.STOCCATA)) > 0 && attacker instanceof Player p
-                    && RapierCombat.isThrustReady(p) && isCritLike(p)) {
-                a *= 1.0F + 0.20F * l;
+                    && RapierCombat.isThrustReady(p)) {
+                a *= 1.0F + 0.25F * l;
+                if (isCritLike(p) && !p.isSprinting()) {
+                    a *= 1.0F + 0.20F * l;
+                }
+                level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6D), victim.getZ(), 6, 0.2D, 0.2D, 0.2D, 0.25D);
             }
             if ((l = lvl(weapon, ArcanumEnchantments.SWATH)) > 0) {
                 a *= 1.0F + Math.min(0.12F * l, 0.04F * l * sweepCount(level, attacker, victim, now));
@@ -260,12 +310,20 @@ public final class ArsenalHandler {
 
         if (source.getDirectEntity() instanceof AbstractArrow arrow) {
             if ((l = lvl(weapon, ArcanumEnchantments.POINTBLANK)) > 0) {
-                float dist = (float) attacker.distanceTo(victim);
-                a *= 1.0F + 0.18F * l * Math.max(0.0F, 1.0F - dist / 14.0F);
+                double dist = attacker.distanceTo(victim);
+                float falloff = (float) Mth.clamp(1.0D - (dist - 4.0D) / 16.0D, 0.0D, 1.0D);
+                if (falloff > 0.0F) {
+                    a *= 1.0F + 0.40F * l * falloff;
+                    if (falloff > 0.6F) {
+                        level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6D), victim.getZ(), 6, 0.2D, 0.2D, 0.2D, 0.3D);
+                        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_CRIT,
+                                SoundSource.PLAYERS, 0.6F, 1.4F);
+                    }
+                }
             }
             if ((l = lvl(weapon, ArcanumEnchantments.HEADHUNTER)) > 0
                     && arrow.getBoundingBox().getCenter().y >= victim.getEyeY() - 0.35D) {
-                a *= 1.0F + 0.20F * l;
+                a *= 1.0F + 0.55F * l;
                 HEADSHOT_BLIND.put(victim.getUUID(), l);
             }
         }
@@ -318,6 +376,13 @@ public final class ArsenalHandler {
             if (ba != null) {
                 float blocked = ba.resolveBlockedDamage(source, a, 0.0D);
                 if (blocked > 0.0F) {
+                    int perfect = lvl(blocking, ArcanumEnchantments.PERFECT_GUARD);
+                    if (perfect > 0 && victim instanceof ServerPlayer guardPlayer) {
+                        int held = guardPlayer.getTicksUsingItem();
+                        if (held > 4 + 2 * perfect && held <= PERFECT_GUARD_ATTEMPT_TICKS) {
+                            PERFECT_GUARD_FAILED.add(guardPlayer.getUUID());
+                        }
+                    }
                     float frac = Math.min(0.95F, blocked / a);
                     int parapet = lvl(blocking, ArcanumEnchantments.PARAPET);
                     if (parapet > 0) {
@@ -503,19 +568,6 @@ public final class ArsenalHandler {
             }
         }
 
-        if (victim instanceof Player player && source.is(DamageTypeTags.IS_FALL)) {
-            int quake = armor(player, ArcanumEnchantments.QUAKE);
-            if (quake > 0) {
-                double radius = 2.5D + quake;
-                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 1.0D, radius),
-                        t -> t != player && t.isAlive() && !isAlly(t))) {
-                    e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40 + 20 * quake, 2, false, true));
-                    away(e, player, 0.45D, 0.3D);
-                }
-                level.sendParticles(ParticleTypes.POOF, player.getX(), player.getY(0.1D), player.getZ(), 24, radius * 0.4D, 0.1D, radius * 0.4D, 0.05D);
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.8F, 1.1F);
-            }
-        }
     }
 
     private static void meleeAfterHit(ServerLevel level, LivingEntity attacker, ItemStack weapon, LivingEntity victim,
@@ -531,9 +583,6 @@ public final class ArsenalHandler {
             if ((l = lvl(weapon, ArcanumEnchantments.STAGGER)) > 0) {
                 stagger(level, victim, l, fallfloat, now);
             }
-            if ((l = lvl(weapon, ArcanumEnchantments.PILE_DRIVER)) > 0 && attacker instanceof Player p) {
-                p.getCooldowns().addCooldown(weapon, 60 + 40 * l);
-            }
         }
 
         if ((l = lvl(weapon, ArcanumEnchantments.DISMOUNT)) > 0 && victim.isPassenger()
@@ -546,8 +595,10 @@ public final class ArsenalHandler {
             crossCut(level, attacker, weapon, victim, l, now);
         }
 
-        if ((l = lvl(weapon, ArcanumEnchantments.DRAWCUT)) > 0 && attacker instanceof Player player) {
-            drawcut(player, victim, l, now);
+        if (lvl(weapon, ArcanumEnchantments.DRAWCUT) > 0 && attacker instanceof Player player
+                && DRAWCUT_PENDING.remove(player.getUUID())) {
+            ATTACK_REFUNDS.put(player.getUUID(), 1.0F);
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY(1.0D), player.getZ(), 8, 0.3D, 0.3D, 0.3D, 0.2D);
         }
     }
 
@@ -598,16 +649,54 @@ public final class ArsenalHandler {
         CROSS_CUT.put(attacker.getUUID(), new Object[] {victim.getUUID(), offhand, now});
     }
 
-    private static void drawcut(Player player, LivingEntity victim, int lvl, long now) {
-        Object[] drawn = DRAWN.get(victim.getUUID());
-        if (drawn != null && player.getUUID().equals(drawn[0]) && (Long) drawn[1] >= now) {
-            DRAWN.remove(victim.getUUID());
-            ATTACK_REFUNDS.put(player.getUUID(), Math.min(0.95F, 0.1F + 0.3F * lvl));
+    public static boolean attackLocked(Player player) {
+        ItemStack held = player.getMainHandItem();
+        return !held.isEmpty() && lvl(held, ArcanumEnchantments.PILE_DRIVER) > 0 && player.getCooldowns().isOnCooldown(held);
+    }
+
+    public static void noteAttack(Player player, Entity target) {
+        ItemStack held = player.getMainHandItem();
+        if (held.isEmpty() || !(target instanceof LivingEntity) || lvl(held, ArcanumEnchantments.DRAWCUT) <= 0) {
             return;
         }
-        if (isCritLike(player)) {
-            DRAWN.put(victim.getUUID(), new Object[] {player.getUUID(), now + 60L});
+        boolean crit = player.getAttackStrengthScale(0.5F) > 0.9F && player.fallDistance > 0.0F && !player.onGround()
+                && !player.onClimbable() && !player.isInWater() && !player.isMobilityRestricted() && !player.isPassenger()
+                && !player.isSprinting();
+        if (!crit) {
+            return;
         }
+        if (player.level().isClientSide()) {
+            clientDrawcutPending = true;
+        } else {
+            DRAWCUT_PENDING.add(player.getUUID());
+        }
+    }
+
+    public static void tickClient(Player player) {
+        if (!player.level().isClientSide() || !player.isLocalPlayer()) {
+            return;
+        }
+        PlayerAttackStrengthAccessor acc = (PlayerAttackStrengthAccessor) (Object) player;
+        if (clientDrawcutPending) {
+            clientDrawcutPending = false;
+            acc.arsenal$setAttackStrengthTicker((int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1);
+        }
+        int slot = player.getInventory().getSelectedSlot();
+        int last = clientQuickdrawSlot;
+        clientQuickdrawSlot = slot;
+        if (last < 0 || last == slot) {
+            return;
+        }
+        int l = lvl(player.getMainHandItem(), ArcanumEnchantments.QUICKDRAW);
+        if (l <= 0) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        if (clientQuickdrawCooldown >= now) {
+            return;
+        }
+        clientQuickdrawCooldown = now + (l >= 2 ? 30L : 60L);
+        acc.arsenal$setAttackStrengthTicker((int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1);
     }
 
     public static void onDeath(ServerLevel level, LivingEntity dead, DamageSource source) {
@@ -661,7 +750,7 @@ public final class ArsenalHandler {
     }
 
     public static void onArrowLaunch(ServerLevel level, AbstractArrow arrow) {
-        if (arrow.entityTags().contains(TAG_PELLET) || arrow.entityTags().contains(TAG_RAIN)) {
+        if (arrow.entityTags().contains(TAG_RAIN)) {
             return;
         }
         ItemStack weapon = arrow.getWeaponItem();
@@ -673,7 +762,14 @@ public final class ArsenalHandler {
             int draw = BOW_DRAW.getOrDefault(owner.getUUID(), 0);
             float extra = Math.max(0, draw - BOW_FULL_DRAW_TICKS);
             if (extra > 0.0F) {
-                arrow.setBaseDamage(baseDamage(arrow) * (1.0D + 0.25D * overdraw * Math.min(1.0F, extra / 30.0F)));
+                float frac = Math.min(1.0F, extra / OVERDRAW_RAMP_TICKS);
+                arrow.setBaseDamage(baseDamage(arrow) * (1.0D + 0.55D * overdraw * frac));
+                if (frac >= 1.0F) {
+                    arrow.setCritArrow(true);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, arrow.getX(), arrow.getY(), arrow.getZ(), 14, 0.25D, 0.25D, 0.25D, 0.4D);
+                    level.sendParticles(ParticleTypes.CRIT, arrow.getX(), arrow.getY(), arrow.getZ(), 10, 0.2D, 0.2D, 0.2D, 0.4D);
+                    level.playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9F, 1.5F);
+                }
             }
         }
         int shrapnel = lvl(weapon, ArcanumEnchantments.SHRAPNEL);
@@ -687,35 +783,71 @@ public final class ArsenalHandler {
         if (motion.lengthSqr() < 1.0E-6D) {
             return;
         }
+        long now = level.getGameTime();
+        Long last = LAST_SHRAPNEL.put(owner.getUUID(), now);
+        boolean duplicate = last != null && last == now;
         Vec3 dir = motion.normalize();
         Vec3 side = dir.cross(new Vec3(0.0D, 1.0D, 0.0D));
         side = side.lengthSqr() < 1.0E-6D ? new Vec3(1.0D, 0.0D, 0.0D) : side.normalize();
         Vec3 up = side.cross(dir).normalize();
-        int pellets = 5 + 2 * lvl;
-        double damage = baseDamage(arrow) * 0.45D;
-        long expire = level.getGameTime() + 10L;
-        for (int i = 0; i < pellets; i++) {
-            double spread = 0.16D;
-            Vec3 d = dir.add(side.scale((arrow.getRandom().nextDouble() - 0.5D) * 2.0D * spread))
-                    .add(up.scale((arrow.getRandom().nextDouble() - 0.5D) * 2.0D * spread)).normalize();
-            Arrow pellet = new Arrow(level, owner, new ItemStack(Items.ARROW), weapon);
-            pellet.pickup = AbstractArrow.Pickup.DISALLOWED;
-            pellet.setPos(arrow.getX(), arrow.getY(), arrow.getZ());
-            pellet.setDeltaMovement(d.scale(1.6D));
-            pellet.setBaseDamage(damage);
-            pellet.igniteForTicks(100);
-            pellet.addTag(TAG_PELLET);
-            level.addFreshEntity(pellet);
-            EXPIRING.put(pellet.getUUID(), new Expiring(level.dimension(), expire));
+        Vec3 origin = arrow.position();
+        RandomSource random = level.getRandom();
+        double range = 5.0D + 1.5D * lvl;
+        double halfAngle = Math.toRadians(24.0D);
+        double spread = Math.tan(halfAngle);
+        double cos = Math.cos(halfAngle);
+
+        if (!duplicate) {
+            float damage = (float) (baseDamage(arrow) * (3.0D + lvl));
+            AABB box = new AABB(origin, origin.add(dir.scale(range))).inflate(range * spread + 0.5D);
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
+                    t -> t != owner && t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
+                Vec3 center = e.getBoundingBox().getCenter();
+                Vec3 to = center.subtract(origin);
+                double dist = to.length();
+                if (dist > range + e.getBbWidth() * 0.5D) {
+                    continue;
+                }
+                if (dist > 1.5D && dir.dot(to.scale(1.0D / dist)) < cos) {
+                    continue;
+                }
+                if (level.clip(new ClipContext(origin, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, arrow))
+                        .getType() != HitResult.Type.MISS) {
+                    continue;
+                }
+                float falloff = 1.0F - 0.55F * (float) Math.min(1.0D, dist / range);
+                RebuildHandler.bonusDamage(level, e, owner, damage * falloff);
+                e.igniteForSeconds(2.0F + lvl);
+                away(e, owner, 0.25D + 0.1D * lvl * falloff, 0.1D);
+            }
         }
-        level.sendParticles(ParticleTypes.FLAME, arrow.getX(), arrow.getY(), arrow.getZ(), 12, 0.2D, 0.2D, 0.2D, 0.08D);
-        level.playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
+
+        int flames = 40 + 14 * lvl;
+        for (int i = 0; i < flames; i++) {
+            double rx;
+            double ry;
+            do {
+                rx = random.nextDouble() * 2.0D - 1.0D;
+                ry = random.nextDouble() * 2.0D - 1.0D;
+            } while (rx * rx + ry * ry > 1.0D);
+            Vec3 d = dir.add(side.scale(rx * spread)).add(up.scale(ry * spread)).normalize();
+            double speed = 0.3D + random.nextDouble() * 0.55D;
+            level.sendParticles(ParticleTypes.FLAME, origin.x, origin.y, origin.z, 0, d.x, d.y, d.z, speed);
+        }
+        for (int i = 0; i < 14; i++) {
+            double rx = (random.nextDouble() * 2.0D - 1.0D) * 0.6D;
+            double ry = (random.nextDouble() * 2.0D - 1.0D) * 0.6D;
+            Vec3 d = dir.add(side.scale(rx * spread)).add(up.scale(ry * spread)).normalize();
+            level.sendParticles(ParticleTypes.SMOKE, origin.x, origin.y, origin.z, 0, d.x, d.y, d.z, 0.15D + random.nextDouble() * 0.2D);
+        }
+        level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
+        level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.6F, 0.8F);
         arrow.setDeltaMovement(Vec3.ZERO);
         arrow.discard();
     }
 
     public static void onArrowHitBlock(ServerLevel level, AbstractArrow arrow, BlockPos pos) {
-        if (arrow.entityTags().contains(TAG_PELLET) || arrow.entityTags().contains(TAG_RAIN)) {
+        if (arrow.entityTags().contains(TAG_RAIN)) {
             return;
         }
         ItemStack weapon = arrow.getWeaponItem();
@@ -726,21 +858,84 @@ public final class ArsenalHandler {
         if (rain <= 0) {
             return;
         }
-        int count = 2 + 2 * rain;
-        long expire = level.getGameTime() + 100L;
-        for (int i = 0; i < count; i++) {
-            Arrow falling = new Arrow(level, owner, new ItemStack(Items.ARROW), weapon);
-            falling.pickup = AbstractArrow.Pickup.DISALLOWED;
-            double ox = (arrow.getRandom().nextDouble() - 0.5D) * 3.0D;
-            double oz = (arrow.getRandom().nextDouble() - 0.5D) * 3.0D;
-            falling.setPos(pos.getX() + 0.5D + ox, pos.getY() + 11.0D + arrow.getRandom().nextDouble() * 3.0D, pos.getZ() + 0.5D + oz);
-            falling.setDeltaMovement(0.0D, -2.4D, 0.0D);
-            falling.setBaseDamage(baseDamage(arrow) * 0.6D);
-            falling.addTag(TAG_RAIN);
-            level.addFreshEntity(falling);
-            EXPIRING.put(falling.getUUID(), new Expiring(level.dimension(), expire));
-        }
+        int count = 8 + 5 * rain;
+        double radius = 4.5D + 1.5D * rain;
+        RAINS.add(new RainVolley(level.dimension(), owner.getUUID(), weapon.copy(), pos.getX() + 0.5D, pos.getY() + 1.0D,
+                pos.getZ() + 0.5D, radius, baseDamage(arrow) * 0.6D, count));
         level.playSound(null, pos, SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 0.6F, 1.6F);
+    }
+
+    private static boolean solidAt(ServerLevel level, int x, int y, int z) {
+        BlockPos p = new BlockPos(x, y, z);
+        return !level.hasChunkAt(p) || !level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+    }
+
+    private static double rainHeight(ServerLevel level, double x, double baseY, double z) {
+        int bx = Mth.floor(x);
+        int bz = Mth.floor(z);
+        int y = Mth.floor(baseY);
+        int guard = 0;
+        while (guard++ < 8 && solidAt(level, bx, y, bz)) {
+            y++;
+        }
+        if (solidAt(level, bx, y, bz)) {
+            return Double.NaN;
+        }
+        int top = y;
+        int limit = y + 14;
+        while (top < limit && !solidAt(level, bx, top + 1, bz)) {
+            top++;
+        }
+        return top + 0.5D;
+    }
+
+    private static void dropRainArrow(ServerLevel level, LivingEntity owner, RainVolley volley) {
+        RandomSource random = level.getRandom();
+        double angle = random.nextDouble() * Math.PI * 2.0D;
+        double dist = volley.radius * Math.sqrt(random.nextDouble());
+        double x = volley.x + Math.cos(angle) * dist;
+        double z = volley.z + Math.sin(angle) * dist;
+        double y = rainHeight(level, x, volley.y, z);
+        if (Double.isNaN(y)) {
+            return;
+        }
+        Arrow falling = new Arrow(level, owner, new ItemStack(Items.ARROW), volley.weapon);
+        falling.pickup = AbstractArrow.Pickup.DISALLOWED;
+        falling.setPos(x, y, z);
+        falling.setDeltaMovement(0.0D, -2.4D, 0.0D);
+        falling.setBaseDamage(volley.damage);
+        falling.addTag(TAG_RAIN);
+        level.addFreshEntity(falling);
+        EXPIRING.put(falling.getUUID(), new Expiring(level.dimension(), level.getGameTime() + 80L));
+        if (random.nextInt(3) == 0) {
+            level.playSound(null, x, y, z, SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 0.35F, 1.4F + random.nextFloat() * 0.4F);
+        }
+    }
+
+    private static void tickRain(MinecraftServer server) {
+        Iterator<RainVolley> it = RAINS.iterator();
+        while (it.hasNext()) {
+            RainVolley volley = it.next();
+            ServerLevel level = server.getLevel(volley.dim);
+            if (level == null || !(level.getEntity(volley.owner) instanceof LivingEntity owner) || !owner.isAlive()) {
+                it.remove();
+                continue;
+            }
+            if (volley.delay > 0) {
+                volley.delay--;
+                continue;
+            }
+            RandomSource random = level.getRandom();
+            int burst = random.nextFloat() < 0.35F ? 2 : 1;
+            for (int i = 0; i < burst && volley.remaining > 0; i++) {
+                dropRainArrow(level, owner, volley);
+                volley.remaining--;
+            }
+            volley.delay = random.nextInt(3);
+            if (volley.remaining <= 0) {
+                it.remove();
+            }
+        }
     }
 
     public static void onRapierParry(ServerPlayer victim, LivingEntity attacker, ItemStack rapier) {
@@ -791,10 +986,12 @@ public final class ArsenalHandler {
         }
         long now = player.level().getGameTime();
         Long cd = VAULT_CD.get(player.getUUID());
-        if (cd != null && cd >= now) {
+        if ((cd != null && cd >= now) || player.getCooldowns().isOnCooldown(held)) {
             return;
         }
-        VAULT_CD.put(player.getUUID(), now + 50L - 10L * l);
+        int vaultCooldown = 50 - 10 * l;
+        VAULT_CD.put(player.getUUID(), now + vaultCooldown);
+        player.getCooldowns().addCooldown(held, vaultCooldown);
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0.0D, look.z);
         flat = flat.lengthSqr() < 1.0E-6D ? Vec3.ZERO : flat.normalize().scale(0.35D + 0.1D * l);
@@ -814,10 +1011,14 @@ public final class ArsenalHandler {
         }
         long now = player.level().getGameTime();
         Long cd = SIDESTEP_CD.get(player.getUUID());
-        if (cd != null && cd >= now) {
+        ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
+        if ((cd != null && cd >= now) || (!legs.isEmpty() && player.getCooldowns().isOnCooldown(legs))) {
             return;
         }
-        SIDESTEP_CD.put(player.getUUID(), now + 30L);
+        SIDESTEP_CD.put(player.getUUID(), now + SIDESTEP_COOLDOWN_TICKS);
+        if (!legs.isEmpty()) {
+            player.getCooldowns().addCooldown(legs, SIDESTEP_COOLDOWN_TICKS);
+        }
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0.0D, Mth.cos(yaw));
         Vec3 left = new Vec3(Mth.cos(yaw), 0.0D, Mth.sin(yaw));
@@ -848,13 +1049,24 @@ public final class ArsenalHandler {
 
         bash(level, player, now);
         rebuke(level, player);
-        overdraw(player);
+        overdraw(level, player);
         quickdraw(player, now);
+
+        if (PERFECT_GUARD_FAILED.remove(id)) {
+            ItemStack use = player.getUseItem();
+            if (player.isUsingItem() && use.has(DataComponents.BLOCKS_ATTACKS)) {
+                player.getCooldowns().addCooldown(use, RapierCombat.PARRY_WHIFF_COOLDOWN_TICKS);
+                player.stopUsingItem();
+                level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(1.0D), player.getZ(), 8, 0.3D, 0.3D, 0.3D, 0.02D);
+            }
+        }
 
         Float refund = ATTACK_REFUNDS.remove(id);
         if (refund != null) {
             PlayerAttackStrengthAccessor acc = (PlayerAttackStrengthAccessor) (Object) player;
-            int wanted = (int) (player.getCurrentItemAttackStrengthDelay() * refund);
+            int wanted = refund >= 1.0F
+                    ? (int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1
+                    : (int) (player.getCurrentItemAttackStrengthDelay() * refund);
             acc.arsenal$setAttackStrengthTicker(Math.max(acc.arsenal$getAttackStrengthTicker(), wanted));
         }
 
@@ -868,15 +1080,23 @@ public final class ArsenalHandler {
     private static void ablative(ServerPlayer player, long now) {
         int l = armor(player, ArcanumEnchantments.ABLATIVE);
         UUID id = player.getUUID();
+        AttributeInstance maxAbsorption = player.getAttribute(Attributes.MAX_ABSORPTION);
         if (l <= 0) {
-            if (ABLATIVE_ACTIVE.remove(id) && !player.hasEffect(MobEffects.ABSORPTION)) {
-                player.setAbsorptionAmount(0.0F);
+            if (ABLATIVE_ACTIVE.remove(id) && maxAbsorption != null && maxAbsorption.hasModifier(ABLATIVE_CAP_ID)) {
+                maxAbsorption.removeModifier(ABLATIVE_CAP_ID);
             }
             return;
         }
+        float cap = 4.0F * l;
+        if (maxAbsorption != null) {
+            AttributeModifier current = maxAbsorption.getModifier(ABLATIVE_CAP_ID);
+            if (current == null || current.amount() != cap) {
+                maxAbsorption.addOrUpdateTransientModifier(new AttributeModifier(ABLATIVE_CAP_ID, cap,
+                        AttributeModifier.Operation.ADD_VALUE));
+            }
+        }
         ABLATIVE_ACTIVE.add(id);
         long last = LAST_COMBAT.getOrDefault(id, -1000L);
-        float cap = 2.0F * l;
         if (now - last >= 100L && now % 20L == 0L && player.getAbsorptionAmount() < cap) {
             player.setAbsorptionAmount(Math.min(cap, player.getAbsorptionAmount() + 1.0F));
         }
@@ -895,7 +1115,7 @@ public final class ArsenalHandler {
             return;
         }
         Long cd = BASH_CD.get(player.getUUID());
-        if (cd != null && cd >= now) {
+        if ((cd != null && cd >= now) || player.getCooldowns().isOnCooldown(shield)) {
             return;
         }
         Vec3 look = player.getLookAngle();
@@ -907,7 +1127,7 @@ public final class ArsenalHandler {
         AABB box = player.getBoundingBox().inflate(0.35D).move(flat.x * 0.9D, 0.0D, flat.z * 0.9D);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
                 t -> t != player && t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
-            BASH_CD.put(player.getUUID(), now + 40L);
+            BASH_CD.put(player.getUUID(), now + BASH_ITEM_COOLDOWN_TICKS);
             DamageSource src = level.damageSources().playerAttack(player);
             RebuildHandler.bonusDamage(level, target, player, 2.0F + 1.0F * l);
             target.knockback(0.9D + 0.3D * l, player.getX() - target.getX(), player.getZ() - target.getZ(), src, 0.0F);
@@ -918,6 +1138,8 @@ public final class ArsenalHandler {
             }
             level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6D), target.getZ(), 12, 0.3D, 0.3D, 0.3D, 0.3D);
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
+            player.getCooldowns().addCooldown(shield, BASH_ITEM_COOLDOWN_TICKS);
+            player.stopUsingItem();
             break;
         }
     }
@@ -948,7 +1170,7 @@ public final class ArsenalHandler {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
     }
 
-    private static void overdraw(ServerPlayer player) {
+    private static void overdraw(ServerLevel level, ServerPlayer player) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) {
             return;
@@ -964,6 +1186,18 @@ public final class ArsenalHandler {
                 if (current == null || current.amount() != amount) {
                     speed.addOrUpdateTransientModifier(new AttributeModifier(OVERDRAW_SLOW_ID, amount,
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                }
+                int maxTicks = BOW_FULL_DRAW_TICKS + OVERDRAW_RAMP_TICKS;
+                Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.7D));
+                if (ticks == maxTicks) {
+                    level.sendParticles(ParticleTypes.CRIT, hand.x, hand.y, hand.z, 14, 0.25D, 0.25D, 0.25D, 0.3D);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hand.x, hand.y, hand.z, 12, 0.3D, 0.3D, 0.3D, 0.4D);
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                            SoundSource.PLAYERS, 1.0F, 1.9F);
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_HIT_PLAYER,
+                            SoundSource.PLAYERS, 0.6F, 1.6F);
+                } else if (ticks > maxTicks && ticks % 4 == 0) {
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hand.x, hand.y, hand.z, 2, 0.2D, 0.2D, 0.2D, 0.1D);
                 }
                 return;
             }
@@ -994,6 +1228,29 @@ public final class ArsenalHandler {
         acc.arsenal$setAttackStrengthTicker((int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1);
     }
 
+    public static void onLanded(LivingEntity entity, double fallDistance) {
+        if (!(entity instanceof ServerPlayer player) || player.isSpectator() || fallDistance < 3.0D) {
+            return;
+        }
+        int quake = armor(player, ArcanumEnchantments.QUAKE);
+        if (quake <= 0) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) player.level();
+        double power = Mth.clamp(fallDistance, 3.0D, 16.0D);
+        double radius = 2.5D + quake + power * 0.15D;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 1.5D, radius),
+                t -> t != player && t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
+            if (e.distanceTo(player) > radius) {
+                continue;
+            }
+            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40 + 20 * quake, 2, false, true));
+            away(e, player, 0.45D + 0.03D * power, 0.3D);
+        }
+        RebuildHandler.slamParticles(level, player.getX(), player.getY(), player.getZ(), power, 1.0D, 0.3D);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.9F, 1.1F);
+    }
+
     private static void provoke(ServerLevel level, ServerPlayer player) {
         int l = armor(player, ArcanumEnchantments.PROVOKE);
         if (l <= 0) {
@@ -1014,6 +1271,7 @@ public final class ArsenalHandler {
     public static void tickGlobal(MinecraftServer server) {
         long now = server.overworld().getGameTime();
         ArsenalTools.tickGlobal(server);
+        tickRain(server);
 
         if (!REBOUNDS.isEmpty()) {
             for (Rebound r : REBOUNDS) {
@@ -1086,6 +1344,9 @@ public final class ArsenalHandler {
         }
         if (!HEADSHOT_BLIND.isEmpty()) {
             HEADSHOT_BLIND.clear();
+        }
+        if (!DRAWCUT_PENDING.isEmpty()) {
+            DRAWCUT_PENDING.clear();
         }
     }
 

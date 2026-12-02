@@ -16,7 +16,6 @@
     "lamplight:pilgrim",
     "lamplight:jockey",
     "lamplight:web_walker",
-    "lamplight:sidestep",
-    "lamplight:slide"
+    "lamplight:sidestep"
   ]
 }

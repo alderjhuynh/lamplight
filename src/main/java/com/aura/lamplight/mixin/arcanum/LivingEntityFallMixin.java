@@ -1,5 +1,6 @@
 package com.aura.lamplight.mixin.arcanum;
 
+import com.aura.lamplight.arcanum.server.ArsenalHandler;
 import com.aura.lamplight.arcanum.server.FlowGlideHandler;
 import com.aura.lamplight.arcanum.server.JetServerHandler;
 import com.aura.lamplight.arcanum.server.RebuildHandler;
@@ -27,5 +28,6 @@ public class LivingEntityFallMixin {
     @Inject(method = "causeFallDamage", at = @At("RETURN"))
     private void arcanum$stickyLandingBounce(double fallDistance, float damageMultiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         RebuildHandler.onFallLanded((LivingEntity) (Object) this, (float) fallDistance);
+        ArsenalHandler.onLanded((LivingEntity) (Object) this, fallDistance);
     }
 }

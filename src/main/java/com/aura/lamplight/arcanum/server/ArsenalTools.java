@@ -18,6 +18,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
+import com.mojang.math.Transformation;
+import org.joml.Vector3f;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -46,7 +48,6 @@ public final class ArsenalTools {
 
     private record GlowMark(ResourceKey<Level> dim, UUID entity, long until) {}
 
-    private static final Map<UUID, Long> ORE_SENSE_CD = new HashMap<>();
     private static final Set<UUID> WAS_SNEAKING = new HashSet<>();
     private static final List<GlowMark> GLOWS = new ArrayList<>();
     private static final Set<UUID> ACTIVE_GLOW_IDS = new HashSet<>();
@@ -61,7 +62,6 @@ public final class ArsenalTools {
     }
 
     public static void clearPlayer(UUID id) {
-        ORE_SENSE_CD.remove(id);
         WAS_SNEAKING.remove(id);
     }
 
@@ -79,16 +79,27 @@ public final class ArsenalTools {
         return best;
     }
 
-    public static boolean consumeChum(Player player) {
+    public static ItemStack consumeChum(Player player) {
         ItemStack rod = player.getMainHandItem();
         ItemStack bait = player.getOffhandItem();
         if (!rod.is(Items.FISHING_ROD) || lvl(rod, ArcanumEnchantments.CHUM) <= 0 || bait.isEmpty() || !isOrganic(bait)) {
-            return false;
+            return ItemStack.EMPTY;
         }
+        ItemStack taken = bait.copyWithCount(1);
         if (!player.getAbilities().instabuild) {
             bait.shrink(1);
         }
-        return true;
+        return taken;
+    }
+
+    public static void returnBait(Player player, ItemStack bait) {
+        if (bait.isEmpty() || player.getAbilities().instabuild) {
+            return;
+        }
+        ItemStack back = bait.copy();
+        if (!player.getInventory().add(back) && !back.isEmpty()) {
+            player.drop(back, false);
+        }
     }
 
     private static boolean isOrganic(ItemStack stack) {
@@ -221,11 +232,11 @@ public final class ArsenalTools {
         if (lvl <= 0) {
             return;
         }
-        Long cd = ORE_SENSE_CD.get(id);
-        if (cd != null && cd >= now) {
+        ItemStack held = player.getMainHandItem();
+        if (player.getCooldowns().isOnCooldown(held)) {
             return;
         }
-        ORE_SENSE_CD.put(id, now + 360L - 80L * lvl);
+        player.getCooldowns().addCooldown(held, 360 - 80 * lvl);
         pulse(level, player, lvl, now);
     }
 
@@ -240,6 +251,7 @@ public final class ArsenalTools {
             Display.BlockDisplay marker = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
             if (marker == null) continue;
             marker.setBlockState(s);
+            marker.setTransformation(new Transformation(new Vector3f(0.04F, 0.04F, 0.04F), null, new Vector3f(0.92F, 0.92F, 0.92F), null));
             marker.setPos(p.getX(), p.getY(), p.getZ());
             marker.setGlowingTag(true);
             marker.setGlowColorOverride(glowColor(BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath()));

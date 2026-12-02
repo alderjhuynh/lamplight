@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -22,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FishingHook.class)
+@SuppressWarnings ("all")
 public abstract class FishingHookArsenalMixin {
     @Shadow
     private Entity hookedIn;
@@ -32,9 +34,17 @@ public abstract class FishingHookArsenalMixin {
     @Shadow
     @Mutable
     private int luck;
+    @Shadow
+    private int nibble;
 
     @Unique
     private boolean arsenal$chummed;
+    @Unique
+    private boolean arsenal$bitten;
+    @Unique
+    private int arsenal$barbTicks;
+    @Unique
+    private ItemStack arsenal$bait = ItemStack.EMPTY;
 
     @Inject(method = "<init>(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;II)V",
             at = @At("TAIL"))
@@ -48,9 +58,33 @@ public abstract class FishingHookArsenalMixin {
             Vec3 d = self.getDeltaMovement();
             self.setDeltaMovement(d.x * (1.0D + 0.4D * longcast), d.y * (1.0D + 0.12D * longcast), d.z * (1.0D + 0.4D * longcast));
         }
-        if (ArsenalTools.consumeChum(player)) {
+        ItemStack taken = ArsenalTools.consumeChum(player);
+        if (!taken.isEmpty()) {
             this.arsenal$chummed = true;
+            this.arsenal$bait = taken;
             this.luck += 2;
+        }
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void arsenal$barbed(CallbackInfo ci) {
+        FishingHook self = (FishingHook) (Object) this;
+        if (!(self.level() instanceof ServerLevel level) || !(this.hookedIn instanceof LivingEntity target) || !target.isAlive()) {
+            this.arsenal$barbTicks = 0;
+            return;
+        }
+        Player owner = self.getPlayerOwner();
+        if (owner == null) {
+            return;
+        }
+        int barbed = ArsenalTools.rodLevel(owner, ArcanumEnchantments.BARBED);
+        if (barbed <= 0) {
+            return;
+        }
+        if (++this.arsenal$barbTicks >= 20) {
+            this.arsenal$barbTicks = 0;
+            RebuildHandler.bonusDamage(level, target, owner, 1.0F + 0.5F * barbed);
+            level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5D), target.getZ(), 4, 0.2D, 0.2D, 0.2D, 0.1D);
         }
     }
 
@@ -67,12 +101,8 @@ public abstract class FishingHookArsenalMixin {
                 this.timeUntilHooked--;
             }
         }
-        Player owner = self.getPlayerOwner();
-        if (owner != null && this.hookedIn instanceof LivingEntity target && target.isAlive() && self.tickCount % 20 == 0) {
-            int barbed = ArsenalTools.rodLevel(owner, ArcanumEnchantments.BARBED);
-            if (barbed > 0) {
-                RebuildHandler.bonusDamage(level, target, owner, 1.0F + 0.5F * barbed);
-            }
+        if (this.nibble > 0) {
+            this.arsenal$bitten = true;
         }
     }
 
@@ -90,14 +120,20 @@ public abstract class FishingHookArsenalMixin {
     }
 
     @Inject(method = "retrieve", at = @At("HEAD"))
-    private void arsenal$grapple(ItemStack rod, CallbackInfoReturnable<Integer> cir) {
+    private void arsenal$retrieve(ItemStack rod, CallbackInfoReturnable<Integer> cir) {
         FishingHook self = (FishingHook) (Object) this;
         Player owner = self.getPlayerOwner();
         if (owner == null || self.level().isClientSide()) {
             return;
         }
+        if (!this.arsenal$bait.isEmpty()) {
+            if (this.hookedIn == null && !this.arsenal$bitten && this.nibble <= 0) {
+                ArsenalTools.returnBait(owner, this.arsenal$bait);
+            }
+            this.arsenal$bait = ItemStack.EMPTY;
+        }
         int grapple = RebuildHandler.lvl(rod, ArcanumEnchantments.GRAPPLE);
-        if (grapple <= 0 || this.hookedIn != null || self.isInWater() || !(self.onGround() || self.horizontalCollision)) {
+        if (grapple <= 0 || this.hookedIn != null || self.isInWater() || !arsenal$anchored(self)) {
             return;
         }
         Vec3 to = self.position().subtract(owner.getEyePosition());
@@ -108,5 +144,32 @@ public abstract class FishingHookArsenalMixin {
         owner.setDeltaMovement(pull.x, pull.y + 0.25D, pull.z);
         owner.hurtMarked = true;
         ArsenalHandler.protectFromFall(owner, 60L);
+    }
+
+    @Inject(method = "remove", at = @At("HEAD"))
+    private void arsenal$releaseBait(Entity.RemovalReason reason, CallbackInfo ci) {
+        if (this.arsenal$bait.isEmpty() || this.arsenal$bitten || !reason.shouldDestroy()) {
+            return;
+        }
+        FishingHook self = (FishingHook) (Object) this;
+        if (!(self.level() instanceof ServerLevel level)) {
+            return;
+        }
+        ItemStack bait = this.arsenal$bait;
+        this.arsenal$bait = ItemStack.EMPTY;
+        Player owner = self.getPlayerOwner();
+        if (owner != null) {
+            ArsenalTools.returnBait(owner, bait);
+        } else {
+            self.spawnAtLocation(level, bait);
+        }
+    }
+
+    @Unique
+    private static boolean arsenal$anchored(FishingHook hook) {
+        if (hook.onGround() || hook.horizontalCollision || hook.verticalCollision) {
+            return true;
+        }
+        return hook.level().getBlockCollisions(hook, hook.getBoundingBox().inflate(0.2D)).iterator().hasNext();
     }
 }

@@ -503,6 +503,8 @@ public final class ArcanumEnchantmentHelper {
         if (ench.isSupportedItem(new ItemStack(ModItems.NETHERITE_SCYTHE))) sprites.add(NETHERITE_SCYTHE);
         if (ench.isSupportedItem(new ItemStack(ModItems.NETHERITE_GREATSWORD))) sprites.add(NETHERITE_GREATSWORD);
         if (ench.isSupportedItem(new ItemStack(ModItems.NETHERITE_DAGGER))) sprites.add(NETHERITE_DAGGER);
+        if (ench.isSupportedItem(new ItemStack(ModItems.NETHERITE_RAPIER))) sprites.add(NETHERITE_RAPIER);
+        if (ench.isSupportedItem(new ItemStack(Items.SHIELD))) sprites.add(SHIELD);
         if (ench.isSupportedItem(new ItemStack(ModItems.NETHERITE_CHAKRAM))) sprites.add(NETHERITE_CHAKRAM);
         if (ench.isSupportedItem(new ItemStack(Items.MACE))) sprites.add(MACE);
         if (ench.isSupportedItem(new ItemStack(Items.TRIDENT))) sprites.add(TRIDENT);
@@ -526,6 +528,8 @@ public final class ArcanumEnchantmentHelper {
     private static final Identifier NETHERITE_SCYTHE = Identifier.fromNamespaceAndPath("lamplight", "item/netherite_scythe");
     private static final Identifier NETHERITE_GREATSWORD = Identifier.fromNamespaceAndPath("lamplight", "item/netherite_greatsword");
     private static final Identifier NETHERITE_DAGGER = Identifier.fromNamespaceAndPath("lamplight", "item/netherite_dagger");
+    private static final Identifier NETHERITE_RAPIER = Identifier.fromNamespaceAndPath("lamplight", "item/netherite_rapier");
+    private static final Identifier SHIELD = Identifier.fromNamespaceAndPath("lamplight", "item/enchant_icon_shield");
     private static final Identifier NETHERITE_CHAKRAM = Identifier.fromNamespaceAndPath("lamplight", "item/netherite_chakram");
     private static final Identifier MACE = Identifier.withDefaultNamespace("item/mace");
     private static final Identifier TRIDENT = Identifier.withDefaultNamespace("item/trident");

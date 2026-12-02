@@ -24,14 +24,19 @@ public abstract class RebuildMixin {
         LivingEntity self = (LivingEntity) (Object) this;
         float adjusted = RebuildHandler.modifyIncoming(level, self, source, amount);
         if (adjusted != amount) {
-            cir.setReturnValue(RebuildHandler.directHurt(level, self, source, adjusted));
+            boolean result = RebuildHandler.directHurt(level, self, source, adjusted);
+            RebuildHandler.onHurt(level, self, source, amount, result);
+            RebuildHandler.markHurtHandled(self, source);
+            cir.setReturnValue(result);
         }
     }
 
     @Inject(method = "hurtServer", at = @At("RETURN"))
     private void lamplight$rebuildOnHurt(ServerLevel level, DamageSource source, float amount,
                                          CallbackInfoReturnable<Boolean> cir) {
-        RebuildHandler.onHurt(level, (LivingEntity) (Object) this, source, amount, cir.getReturnValue());
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (RebuildHandler.consumeHurtHandled(self, source)) return;
+        RebuildHandler.onHurt(level, self, source, amount, cir.getReturnValue());
     }
 
     @Inject(method = "die", at = @At("HEAD"))

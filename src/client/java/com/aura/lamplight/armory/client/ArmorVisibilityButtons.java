@@ -18,7 +18,6 @@ import net.minecraft.world.inventory.Slot;
 
 public final class ArmorVisibilityButtons {
 	private static final Identifier TEX_NORMAL = com.aura.lamplight.armory.Armory.id("textures/gui/sprites/armor_button.png");
-	private static final Identifier TEX_HOVERED = com.aura.lamplight.armory.Armory.id("textures/gui/sprites/armor_button_hovered.png");
 	private static final Identifier TEX_CLICKED = com.aura.lamplight.armory.Armory.id("textures/gui/sprites/armor_button_clicked.png");
 
 	private ArmorVisibilityButtons() {
@@ -99,12 +98,9 @@ public final class ArmorVisibilityButtons {
 			}
 			int x = buttonX(screen, slot);
 			int y = buttonY(screen, slot);
-			boolean hovered = isOverButton(screen, slot, mouseX, mouseY);
 			boolean visible = ArmorVisibility.isVisibleBit(player, bit);
 			Identifier tex;
-			if (hovered) {
-				tex = TEX_HOVERED;
-			} else if (!visible) {
+			if (!visible) {
 				tex = TEX_CLICKED;
 			} else {
 				tex = TEX_NORMAL;

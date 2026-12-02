@@ -10,7 +10,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
@@ -73,6 +76,14 @@ public final class ArsenalHandler {
     private static final int PILE_DRIVER_COOLDOWN_TICKS = 400;
     private static final int SIDESTEP_COOLDOWN_TICKS = 30;
     private static final int PERFECT_GUARD_ATTEMPT_TICKS = 24;
+
+    private static final TagKey<Item> SPEARS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("melee_weapons/spears"));
+    private static final float VAULT_MIN_PITCH = 55.0F;
+    private static final int VAULT_COOLDOWN_TICKS = 40;
+    private static final double VAULT_FORWARD = 0.45D;
+    private static final double VAULT_UP = 0.9D;
+    private static final long VAULT_FALL_PROTECTION_TICKS = 90L;
+    private static final double VAULT_TARGET_REACH = 4.0D;
 
     private record Timed(ResourceKey<Level> dim, long until) {}
     private record Exposed(long until, int lvl) {}
@@ -171,6 +182,7 @@ public final class ArsenalHandler {
         PERFECT_GUARD_FAILED.remove(id);
         LAST_SHRAPNEL.remove(id);
         ArsenalTools.clearPlayer(id);
+        ShieldCooldowns.clearPlayer(id);
     }
 
     static int lvl(ItemStack stack, ResourceKey<Enchantment> key) {
@@ -980,8 +992,8 @@ public final class ArsenalHandler {
 
     public static void onSwing(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
-        int l = lvl(held, ArcanumEnchantments.VAULT);
-        if (l <= 0 || player.getXRot() < 55.0F || !player.onGround() || player.isPassenger()) {
+        if (!held.is(SPEARS) || player.getXRot() < VAULT_MIN_PITCH || !player.onGround() || player.isPassenger()
+                || player.isSpectator()) {
             return;
         }
         long now = player.level().getGameTime();
@@ -989,19 +1001,35 @@ public final class ArsenalHandler {
         if ((cd != null && cd >= now) || player.getCooldowns().isOnCooldown(held)) {
             return;
         }
-        int vaultCooldown = 50 - 10 * l;
-        VAULT_CD.put(player.getUUID(), now + vaultCooldown);
-        player.getCooldowns().addCooldown(held, vaultCooldown);
+        if (jabbingTarget(player)) {
+            return;
+        }
+        VAULT_CD.put(player.getUUID(), now + VAULT_COOLDOWN_TICKS);
+        player.getCooldowns().addCooldown(held, VAULT_COOLDOWN_TICKS);
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0.0D, look.z);
-        flat = flat.lengthSqr() < 1.0E-6D ? Vec3.ZERO : flat.normalize().scale(0.35D + 0.1D * l);
-        player.setDeltaMovement(flat.x, 0.75D + 0.15D * l, flat.z);
+        flat = flat.lengthSqr() < 1.0E-6D ? Vec3.ZERO : flat.normalize().scale(VAULT_FORWARD);
+        player.setDeltaMovement(flat.x, VAULT_UP, flat.z);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
-        VAULT_SAFE_UNTIL.put(player.getUUID(), now + 90L);
+        VAULT_SAFE_UNTIL.put(player.getUUID(), now + VAULT_FALL_PROTECTION_TICKS);
         ServerLevel level = (ServerLevel) player.level();
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.3D, 0.05D, 0.3D, 0.05D);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 1.3F);
+    }
+
+    /** True when the spear jab is aimed at a creature, so a downward stab at a mob's feet does not launch you. */
+    private static boolean jabbingTarget(ServerPlayer player) {
+        Vec3 from = player.getEyePosition();
+        Vec3 to = from.add(player.getLookAngle().scale(VAULT_TARGET_REACH));
+        AABB search = new AABB(from, to).inflate(1.0D);
+        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, search,
+                t -> t != player && t.isAlive() && !t.isSpectator() && t.isPickable())) {
+            if (e.getBoundingBox().inflate(e.getPickRadius()).clip(from, to).isPresent()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void sidestep(ServerPlayer player, int direction) {
@@ -1041,6 +1069,7 @@ public final class ArsenalHandler {
         UUID id = player.getUUID();
 
         ablative(player, now);
+        ShieldCooldowns.enforce(player);
 
         if (lvl(player.getItemBySlot(EquipmentSlot.HEAD), ArcanumEnchantments.CLEAR_HEAD) > 0) {
             if (player.hasEffect(MobEffects.NAUSEA)) player.removeEffect(MobEffects.NAUSEA);

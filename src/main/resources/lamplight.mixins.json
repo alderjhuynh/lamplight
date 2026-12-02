@@ -50,6 +50,7 @@
     "arcanum.PlayerAttackStrengthAccessor",
     "arcanum.ArrowBaseDamageAccessor",
     "arcanum.ShieldDisableMixin",
+    "arcanum.ItemCooldownsMixin",
     "arcanum.FishingHookArsenalMixin",
 
   "arcanum.WebWalkerMixin",

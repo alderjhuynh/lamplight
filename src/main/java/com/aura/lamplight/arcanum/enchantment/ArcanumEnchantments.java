@@ -178,5 +178,4 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> STORED_BLOW = key("stored_blow");
     public static final ResourceKey<Enchantment> SWATH = key("swath");
     public static final ResourceKey<Enchantment> TUNNELER = key("tunneler");
-    public static final ResourceKey<Enchantment> VAULT = key("vault");
 }

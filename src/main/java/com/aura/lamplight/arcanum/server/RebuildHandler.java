@@ -383,7 +383,7 @@ public final class RebuildHandler {
         if (!blocker.isBlocking() || !(blocker.getUseItem().getItem() instanceof net.minecraft.world.item.ShieldItem)) return;
         ItemStack shield = blocker.getUseItem();
         blocker.stopUsingItem();
-        blocker.getCooldowns().addCooldown(shield, 20);
+        ShieldCooldowns.extend(blocker, shield, 20);
         blocker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 5, true, false, true));
         AttributeInstance move = blocker.getAttribute(Attributes.MOVEMENT_SPEED);
         if (move != null) {

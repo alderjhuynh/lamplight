@@ -560,7 +560,7 @@
   "enchantment.minecraft.fortune.desc": "Increases block drops.",
   "enchantment.minecraft.infinity.desc": "Your bow never runs out of arrows.",
   "enchantment.minecraft.looting.desc": "Increases drops from mobs killed with melee or ranged weapons.",
-  "enchantment.minecraft.lunge.desc": "Lets a spear vault you forward.",
+  "enchantment.minecraft.lunge.desc": "Lets a spear lunge you forward.",
   "enchantment.minecraft.lure.desc": "Fish bite faster, and rare catches come more often.",
   "enchantment.minecraft.multishot.desc": "Crossbows fire multiple arrows at once.",
   "enchantment.minecraft.power.desc": "Arrows deal more damage by weight.",
@@ -1266,7 +1266,5 @@
   "enchantment.lamplight.swath": "Swath",
   "enchantment.lamplight.swath.desc": "Every extra entity caught in a sweep adds a damage bonus to the whole sweep, capped.",
   "enchantment.lamplight.tunneler": "Tunneler",
-  "enchantment.lamplight.tunneler.desc": "Mines a 2x1 (level 1) -> 3x3 (level 2) area.",
-  "enchantment.lamplight.vault": "Vault",
-  "enchantment.lamplight.vault.desc": "A left click facing the floor launches you up and slightly forward and cancels the fall damage from that jump. The spear goes on cooldown."
+  "enchantment.lamplight.tunneler.desc": "Mines a 2x1 (level 1) -> 3x3 (level 2) area."
 }

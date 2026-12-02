@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 public class SpellWheelScreen extends Screen {
 
     private static final int RADIUS = 58;
-    private static final int TILE = 24;
+    private static final int TILE = 26;
     private static final double CENTER_DEADZONE = 12.0D;
     private static final int SLOT_TEXTURE_SIZE = TILE;
     private static final Identifier SLOT_TEXTURE = Folio.id("textures/gui/spell_wheel_slot.png");

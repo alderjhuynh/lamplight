@@ -61,6 +61,7 @@
   "arcanum.TillerMixin",
   "arcanum.BoneMealMixin",
   "arcanum.CapstoneMixin",
+    "arcanum.ZephyrDodgeMixin",
     "arcanum.EnchantmentCompatMixin",
     "arcanum.EnchantmentDurabilityMixin",
     "arcanum.FireworkRocketPropulsionMixin",

@@ -76,6 +76,7 @@ public final class ArsenalHandler {
     private static final int PILE_DRIVER_COOLDOWN_TICKS = 400;
     private static final int SIDESTEP_COOLDOWN_TICKS = 30;
     private static final int PERFECT_GUARD_ATTEMPT_TICKS = 24;
+    private static final float STORED_BLOW_PARAPET_BONUS = 0.2F;
 
     private static final TagKey<Item> SPEARS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("melee_weapons/spears"));
     private static final float VAULT_MIN_PITCH = 55.0F;
@@ -396,17 +397,18 @@ public final class ArsenalHandler {
                         }
                     }
                     float frac = Math.min(0.95F, blocked / a);
+                    float preParapetBlocked = blocked;
                     int parapet = lvl(blocking, ArcanumEnchantments.PARAPET);
                     if (parapet > 0) {
                         float target = Math.min(0.9F, 0.5F + 0.1F * parapet);
                         a *= Math.max(0.0F, (1.0F - target) / Math.max(0.05F, 1.0F - frac));
-                        blocked = a * frac;
                     }
                     int storedBlow = lvl(blocking, ArcanumEnchantments.STORED_BLOW);
                     if (storedBlow > 0) {
                         Stored prev = STORED_BLOW.get(victim.getUUID());
                         float base = prev != null && prev.until() >= now ? prev.amount() : 0.0F;
-                        STORED_BLOW.put(victim.getUUID(), new Stored(Math.min(4.0F * storedBlow, base + blocked), now + 240L));
+                        float banked = preParapetBlocked * (1.0F + STORED_BLOW_PARAPET_BONUS * parapet);
+                        STORED_BLOW.put(victim.getUUID(), new Stored(Math.min(4.0F * storedBlow, base + banked), now + 240L));
                     }
                     int rebuke = lvl(blocking, ArcanumEnchantments.REBUKE);
                     if (rebuke > 0) {

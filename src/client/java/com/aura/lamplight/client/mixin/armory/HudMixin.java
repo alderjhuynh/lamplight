@@ -87,7 +87,7 @@ public abstract class HudMixin {
 
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, bgSprite, bgX, bgY, 29, 24);
 		if (BackSlotAttachments.isHolding(player)) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_SPRITE, itemX - 3, itemY - 4, 24, 23);
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_SPRITE, itemX - 4, itemY - 4, 24, 23);
 		}
 		extractSlot(graphics, itemX, itemY, tracker, player, shown, 11);
 	}

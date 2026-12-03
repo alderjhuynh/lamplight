@@ -16,6 +16,7 @@ import com.aura.lamplight.wayfarer.Wayfarer;
 import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.picturesque.Picturesque;
 import com.aura.lamplight.nullbloom.Nullbloom;
+import com.aura.lamplight.safeguard.GlowInkGuard;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -44,6 +45,7 @@ public class Lamplight implements ModInitializer {
 		new Puppeteer().onInitialize();
 		new Picturesque().onInitialize();
 		new Nullbloom().onInitialize();
+		GlowInkGuard.init();
 
 		LOGGER.info("Lamplight initialized");
 	}

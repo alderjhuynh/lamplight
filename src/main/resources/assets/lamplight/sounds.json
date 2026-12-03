@@ -522,6 +522,30 @@
       }
     ]
   },
+  "spell.galefist.initial_cast": {
+    "sounds": [
+      {
+        "name": "lamplight:spell/galefist_initial_cast"
+      }
+    ],
+    "subtitle": "lamplight.sound.subtitle.galefist_charge"
+  },
+  "spell.galefist.release": {
+    "sounds": [
+      {
+        "name": "lamplight:spell/galefist_release"
+      }
+    ],
+    "subtitle": "lamplight.sound.subtitle.galefist_release"
+  },
+  "spell.galefist.impact": {
+    "sounds": [
+      {
+        "name": "lamplight:spell/galefist_impact"
+      }
+    ],
+    "subtitle": "lamplight.sound.subtitle.galefist_impact"
+  },
   "spell.shield.cast": {
     "sounds": [
       {

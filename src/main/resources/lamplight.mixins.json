@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "cairn.LivingEntityBandMixin",
+    "safeguard.GlowSquidSpawnGateMixin",
+    "safeguard.GlowSquidDropGateMixin",
     "cairn.SkeletonLeadMixin",
     "cairn.ZombieLungeMixin",
     "cairn.CreeperAccessor",

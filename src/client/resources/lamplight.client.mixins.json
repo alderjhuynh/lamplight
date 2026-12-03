@@ -74,6 +74,7 @@
     "folio.DragonbladeRenderStateMixin",
     "folio.DragonbladeExtractMixin",
     "folio.DragonbladeRenderTypeMixin",
+    "folio.QuadParticleRenderStateMixin",
     "folio.BossHealthOverlayMixin",
     "folio.DragonbladeAimMixin",
     "folio.FrozenKeyMappingMixin",

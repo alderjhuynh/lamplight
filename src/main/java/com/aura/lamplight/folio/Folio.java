@@ -16,6 +16,7 @@ import com.aura.lamplight.folio.server.DragonbladeHandler;
 import com.aura.lamplight.folio.server.FolioBossBars;
 import com.aura.lamplight.folio.server.FolioManaHandler;
 import com.aura.lamplight.folio.server.FolioCastHandler;
+import com.aura.lamplight.folio.server.GalefistHandler;
 import com.aura.lamplight.folio.server.GravityWellHandler;
 import com.aura.lamplight.folio.server.ShieldHandler;
 import com.aura.lamplight.folio.server.FlameStrikeHandler;
@@ -54,6 +55,7 @@ public class Folio implements ModInitializer {
 		DragonbladeHandler.initialize();
 		GravityWellHandler.initialize();
 		ShieldHandler.initialize();
+		GalefistHandler.initialize();
 		FlameStrikeHandler.initialize();
 		FolioManaHandler.initialize();
 		FolioCastHandler.initialize();

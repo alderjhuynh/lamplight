@@ -1,5 +1,6 @@
 package com.aura.lamplight.ambrosia.block;
 
+import com.aura.lamplight.ambrosia.food.MushroomStewStacking;
 import com.aura.lamplight.ambrosia.item.ModItems;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponents;
@@ -36,7 +37,7 @@ public enum PotFluid implements StringRepresentable {
     HEROIC_WINE("heroic_wine", false, 0xFF409A1A, () -> new ItemStack(ModItems.HEROIC_WINE), null),
     PROSPECTING_WINE("prospecting_wine", false, 0xFF4C2E7E, () -> new ItemStack(ModItems.PROSPECTING_WINE), null),
 
-    MUSHROOM_STEW("mushroom_stew", false, 0xFF895E3E, null, () -> new ItemStack(Items.MUSHROOM_STEW)),
+    MUSHROOM_STEW("mushroom_stew", false, 0xFF895E3E, null, MushroomStewStacking::potResult),
     RABBIT_STEW("rabbit_stew", false, 0xFFBB6C34, null, () -> new ItemStack(Items.RABBIT_STEW)),
     BEETROOT_SOUP("beetroot_soup", false, 0xFF682412, null, () -> new ItemStack(Items.BEETROOT_SOUP)),
     SUSPICIOUS_STEW("suspicious_stew", false, 0xFF87734C, null, () -> new ItemStack(Items.SUSPICIOUS_STEW)),

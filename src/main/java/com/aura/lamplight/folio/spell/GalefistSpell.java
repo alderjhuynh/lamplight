@@ -1,0 +1,61 @@
+package com.aura.lamplight.folio.spell;
+
+import com.aura.lamplight.folio.Folio;
+import com.aura.lamplight.folio.server.GalefistHandler;
+import com.aura.lamplight.folio.sound.FolioSounds;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+public final class GalefistSpell extends ChargeSpell {
+
+    public static final Identifier ID = Folio.id("galefist");
+
+    private static final int CHARGE_TICKS = 20;
+
+    public GalefistSpell() {
+        super(ID, Component.translatable("spell.lamplight.galefist"), SpellSchool.WIND, 15, 100, false);
+    }
+
+    @Override
+    public int maxChargeTicks() {
+        return CHARGE_TICKS;
+    }
+
+    @Override
+    public void chargeStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin) {
+        level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
+            FolioSounds.GALEFIST_INITIAL_CAST, SoundSource.PLAYERS, 0.8F, 1.0F);
+    }
+
+    @Override
+    public boolean chargeTick(
+        final ServerLevel level,
+        final Player caster,
+        final ItemStack source,
+        final CastOrigin origin,
+        final int heldTicks
+    ) {
+        return true;
+    }
+
+    @Override
+    public void chargeRelease(
+        final ServerLevel level,
+        final Player caster,
+        final ItemStack source,
+        final CastOrigin origin,
+        final int heldTicks
+    ) {
+        level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
+            FolioSounds.GALEFIST_RELEASE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        GalefistHandler.fire(level, caster);
+    }
+
+    @Override
+    public void chargeCancel(final ServerLevel level, final Player caster, final CastOrigin origin) {
+    }
+}

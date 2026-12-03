@@ -27,6 +27,9 @@ public final class Spells {
     // uhhh whatever
     public static final Spell GRAVITY_WELL = register(new GravityWellSpell());
 
+    // wind
+    public static final Spell GALEFIST = register(new GalefistSpell());
+
     // holy
     public static final Spell HOLY_BOLT = register(new HolyBoltSpell());
     public static final Spell BLESSING = register(new BlessingSpell());

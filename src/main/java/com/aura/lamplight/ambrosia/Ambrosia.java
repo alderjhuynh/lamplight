@@ -6,6 +6,7 @@ import com.aura.lamplight.ambrosia.block.CookingPotRecipes;
 import com.aura.lamplight.ambrosia.block.PotParticles;
 import com.aura.lamplight.ambrosia.effect.ModEffects;
 import com.aura.lamplight.ambrosia.food.ModFoods;
+import com.aura.lamplight.ambrosia.food.MushroomStewStacking;
 import com.aura.lamplight.ambrosia.food.VanillaFoodEffects;
 import com.aura.lamplight.ambrosia.item.ModCreativeTab;
 import com.aura.lamplight.ambrosia.item.ModItems;
@@ -26,6 +27,7 @@ public class Ambrosia implements ModInitializer {
 	public void onInitialize() {
 		ModEffects.register();
 		VanillaFoodEffects.register();
+		MushroomStewStacking.register();
 		ModBlocks.register();
 		ModBlockEntities.register();
 		AmbrosiaSounds.register();

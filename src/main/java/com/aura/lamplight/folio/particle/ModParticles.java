@@ -34,6 +34,10 @@ public final class ModParticles {
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("shield"),
         FabricParticleTypes.complex(ShieldParticleOptions.CODEC, ShieldParticleOptions.STREAM_CODEC));
 
+    public static final ParticleType<GalefistParticleOptions> GALEFIST = Registry.register(
+        BuiltInRegistries.PARTICLE_TYPE, Folio.id("galefist"),
+        FabricParticleTypes.complex(GalefistParticleOptions.CODEC, GalefistParticleOptions.STREAM_CODEC));
+
     public static void register() {
         Folio.LOGGER.info("Registered folio particles");
     }

@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,7 +40,24 @@ public final class ResonanceScanner {
         return ResonanceModel.analyze(ring, catalog);
     }
 
-    private static Shelf readShelf(Level level, BlockPos pos) {
+    public static BlockPos findTableForShelf(Level level, BlockPos shelfPos, Vec3 reference) {
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (BlockPos offset : EnchantingTableBlock.BOOKSHELF_OFFSETS) {
+            BlockPos tablePos = shelfPos.offset(-offset.getX(), -offset.getY(), -offset.getZ());
+            if (!level.getBlockState(tablePos).is(Blocks.ENCHANTING_TABLE)) continue;
+            if (!EnchantingTableBlock.isValidBookShelf(level, tablePos, offset)) continue;
+
+            double distance = reference.distanceToSqr(Vec3.atCenterOf(tablePos));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = tablePos;
+            }
+        }
+        return best;
+    }
+
+    public static Shelf readShelf(Level level, BlockPos pos) {
         if (!level.getBlockState(pos).is(Blocks.CHISELED_BOOKSHELF)
                 || !(level.getBlockEntity(pos) instanceof ChiseledBookShelfBlockEntity be)) {
             return Shelf.regular();
@@ -60,10 +78,9 @@ public final class ResonanceScanner {
         for (Holder<Enchantment> holder : stored.keySet()) {
             holder.unwrapKey().ifPresent(k -> entries.add(new Entry(k.identifier().toString(), stored.getLevel(holder))));
         }
-        return Slot.enchanted(entries); // a blank enchanted book is "enchanted" with no entries
+        return Slot.enchanted(entries);
     }
 
-    /** Live view of the enchantment registry and tags; rebuilt for every refresh. */
     public static final class RegistryCatalog implements ResonanceModel.Catalog {
         private final HolderLookup.RegistryLookup<Enchantment> lookup;
         private final Map<String, Optional<Holder<Enchantment>>> cache = new HashMap<>();

@@ -90,6 +90,103 @@ public final class ArcanumPackets {
         }
     }
 
+    public record ResonanceProbePayload(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<ResonanceProbePayload> TYPE = new Type<>(Arcanum.id("resonance_probe"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ResonanceProbePayload> CODEC = StreamCodec.of(
+                (buf, p) -> buf.writeBlockPos(p.pos()),
+                buf -> new ResonanceProbePayload(buf.readBlockPos()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record ResonanceDisplayPayload(BlockPos pos, boolean table,
+                                          int rawPotency, int disciplineShelves, int capstoneShelves,
+                                          List<StatMeta> locked,
+                                          int shelfPotency, boolean shelfDiscipline, boolean shelfCapstone,
+                                          List<String> shelfRoles, List<StatMeta> shelfAttuned,
+                                          int shelfEnchantedSlots, int shelfPlainSlots, int shelfOtherSlots,
+                                          BlockPos tablePos) implements CustomPacketPayload {
+        public static final Type<ResonanceDisplayPayload> TYPE = new Type<>(Arcanum.id("resonance_display"));
+        private static final int MAX_STATS = 256;
+        private static final int MAX_ROLES = 16;
+
+        public record StatMeta(String id, int copies, int maxStuffedLevel, int dedicatedShelves, int maxLevel) {}
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, ResonanceDisplayPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeBlockPos(p.pos());
+                    buf.writeBoolean(p.table());
+                    buf.writeVarInt(p.rawPotency());
+                    buf.writeVarInt(p.disciplineShelves());
+                    buf.writeVarInt(p.capstoneShelves());
+                    writeStats(buf, p.locked());
+                    buf.writeVarInt(p.shelfPotency());
+                    buf.writeBoolean(p.shelfDiscipline());
+                    buf.writeBoolean(p.shelfCapstone());
+                    int roleCount = Math.min(p.shelfRoles().size(), MAX_ROLES);
+                    buf.writeVarInt(roleCount);
+                    for (int i = 0; i < roleCount; i++) buf.writeUtf(p.shelfRoles().get(i));
+                    writeStats(buf, p.shelfAttuned());
+                    buf.writeVarInt(p.shelfEnchantedSlots());
+                    buf.writeVarInt(p.shelfPlainSlots());
+                    buf.writeVarInt(p.shelfOtherSlots());
+                    buf.writeBlockPos(p.tablePos());
+                },
+                buf -> {
+                    BlockPos pos = buf.readBlockPos();
+                    boolean table = buf.readBoolean();
+                    int rawPotency = buf.readVarInt();
+                    int discipline = buf.readVarInt();
+                    int capstone = buf.readVarInt();
+                    List<StatMeta> locked = readStats(buf);
+                    int shelfPotency = buf.readVarInt();
+                    boolean shelfDiscipline = buf.readBoolean();
+                    boolean shelfCapstone = buf.readBoolean();
+                    int roleCount = Math.min(buf.readVarInt(), MAX_ROLES);
+                    List<String> roles = new ArrayList<>(roleCount);
+                    for (int i = 0; i < roleCount; i++) roles.add(buf.readUtf());
+                    List<StatMeta> shelfAttuned = readStats(buf);
+                    int enchanted = buf.readVarInt();
+                    int plain = buf.readVarInt();
+                    int other = buf.readVarInt();
+                    BlockPos tablePos = buf.readBlockPos();
+                    return new ResonanceDisplayPayload(pos, table, rawPotency, discipline, capstone, locked,
+                            shelfPotency, shelfDiscipline, shelfCapstone, roles, shelfAttuned,
+                            enchanted, plain, other, tablePos);
+                });
+
+        private static void writeStats(RegistryFriendlyByteBuf buf, List<StatMeta> stats) {
+            int n = Math.min(stats.size(), MAX_STATS);
+            buf.writeVarInt(n);
+            for (int i = 0; i < n; i++) {
+                StatMeta m = stats.get(i);
+                buf.writeUtf(m.id());
+                buf.writeVarInt(m.copies());
+                buf.writeVarInt(m.maxStuffedLevel());
+                buf.writeVarInt(m.dedicatedShelves());
+                buf.writeVarInt(m.maxLevel());
+            }
+        }
+
+        private static List<StatMeta> readStats(RegistryFriendlyByteBuf buf) {
+            int n = Math.min(buf.readVarInt(), MAX_STATS);
+            List<StatMeta> stats = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                stats.add(new StatMeta(buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
+                        buf.readVarInt(), buf.readVarInt()));
+            }
+            return stats;
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record ResonanceSyncPayload(int containerId, int enchantSeed, BlockPos tablePos,
                                        int disciplineShelves, int capstoneShelves,
                                        List<OptionMeta> options) implements CustomPacketPayload {

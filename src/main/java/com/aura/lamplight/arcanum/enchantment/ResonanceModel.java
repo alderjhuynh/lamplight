@@ -94,6 +94,55 @@ public final class ResonanceModel {
         }
     }
 
+    public record ShelfReport(int potency, boolean discipline, boolean capstone,
+                              Set<String> disciplineRoles, Map<String, EnchantStat> attuned,
+                              int enchantedSlots, int plainSlots, int otherSlots) {}
+
+    public static ShelfReport inspectShelf(Shelf shelf, Catalog catalog) {
+        int potency = shelfPotency(shelf);
+        if (!shelf.chiseled()) {
+            return new ShelfReport(potency, false, false, Set.of(), Map.of(), 0, 0, 0);
+        }
+
+        int enchantedSlots = 0;
+        int plainSlots = 0;
+        int otherSlots = 0;
+        boolean capstoneBearing = false;
+        Map<String, int[]> onShelf = new HashMap<>();
+
+        for (Slot slot : shelf.slots()) {
+            switch (slot.kind()) {
+                case ENCHANTED -> enchantedSlots++;
+                case PLAIN_BOOK -> plainSlots++;
+                case OTHER -> otherSlots++;
+                default -> { }
+            }
+            if (slot.kind() != Kind.ENCHANTED) continue;
+            for (Entry entry : slot.entries()) {
+                if (!catalog.eligible(entry.id())) continue;
+                if (catalog.capstone(entry.id())) capstoneBearing = true;
+
+                int max = catalog.maxLevel(entry.id());
+                if (entry.level() < 1 || entry.level() > max) continue;
+                int[] c = onShelf.computeIfAbsent(entry.id(), k -> new int[2]);
+                c[0]++;
+                c[1] = Math.max(c[1], entry.level());
+            }
+        }
+
+        Map<String, EnchantStat> attuned = new TreeMap<>();
+        for (Map.Entry<String, int[]> e : onShelf.entrySet()) {
+            int[] c = e.getValue();
+            if (c[0] < ResonanceTuning.DEDICATED_MIN_COPIES) continue;
+            attuned.put(e.getKey(), new EnchantStat(e.getKey(), c[0], c[1], 1, catalog.maxLevel(e.getKey())));
+        }
+
+        Set<String> disciplineRoles = disciplineRoles(shelf, catalog);
+        return new ShelfReport(potency, !disciplineRoles.isEmpty(), capstoneBearing,
+                disciplineRoles, Collections.unmodifiableMap(attuned),
+                enchantedSlots, plainSlots, otherSlots);
+    }
+
     public static Analysis analyze(List<Shelf> ring, Catalog catalog) {
         int rawPotency = 0;
         int disciplineShelves = 0;
@@ -102,35 +151,17 @@ public final class ResonanceModel {
         Map<String, int[]> totals = new TreeMap<>();
 
         for (Shelf shelf : ring) {
-            rawPotency += shelfPotency(shelf);
+            ShelfReport report = inspectShelf(shelf, catalog);
+            rawPotency += report.potency();
             if (!shelf.chiseled()) continue;
 
-            Map<String, int[]> onShelf = new HashMap<>();
-            boolean capstoneBearing = false;
+            if (report.capstone()) capstoneShelves++;
+            if (report.discipline()) disciplineShelves++;
 
-            for (Slot slot : shelf.slots()) {
-                if (slot.kind() != Kind.ENCHANTED) continue;
-                for (Entry entry : slot.entries()) {
-                    if (!catalog.eligible(entry.id())) continue;
-                    if (catalog.capstone(entry.id())) capstoneBearing = true;
-
-                    int max = catalog.maxLevel(entry.id());
-                    if (entry.level() < 1 || entry.level() > max) continue;
-                    int[] c = onShelf.computeIfAbsent(entry.id(), k -> new int[2]);
-                    c[0]++;
-                    c[1] = Math.max(c[1], entry.level());
-                }
-            }
-
-            if (capstoneBearing) capstoneShelves++;
-            if (isDisciplineShelf(shelf, catalog)) disciplineShelves++;
-
-            for (Map.Entry<String, int[]> e : onShelf.entrySet()) {
-                int[] c = e.getValue();
-                if (c[0] < ResonanceTuning.DEDICATED_MIN_COPIES) continue;
-                int[] t = totals.computeIfAbsent(e.getKey(), k -> new int[3]);
-                t[0] += c[0];
-                t[1] = Math.max(t[1], c[1]);
+            for (EnchantStat stat : report.attuned().values()) {
+                int[] t = totals.computeIfAbsent(stat.id(), k -> new int[3]);
+                t[0] += stat.copies();
+                t[1] = Math.max(t[1], stat.maxStuffedLevel());
                 t[2]++;
             }
         }
@@ -145,25 +176,29 @@ public final class ResonanceModel {
     }
 
     public static boolean isDisciplineShelf(Shelf shelf, Catalog catalog) {
-        if (!shelf.chiseled()) return false;
-        if (shelf.slots().size() != ResonanceTuning.DISCIPLINE_SLOT_COUNT) return false;
+        return !disciplineRoles(shelf, catalog).isEmpty();
+    }
+
+    public static Set<String> disciplineRoles(Shelf shelf, Catalog catalog) {
+        if (!shelf.chiseled()) return Set.of();
+        if (shelf.slots().size() != ResonanceTuning.DISCIPLINE_SLOT_COUNT) return Set.of();
 
         Set<String> shared = null;
         for (Slot slot : shelf.slots()) {
-            if (slot.kind() != Kind.ENCHANTED || slot.entries().isEmpty()) return false;
+            if (slot.kind() != Kind.ENCHANTED || slot.entries().isEmpty()) return Set.of();
             for (Entry entry : slot.entries()) {
-                if (!catalog.eligible(entry.id())) return false;
+                if (!catalog.eligible(entry.id())) return Set.of();
                 Set<String> roles = catalog.roles(entry.id());
-                if (roles.isEmpty()) return false;
+                if (roles.isEmpty()) return Set.of();
                 if (shared == null) {
                     shared = new HashSet<>(roles);
                 } else {
                     shared.retainAll(roles);
                 }
-                if (shared.isEmpty()) return false;
+                if (shared.isEmpty()) return Set.of();
             }
         }
-        return shared != null;
+        return shared == null ? Set.of() : Collections.unmodifiableSet(shared);
     }
 
     public static double lockedInclusion(int copies) {

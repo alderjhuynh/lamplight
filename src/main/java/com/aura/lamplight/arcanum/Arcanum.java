@@ -33,8 +33,10 @@ public class Arcanum implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.SidestepPayload.TYPE, ArcanumPackets.SidestepPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DoubleJumpPayload.TYPE, ArcanumPackets.DoubleJumpPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.FlowGlidePayload.TYPE, ArcanumPackets.FlowGlidePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.ResonanceProbePayload.TYPE, ArcanumPackets.ResonanceProbePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.JetBoostPayload.TYPE, ArcanumPackets.JetBoostPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceSyncPayload.TYPE, ArcanumPackets.ResonanceSyncPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceDisplayPayload.TYPE, ArcanumPackets.ResonanceDisplayPayload.CODEC);
 
 		JetServerHandler.register();
 		AerodynamicsHandler.register();
@@ -44,6 +46,7 @@ public class Arcanum implements ModInitializer {
 		CapstoneHandler.register();
 		RebuildHandler.register();
 		com.aura.lamplight.arcanum.server.ArsenalHandler.register();
+		com.aura.lamplight.arcanum.server.ResonanceProbeHandler.register();
 
 		ServerTickEvents.END_SERVER_TICK.register(JetServerHandler::tick);
 		ServerTickEvents.END_SERVER_TICK.register(FlowGlideHandler::tick);

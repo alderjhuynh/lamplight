@@ -19,13 +19,20 @@ public class ArcanumClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(FlowGlide::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(JetGlide::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(ResonanceClientState::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(ResonanceWorldDisplay::tick);
 
 		ClientPlayNetworking.registerGlobalReceiver(ArcanumPackets.ResonanceSyncPayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> ResonanceClientState.accept(payload));
 		});
 
+		ClientPlayNetworking.registerGlobalReceiver(ArcanumPackets.ResonanceDisplayPayload.TYPE, (payload, context) -> {
+			context.client().execute(() -> ResonanceWorldDisplay.accept(payload));
+		});
+
 		ClientPlayNetworking.registerGlobalReceiver(ArcanumPackets.JetBoostPayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> JetGlide.setBoost(payload.ticks()));
 		});
+
+		ResonanceWorldDisplay.register();
 	}
 }

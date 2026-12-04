@@ -660,6 +660,7 @@ public final class RebuildHandler {
         if (!source.isDirect()) {
             if (source.getDirectEntity() instanceof AbstractArrow arrow
                     && source.getEntity() instanceof LivingEntity shooter && shooter != victim) {
+                if (shooter instanceof Player coilShooter) stormCoilSpend(level, coilShooter, victim);
                 handleRangedHit(level, shooter, arrow, victim, amount);
             }
             return;

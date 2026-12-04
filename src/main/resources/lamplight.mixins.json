@@ -36,6 +36,7 @@
     "arcanum.CreativeModeTabsMixin",
     "arcanum.CrossbowPropulsionMixin",
     "arcanum.RebuildMixin",
+    "arcanum.BorrowedTimeMixin",
   "arcanum.FeintPacketMixin",
   "arcanum.RangedMixin",
   "arcanum.BowDrawMixin",

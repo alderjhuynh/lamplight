@@ -29,6 +29,7 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> REELING = key("reeling");
     public static final ResourceKey<Enchantment> LEECH = key("leech");
     public static final ResourceKey<Enchantment> INFERNO = key("inferno");
+    public static final ResourceKey<Enchantment> BORROWED_TIME = key("borrowed_time");
 
     // capstones
     public static final ResourceKey<Enchantment> CINDERHEART = key("cinderheart");

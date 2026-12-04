@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "lamplight:folio_burn",
-    "lamplight:folio_bleed"
+    "lamplight:folio_bleed",
+    "lamplight:borrowed_time"
   ]
 }

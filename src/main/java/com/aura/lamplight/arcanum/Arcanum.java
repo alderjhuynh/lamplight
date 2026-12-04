@@ -45,6 +45,7 @@ public class Arcanum implements ModInitializer {
 		FlowGlideHandler.register();
 		CapstoneHandler.register();
 		RebuildHandler.register();
+		com.aura.lamplight.arcanum.server.BorrowedTimeHandler.register();
 		com.aura.lamplight.arcanum.server.ArsenalHandler.register();
 		com.aura.lamplight.arcanum.server.ResonanceProbeHandler.register();
 

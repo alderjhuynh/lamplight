@@ -3,6 +3,12 @@
   "package": "com.aura.lamplight.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "almanac.BiomeColorOverrideMixin",
+    "almanac.BlockColorsMixin",
+    "almanac.ClientLevelFoliageMixin",
+    "almanac.ClientLevelPrecipitationMixin",
+    "almanac.FoliageColorMixin",
+    "almanac.GrassColorMixin",
     "cairn.LivingEntityRendererBandMixin",
     "cairn.MobBandParticleMixin",
     "nullbloom.NullbloomDarknessGameMixin",

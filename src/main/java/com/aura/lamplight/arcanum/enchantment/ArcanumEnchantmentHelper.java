@@ -19,7 +19,6 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.Equippable;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -321,42 +320,6 @@ public final class ArcanumEnchantmentHelper {
         if (!canApplyEnchantment(target, holder, level)) return false;
         int resulting = getResultingLevel(target, holder, level);
         target.enchant(holder, resulting < 0 ? level : resulting);
-        return true;
-    }
-
-    public static boolean canApplyAll(ItemStack target, ItemEnchantments stored) {
-        if (stored.isEmpty()) return false;
-
-        List<SlotType> itemSlots = getSlotsForItem(target);
-        if (itemSlots.isEmpty()) return false;
-
-        Set<SlotType> usedSlots = new HashSet<>();
-        int capstones = countCapstones(target);
-
-        for (Holder<Enchantment> holder : stored.keySet()) {
-            int level = stored.getLevel(holder);
-            if (RemovedEnchantments.isRemoved(holder)) return false;
-
-            Optional<SlotType> roleOpt = SlotType.forEnchantment(holder);
-            if (roleOpt.isEmpty()) return false;
-
-            SlotType role = roleOpt.get();
-            if (!itemSlots.contains(role)) return false;
-
-            boolean combining = !isSlotEmpty(target, role);
-            if (combining && getResultingLevel(target, holder, level) < 0) return false;
-            if (!usedSlots.add(role)) return false;
-
-            if (ArcanumEnchantmentTags.isCapstone(holder) && !combining) {
-                capstones++;
-                if (capstones > 1) return false;
-            }
-
-            Enchantment ench = holder.value();
-            if (!ench.isSupportedItem(target)) return false;
-            if (level < ench.getMinLevel() || level > ench.getMaxLevel()) return false;
-        }
-
         return true;
     }
 

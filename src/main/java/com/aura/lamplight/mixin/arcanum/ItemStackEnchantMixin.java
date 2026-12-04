@@ -45,7 +45,6 @@ public class ItemStackEnchantMixin {
         Optional<Holder<Enchantment>> existing =
                 ArcanumEnchantmentHelper.getEnchantmentInSlot(self, slotOpt.get());
         if (existing.isPresent() && existing.get().equals(enchantment)) {
-            // re-apply same enchantment to raise level
             return;
         }
 
@@ -116,22 +115,33 @@ public class ItemStackEnchantMixin {
 
     private static boolean applyBook(ItemStack book, ItemStack target, Player player) {
         ItemEnchantments stored = ArcanumEnchantmentHelper.getStoredEnchantments(book);
-        if (!ArcanumEnchantmentHelper.canApplyAll(target, stored)) {
+        if (stored.isEmpty()) {
             return false;
         }
 
-        ItemEnchantments original = ArcanumEnchantmentHelper.getEnchantments(target);
+        ItemEnchantments.Mutable remaining = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        boolean appliedAny = false;
 
         for (Holder<Enchantment> holder : stored.keySet()) {
             int level = stored.getLevel(holder);
-            if (!ArcanumEnchantmentHelper.applyEnchantment(target, holder, level)) {
-                target.set(DataComponents.ENCHANTMENTS, original);
-                return false;
+            if (ArcanumEnchantmentHelper.applyEnchantment(target, holder, level)) {
+                appliedAny = true;
+            } else {
+                remaining.set(holder, level);
             }
         }
 
+        if (!appliedAny) {
+            return false;
+        }
+
         if (!player.getAbilities().instabuild) {
-            book.shrink(1);
+            if (remaining.keySet().isEmpty()) {
+                book.shrink(1);
+            } else {
+                // Leave enchantments that could not be applied in the book so they can be used elsewhere.
+                book.set(DataComponents.STORED_ENCHANTMENTS, remaining.toImmutable());
+            }
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE,
                 SoundSource.PLAYERS, 1.0f, 1.0f);

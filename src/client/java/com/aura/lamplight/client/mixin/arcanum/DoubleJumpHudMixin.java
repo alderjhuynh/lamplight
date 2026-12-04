@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public class DoubleJumpHudMixin {
 
-    private static final int FRAME_COUNT = 13;
+    private static final int FRAME_COUNT = 12;
     private static final int TEX_SIZE = 9;
 
     private static final Identifier[] DJ_TEXTURES = new Identifier[FRAME_COUNT];

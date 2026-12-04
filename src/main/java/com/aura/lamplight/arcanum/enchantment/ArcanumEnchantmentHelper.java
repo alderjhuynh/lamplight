@@ -202,9 +202,7 @@ public final class ArcanumEnchantmentHelper {
     }
 
     public static boolean hasAerodynamics(net.minecraft.world.entity.LivingEntity entity) {
-        // chest is kept as a legacy location for migration, but I imagine I don't have to do this cus not a single person is downloading ts
-        return hasEnchantmentOnStack(entity.getItemBySlot(EquipmentSlot.FEET), ArcanumEnchantments.AERODYNAMICS)
-                || hasEnchantmentOnStack(entity.getItemBySlot(EquipmentSlot.CHEST), ArcanumEnchantments.AERODYNAMICS);
+        return hasEnchantmentOnStack(entity.getItemBySlot(EquipmentSlot.CHEST), ArcanumEnchantments.AERODYNAMICS);
     }
 
     public static boolean hasDash(net.minecraft.world.entity.LivingEntity entity) {
@@ -220,7 +218,7 @@ public final class ArcanumEnchantmentHelper {
     }
 
     public static boolean hasFlowGlidePrereqs(net.minecraft.world.entity.LivingEntity entity) {
-        return hasDash(entity) && hasDoubleJump(entity);
+        return hasAerodynamics(entity) && hasDash(entity) && hasDoubleJump(entity);
     }
 
     public static boolean wearsEnchantment(net.minecraft.world.entity.LivingEntity entity, ResourceKey<Enchantment> key) {

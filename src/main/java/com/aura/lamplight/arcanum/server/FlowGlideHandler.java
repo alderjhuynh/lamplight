@@ -5,15 +5,11 @@ import com.aura.lamplight.arcanum.network.ArcanumPackets;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class FlowGlideHandler {
-    private static final double ACCELERATION = 0.04D;
-    private static final double VERTICAL_BOOST = 0.05D;
-
     private static final java.util.Set<UUID> GLIDING = ConcurrentHashMap.newKeySet();
 
     private FlowGlideHandler() {}
@@ -46,21 +42,5 @@ public final class FlowGlideHandler {
         if (player.isInWater() || player.isInLava()) return;
 
         GLIDING.add(player.getUUID());
-
-        Vec3 velocity = player.getDeltaMovement();
-        double x = velocity.x;
-        double z = velocity.z;
-        double horizLengthSq = x * x + z * z;
-        Vec3 direction;
-        if (horizLengthSq < 1.0E-6D) return;
-        double scale = 1.0 / Math.sqrt(horizLengthSq);
-        direction = new Vec3(x * scale, 0, z * scale);
-
-        player.addDeltaMovement(new Vec3(
-                direction.x * ACCELERATION,
-                VERTICAL_BOOST,
-                direction.z * ACCELERATION
-        ));
-        player.hurtMarked = true;
     }
 }

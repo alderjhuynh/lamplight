@@ -3,7 +3,20 @@
   "description": {
     "translate": "enchantment.lamplight.aerodynamics"
   },
-  "effects": {},
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": -0.5,
+          "per_level_above_first": 0.0
+        },
+        "attribute": "minecraft:air_drag_modifier",
+        "id": "lamplight:enchantment.aerodynamics",
+        "operation": "add_multiplied_total"
+      }
+    ]
+  },
   "max_cost": {
     "base": 35,
     "per_level_above_first": 10
@@ -14,8 +27,8 @@
     "per_level_above_first": 10
   },
   "slots": [
-    "armor"
+    "chest"
   ],
-  "supported_items": "#minecraft:armor/feet",
+  "supported_items": "#minecraft:armor/chest",
   "weight": 2
 }

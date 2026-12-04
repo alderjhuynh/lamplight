@@ -14,8 +14,10 @@ public class DoubleJump {
     private static boolean wasJumpPressed = false;
     private static boolean hasLeftGround = false;
     private static boolean jumpReleasedAfterAirborne = false;
-    private static double GLIDING_BOOST_STRENGTH = 0.07d;
     private static int EXTRA_AERODYNAMICS_TIME = 40;
+
+    private static final double MIN_HORIZONTAL_SPEED = 0.1D;
+    private static final double HORIZONTAL_ASSIST = 0.02D;
 
     private static final int MAX_TICKS_AVAILABLE = 80;
     private static final int JUMP_TICK_COST = 40;
@@ -24,6 +26,13 @@ public class DoubleJump {
     public static double fallBlocksThreshold = 2.0;
     private static double airborneStartY = Double.NaN;
     private static boolean fallThresholdMet = false;
+
+    private static boolean isAir(BlockPos pos, LocalPlayer player) {
+        var state = player.level().getBlockState(pos);
+        if (state.isAir()) return true;
+        var shape = state.getCollisionShape(player.level(), pos);
+        return shape.isEmpty();
+    }
 
     private static boolean isNearGround(LocalPlayer player) {
         AABB bb = player.getBoundingBox();
@@ -35,7 +44,7 @@ public class DoubleJump {
         for (double x : xs) {
             for (double z : zs) {
                 BlockPos pos = BlockPos.containing(x, probeY, z);
-                if (!player.level().getBlockState(pos).isAir()) {
+                if (!isAir(pos, player)) {
                     return true;
                 }
             }
@@ -110,22 +119,12 @@ public class DoubleJump {
 
             ticksAvailable -= JUMP_TICK_COST;
 
-            Vec3 direction = Dash.getBoostDirection(player);
-            if (direction.lengthSqr() < 1.0E-6D) {
-                wasJumpPressed = isJumpPressed;
-                return;
-            }
+            player.resetFallDistance();
+            applyJumpImpulse(player);
+            try { ClientPlayNetworking.send(new ArcanumPackets.DoubleJumpPayload()); } catch (Exception ignored) {}
 
             if (player.isFallFlying() || FlowGlide.isGliding) {
-                player.push(
-                        direction.x * GLIDING_BOOST_STRENGTH,
-                        direction.y * GLIDING_BOOST_STRENGTH,
-                        direction.z * GLIDING_BOOST_STRENGTH
-                );
-                try { ClientPlayNetworking.send(new ArcanumPackets.DoubleJumpPayload()); } catch (Exception ignored) {}
                 WaveDash.boostTicksRemaining += EXTRA_AERODYNAMICS_TIME;
-            } else {
-                try { ClientPlayNetworking.send(new ArcanumPackets.DoubleJumpPayload()); } catch (Exception ignored) {}
             }
             jumpReleasedAfterAirborne = false;
             fallThresholdMet = false;
@@ -133,6 +132,27 @@ public class DoubleJump {
         }
 
         wasJumpPressed = isJumpPressed;
+    }
+
+    private static void applyJumpImpulse(LocalPlayer player) {
+        Vec3 delta = player.getDeltaMovement();
+
+        player.jumpFromGround();
+        double jumpY = player.getDeltaMovement().y;
+        player.setDeltaMovement(delta.x, Math.max(delta.y, jumpY), delta.z);
+
+        double horizSq = delta.x * delta.x + delta.z * delta.z;
+        if (horizSq >= MIN_HORIZONTAL_SPEED * MIN_HORIZONTAL_SPEED) {
+            return;
+        }
+
+        Vec3 look = player.getLookAngle();
+        double lookHorizSq = look.x * look.x + look.z * look.z;
+        if (lookHorizSq < 1.0E-6D) {
+            return;
+        }
+        double scale = HORIZONTAL_ASSIST / Math.sqrt(lookHorizSq);
+        player.push(look.x * scale, 0.0D, look.z * scale);
     }
 
     public static void onEnable(Minecraft client) {

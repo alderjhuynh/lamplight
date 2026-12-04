@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 @SuppressWarnings("all")
 public final class FlowGlide {
-    private static final double ACCELERATION = 0.04D;
+    private static final double ACCELERATION = 0.02D;
     private static final double VERTICAL_BOOST = 0.05D;
 
     private static final int SPACE_RELEASE_GRACE_TICKS = 5;
@@ -72,6 +72,15 @@ public final class FlowGlide {
             try {
                 ClientPlayNetworking.send(new ArcanumPackets.FlowGlidePayload());
             } catch (Exception ignored) {}
+
+            Vec3 direction = getBoostDirection(player);
+            if (direction.lengthSqr() < 1.0E-6D) return;
+
+            player.addDeltaMovement(new Vec3(
+                    direction.x * ACCELERATION,
+                    VERTICAL_BOOST,
+                    direction.z * ACCELERATION
+            ));
         }
     }
 

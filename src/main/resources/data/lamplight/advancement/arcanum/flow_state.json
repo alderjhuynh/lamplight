@@ -39,6 +39,15 @@
                       }
                     ]
                   }
+                },
+                "chest": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "lamplight:aerodynamics"
+                      }
+                    ]
+                  }
                 }
               }
             }

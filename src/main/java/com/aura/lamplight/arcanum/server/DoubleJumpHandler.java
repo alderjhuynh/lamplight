@@ -17,11 +17,7 @@ public final class DoubleJumpHandler {
                 context.server().execute(() -> {
                     var player = context.player();
                     if (!ArcanumEnchantmentHelper.hasDoubleJump(player)) return;
-
-                    player.jumpFromGround();
-
-                    player.hurtMarked = true;
-
+                    player.resetFallDistance();
                     ServerLevel level = (ServerLevel) player.level();
                     for (int i = 0; i < 5; i++) {
                         level.sendParticles(

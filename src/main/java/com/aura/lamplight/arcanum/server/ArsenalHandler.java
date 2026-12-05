@@ -83,7 +83,6 @@ public final class ArsenalHandler {
     private static final int VAULT_COOLDOWN_TICKS = 40;
     private static final double VAULT_FORWARD = 0.45D;
     private static final double VAULT_UP = 0.9D;
-    private static final long VAULT_FALL_PROTECTION_TICKS = 90L;
     private static final double VAULT_TARGET_REACH = 4.0D;
 
     private record Timed(ResourceKey<Level> dim, long until) {}
@@ -1014,13 +1013,16 @@ public final class ArsenalHandler {
         player.setDeltaMovement(flat.x, VAULT_UP, flat.z);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
-        VAULT_SAFE_UNTIL.put(player.getUUID(), now + VAULT_FALL_PROTECTION_TICKS);
+        
+        // ive been watching a lot of gothamchess lately for some reason
+        // lowkey i think i should learn chess, at least a little bit
+
+        player.setIgnoreFallDamageFromCurrentImpulse(true, player.position());
         ServerLevel level = (ServerLevel) player.level();
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.3D, 0.05D, 0.3D, 0.05D);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 1.3F);
     }
 
-    /** True when the spear jab is aimed at a creature, so a downward stab at a mob's feet does not launch you. */
     private static boolean jabbingTarget(ServerPlayer player) {
         Vec3 from = player.getEyePosition();
         Vec3 to = from.add(player.getLookAngle().scale(VAULT_TARGET_REACH));

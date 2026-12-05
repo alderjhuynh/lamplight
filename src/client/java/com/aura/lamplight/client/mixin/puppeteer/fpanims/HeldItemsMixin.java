@@ -15,6 +15,7 @@ import com.aura.lamplight.puppeteer.fpanims.TorchDetect;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.model.animal.axolotl.AdultAxolotlModel;
+import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.Minecraft;
@@ -77,6 +78,11 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -96,6 +102,117 @@ public abstract class HeldItemsMixin {
         if (stack.is(ItemTags.SPEARS)) return true;
         return id != null && id.getPath().contains("scythe");
         // DUDE I SWEAR TO GOD I MADE A SCYTHE ITEM TAG WHERE IS IT
+    }
+
+    // well at least you know I didn't make this with ai
+    // (because of how absolutely fucking ass this code is)
+
+    @Unique private static final float SPEAR_A_IDLE_ROT_X = 5.943396F;
+    @Unique private static final float SPEAR_A_IDLE_ROT_Y = -12.31132F;
+    @Unique private static final float SPEAR_A_IDLE_ROT_Z = -2.971698F;
+    @Unique private static final float SPEAR_A_IDLE_TRANS_X = -0.025943397F;
+    @Unique private static final float SPEAR_A_IDLE_TRANS_Y = -0.2759434F;
+    @Unique private static final float SPEAR_A_IDLE_TRANS_Z = -0.021226415F;
+    @Unique private static final float SPEAR_A_IDLE_SCALE = 0.9959906F;
+
+    @Unique private static final float SPEAR_A_CHARGE_ROT_X = 15.283019F;
+    @Unique private static final float SPEAR_A_CHARGE_ROT_Y = 3.8207548F;
+    @Unique private static final float SPEAR_A_CHARGE_ROT_Z = -7.6415095F;
+    @Unique private static final float SPEAR_A_CHARGE_TRANS_X = 0.31132075F;
+    @Unique private static final float SPEAR_A_CHARGE_TRANS_Y = 0.25707546F;
+    @Unique private static final float SPEAR_A_CHARGE_TRANS_Z = 1.0F;
+    @Unique private static final float SPEAR_A_CHARGE_SCALE = 3.0F;
+
+    @Unique private static final float SPEAR_B_IDLE_ROT_X = -14.009434F;
+    @Unique private static final float SPEAR_B_IDLE_ROT_Y = -78.962265F;
+    @Unique private static final float SPEAR_B_IDLE_ROT_Z = 1.6981132F;
+    @Unique private static final float SPEAR_B_IDLE_TRANS_X = 0.016509434F;
+    @Unique private static final float SPEAR_B_IDLE_TRANS_Y = -0.26650944F;
+    @Unique private static final float SPEAR_B_IDLE_TRANS_Z = 0.19103773F;
+    @Unique private static final float SPEAR_B_IDLE_SCALE = 1.461085F;
+
+    @Unique private static final float SPEAR_B_CHARGE_ROT_X = 0.0F;
+    @Unique private static final float SPEAR_B_CHARGE_ROT_Y = 0.0F;
+    @Unique private static final float SPEAR_B_CHARGE_ROT_Z = -90.84906F;
+    @Unique private static final float SPEAR_B_CHARGE_TRANS_X = 0.36556605F;
+    @Unique private static final float SPEAR_B_CHARGE_TRANS_Y = 0.14622642F;
+    @Unique private static final float SPEAR_B_CHARGE_TRANS_Z = 0.108490564F;
+    @Unique private static final float SPEAR_B_CHARGE_SCALE = 3.0F;
+
+    @Unique
+    private static void fpanims$applyItemPose(
+        PoseStack poseStack,
+        AbstractClientPlayer player,
+        ItemStack stack,
+        InteractionHand hand,
+        HumanoidArm arm
+    ) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (itemId == null || !"minecraft".equals(itemId.getNamespace())) {
+            return;
+        }
+
+        boolean setB;
+        switch (itemId.getPath()) {
+            case "stone_spear", "iron_spear", "copper_spear", "diamond_spear", "netherite_spear" -> setB = false;
+            case "wooden_spear", "golden_spear" -> setB = true;
+            default -> {
+                return;
+            }
+        }
+
+        boolean charging = stack.getUseAnimation() == ItemUseAnimation.SPEAR
+            && player.isUsingItem()
+            && player.getUsedItemHand() == hand;
+
+        float rotX, rotY, rotZ, transX, transY, transZ, scale;
+        if (charging) {
+            if (setB) {
+                rotX = SPEAR_B_CHARGE_ROT_X; rotY = SPEAR_B_CHARGE_ROT_Y; rotZ = SPEAR_B_CHARGE_ROT_Z;
+                transX = SPEAR_B_CHARGE_TRANS_X; transY = SPEAR_B_CHARGE_TRANS_Y; transZ = SPEAR_B_CHARGE_TRANS_Z;
+                scale = SPEAR_B_CHARGE_SCALE;
+            } else {
+                rotX = SPEAR_A_CHARGE_ROT_X; rotY = SPEAR_A_CHARGE_ROT_Y; rotZ = SPEAR_A_CHARGE_ROT_Z;
+                transX = SPEAR_A_CHARGE_TRANS_X; transY = SPEAR_A_CHARGE_TRANS_Y; transZ = SPEAR_A_CHARGE_TRANS_Z;
+                scale = SPEAR_A_CHARGE_SCALE;
+            }
+        } else {
+            if (setB) {
+                rotX = SPEAR_B_IDLE_ROT_X; rotY = SPEAR_B_IDLE_ROT_Y; rotZ = SPEAR_B_IDLE_ROT_Z;
+                transX = SPEAR_B_IDLE_TRANS_X; transY = SPEAR_B_IDLE_TRANS_Y; transZ = SPEAR_B_IDLE_TRANS_Z;
+                scale = SPEAR_B_IDLE_SCALE;
+            } else {
+                rotX = SPEAR_A_IDLE_ROT_X; rotY = SPEAR_A_IDLE_ROT_Y; rotZ = SPEAR_A_IDLE_ROT_Z;
+                transX = SPEAR_A_IDLE_TRANS_X; transY = SPEAR_A_IDLE_TRANS_Y; transZ = SPEAR_A_IDLE_TRANS_Z;
+                scale = SPEAR_A_IDLE_SCALE;
+            }
+        }
+
+        float mirror = arm == HumanoidArm.LEFT ? -1.0F : 1.0F;
+        poseStack.translate(transX * mirror, transY, transZ);
+        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotY * mirror));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(rotZ * mirror));
+        poseStack.scale(scale, scale, scale);
+    }
+
+    @Unique
+    private void fpanims$applySpearFirstPersonUse(
+        PoseStack poseStack,
+        AbstractClientPlayer player,
+        ItemStack stack,
+        float partialTicks,
+        HumanoidArm arm
+    ) {
+        int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
+        poseStack.translate((double) (invert * 0.56F), -0.52, -0.72);
+        float timeHeld = (float) stack.getUseDuration(player)
+            - ((float) player.getUseItemRemainingTicks() - partialTicks + 1.0F);
+        float hitFeedback = player.getTicksSinceLastKineticHitFeedback(partialTicks);
+        SpearAnimations.firstPersonUse(hitFeedback, poseStack, timeHeld, arm, stack);
     }
 
     @Unique
@@ -915,6 +1032,7 @@ public abstract class HeldItemsMixin {
                             poseStack.scale(1.2F, 1.2F, 1.2F);
                             poseStack.mulPose(Axis.XP.rotationDegrees(-10.0F));
                             poseStack.translate((double) 0.0F, -0.15, 0.15);
+                            fpanims$applyItemPose(poseStack, player, stack, hand, arm);
                             this.renderItem(player, stack, bl3 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, submitNodeCollector, light);
                             poseStack.popPose();
                             ci.cancel();
@@ -944,11 +1062,16 @@ public abstract class HeldItemsMixin {
                                 boolean bl2 = arm == HumanoidArm.RIGHT;
                                 int l = bl2 ? 1 : -1;
                                 ItemUseAnimation fpanims$useAnim = stack.getUseAnimation();
+                                boolean fpanims$usingThisItem = player.isUsingItem()
+                                    && player.getUseItemRemainingTicks() > 0
+                                    && player.getUsedItemHand() == hand;
+                                boolean fpanims$spearCharge = fpanims$useAnim == ItemUseAnimation.SPEAR
+                                    && fpanims$usingThisItem;
                                 if (fpanims$useAnim == ItemUseAnimation.NONE && fpanims$isGreatswordBlock(player, stack, hand)) {
                                     fpanims$useAnim = ItemUseAnimation.BLOCK;
                                 }
 
-                                if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == hand) {
+                                if (fpanims$usingThisItem) {
                                     switch (fpanims$useAnim) {
                                         case NONE:
                                             this.applyItemArmTransform(poseStack, arm, equipProgress);
@@ -1096,6 +1219,12 @@ public abstract class HeldItemsMixin {
                                             poseStack.mulPose(Axis.ZP.rotationDegrees((float) (-65 * l)));
                                             poseStack.translate((double) (0.65F * (float) l), (double) -1.0F, -0.6);
                                             break;
+                                        case SPEAR:
+                                            this.fpanims$applySpearFirstPersonUse(poseStack, player, stack, partialTicks, arm);
+                                            break;
+                                        case TOOT_HORN:
+                                            this.applyItemArmTransform(poseStack, arm, equipProgress);
+                                            break;
                                         case BRUSH:
                                             float h1 = (float) (player.getUseItemRemainingTicks() % 10);
                                             float j1 = h1 - partialTicks + 1.0F;
@@ -1201,14 +1330,16 @@ public abstract class HeldItemsMixin {
                                     this.renderPlayerArm(poseStack, submitNodeCollector, light, 0.0F, 0.0F, arm);
                                 }
 
-                                poseStack.translate(-0.3 * (double) l, 0.65, -0.1);
+                                if (!fpanims$spearCharge) {
+                                    poseStack.translate(-0.3 * (double) l, 0.65, -0.1);
 
-                                if (fpanims$isOffsetHeldItem(stack, itemId)) {
-                                    poseStack.translate(0.14 * (double) l, 0.0, 0.0); // tune this
+                                    if (fpanims$isOffsetHeldItem(stack, itemId)) {
+                                        poseStack.translate(0.14 * (double) l, 0.0, 0.0); // tune this
+                                    }
+
+                                    poseStack.mulPose(Axis.YP.rotationDegrees((float) (-65 * l)));
+                                    poseStack.mulPose(Axis.XP.rotationDegrees(10.0F));
                                 }
-
-                                poseStack.mulPose(Axis.YP.rotationDegrees((float) (-65 * l)));
-                                poseStack.mulPose(Axis.XP.rotationDegrees(10.0F));
                                 if (stack.is(ItemTags.WOOL_CARPETS)) {
                                     poseStack.translate(0.2 * (double) l, -0.1, (double) 0.0F);
                                 }
@@ -1316,13 +1447,14 @@ public abstract class HeldItemsMixin {
                                         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                                         poseStack.mulPose(Axis.ZP.rotationDegrees((float) (45 * l)));
                                         poseStack.translate(-0.3F * (float) l, 0.0F, 0.0F);
+                                    } else if (fpanims$spearCharge) {
                                     } else if (stack.getUseAnimation() != ItemUseAnimation.TRIDENT) {
                                         poseStack.mulPose(Axis.YN.rotationDegrees((float) (75 * l)));
                                         poseStack.mulPose(Axis.XP.rotationDegrees(70.0F));
                                         poseStack.mulPose(Axis.ZP.rotationDegrees((float) (45 * l)));
                                     }
 
-                                    if (fpanims$useAnim != ItemUseAnimation.BLOCK) {
+                                    if (fpanims$useAnim != ItemUseAnimation.BLOCK && !fpanims$spearCharge) {
                                         poseStack.scale(1.2F, 1.2F, 1.2F);
                                     }
 
@@ -1839,6 +1971,7 @@ public abstract class HeldItemsMixin {
                                         poseStack.mulPose(Axis.XP.rotationDegrees(-360.0F * this.easeInOutBack(this.inspectSpinCounter) * (float) l));
                                     }
 
+                                    fpanims$applyItemPose(poseStack, player, stack, hand, arm);
                                     this.renderItem(player, stack, bl2 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, submitNodeCollector, light);
                                     ci.cancel();
                                 }

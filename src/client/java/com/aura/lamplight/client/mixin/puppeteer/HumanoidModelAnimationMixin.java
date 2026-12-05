@@ -12,9 +12,11 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.HumanoidArm;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -104,6 +106,21 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
             }
         }
 
+        for (AnimationClientState.Layer layer : layers) {
+            AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());
+            if (definition == null || definition.procedural().isEmpty()) {
+                continue;
+            }
+            AnimationClientState.Seen entry = seen.get(layer.animationId());
+            if (entry == null) {
+                continue;
+            }
+            float weight = Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
+            if (weight > 0.0F) {
+                puppeteer$applyProcedural(definition.procedural().get(), state, weight);
+            }
+        }
+
         AnimationClientState.pruneSeen(activeSet, clock);
     }
 
@@ -161,6 +178,61 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
                 part.z += translation.z() * weight;
             }
         }
+    }
+
+    @Unique
+    private void puppeteer$applyProcedural(final String name, final T state, final float weight) {
+        if ("vanilla_spear_use".equals(name)) {
+            puppeteer$applyVanillaSpearUse(state, weight);
+        }
+    }
+
+    @Unique
+    private void puppeteer$applyVanillaSpearUse(final T state, final float weight) {
+        if (state.rightArmPose == HumanoidModel.ArmPose.SPEAR) {
+            puppeteer$applyVanillaSpearArm(rightArm, true, state, weight);
+        }
+        if (state.leftArmPose == HumanoidModel.ArmPose.SPEAR) {
+            puppeteer$applyVanillaSpearArm(leftArm, false, state, weight);
+        }
+    }
+
+    @Unique
+    private void puppeteer$applyVanillaSpearArm(
+        final ModelPart arm, final boolean right, final T state, final float weight
+    ) {
+        float fromXRot = arm.xRot;
+        float fromYRot = arm.yRot;
+        float fromZRot = arm.zRot;
+        float fromX = arm.x;
+        float fromY = arm.y;
+        float fromZ = arm.z;
+        float fromXScale = arm.xScale;
+        float fromYScale = arm.yScale;
+        float fromZScale = arm.zScale;
+
+        arm.xRot = 0.0F;
+        arm.yRot = 0.0F;
+        arm.zRot = 0.0F;
+        arm.x = 0.0F;
+        arm.y = 0.0F;
+        arm.z = 0.0F;
+        arm.xScale = 1.0F;
+        arm.yScale = 1.0F;
+        arm.zScale = 1.0F;
+
+        SpearAnimations.thirdPersonHandUse(arm, head, right,
+            state.getUseItemStackForArm(right ? HumanoidArm.RIGHT : HumanoidArm.LEFT), state);
+
+        arm.xRot = lerp(fromXRot, arm.xRot, weight);
+        arm.yRot = lerp(fromYRot, arm.yRot, weight);
+        arm.zRot = lerp(fromZRot, arm.zRot, weight);
+        arm.x = lerp(fromX, arm.x, weight);
+        arm.y = lerp(fromY, arm.y, weight);
+        arm.z = lerp(fromZ, arm.z, weight);
+        arm.xScale = lerp(fromXScale, arm.xScale, weight);
+        arm.yScale = lerp(fromYScale, arm.yScale, weight);
+        arm.zScale = lerp(fromZScale, arm.zScale, weight);
     }
 
     @Unique

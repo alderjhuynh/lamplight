@@ -8,15 +8,14 @@ import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.Codec;
 
-@SuppressWarnings("deprecation")
 public final class BackSlotAttachments {
 	public static final AttachmentType<ItemStack> BACK_STACK = AttachmentRegistry.<ItemStack>builder()
 			.persistent(ItemStack.OPTIONAL_CODEC)
 			.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.all())
+			.copyOnDeath()
 			.initializer(() -> ItemStack.EMPTY)
 			.buildAndRegister(Armory.id("back_stack"));
 
-	// whether the player is currently wielding the back slot item
 	public static final AttachmentType<Boolean> HOLDING = AttachmentRegistry.<Boolean>builder()
 			.persistent(Codec.BOOL)
 			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())

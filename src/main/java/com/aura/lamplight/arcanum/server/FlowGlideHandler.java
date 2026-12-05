@@ -1,6 +1,5 @@
 package com.aura.lamplight.arcanum.server;
 
-import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import com.aura.lamplight.arcanum.network.ArcanumPackets;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
@@ -37,9 +36,7 @@ public final class FlowGlideHandler {
     }
 
     private static void handleGlide(ServerPlayer player) {
-        if (!ArcanumEnchantmentHelper.hasFlowGlidePrereqs(player)) return;
-        if (player.onGround() || player.isFallFlying()) return;
-        if (player.isInWater() || player.isInLava()) return;
+        if (!MovementVerifier.verifyGlide(player)) return;
 
         GLIDING.add(player.getUUID());
     }

@@ -35,6 +35,10 @@ public class ArcanumClient implements ClientModInitializer {
 			context.client().execute(() -> JetGlide.setBoost(payload.ticks()));
 		});
 
+		ClientPlayNetworking.registerGlobalReceiver(ArcanumPackets.KnockbackBlendPayload.TYPE, (payload, context) -> {
+			context.client().execute(() -> KnockbackBlend.apply(context.client().player, payload.pushX(), payload.pushZ()));
+		});
+
 		ResonanceWorldDisplay.register();
 
 		SynergyTooltip.setAltDownSupplier(() -> Minecraft.getInstance().hasAltDown());

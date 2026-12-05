@@ -35,6 +35,7 @@ public class Arcanum implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.FlowGlidePayload.TYPE, ArcanumPackets.FlowGlidePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.ResonanceProbePayload.TYPE, ArcanumPackets.ResonanceProbePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.JetBoostPayload.TYPE, ArcanumPackets.JetBoostPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.KnockbackBlendPayload.TYPE, ArcanumPackets.KnockbackBlendPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceSyncPayload.TYPE, ArcanumPackets.ResonanceSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceDisplayPayload.TYPE, ArcanumPackets.ResonanceDisplayPayload.CODEC);
 
@@ -51,10 +52,12 @@ public class Arcanum implements ModInitializer {
 
 		ServerTickEvents.END_SERVER_TICK.register(JetServerHandler::tick);
 		ServerTickEvents.END_SERVER_TICK.register(FlowGlideHandler::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.aura.lamplight.arcanum.server.MovementVerifier::tick);
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JetServerHandler.clear(handler.getPlayer().getUUID());
 			FlowGlideHandler.clear(handler.getPlayer().getUUID());
+			com.aura.lamplight.arcanum.server.MovementVerifier.clear(handler.getPlayer().getUUID());
 		});
 	}
 

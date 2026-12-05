@@ -1,6 +1,5 @@
 package com.aura.lamplight.arcanum.server;
 
-import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import com.aura.lamplight.arcanum.network.ArcanumPackets;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,7 +15,7 @@ public final class DoubleJumpHandler {
         ServerPlayNetworking.registerGlobalReceiver(ArcanumPackets.DoubleJumpPayload.TYPE, (payload, context) ->
                 context.server().execute(() -> {
                     var player = context.player();
-                    if (!ArcanumEnchantmentHelper.hasDoubleJump(player)) return;
+                    if (!MovementVerifier.verifyDoubleJump(player)) return;
                     player.resetFallDistance();
                     ServerLevel level = (ServerLevel) player.level();
                     for (int i = 0; i < 5; i++) {

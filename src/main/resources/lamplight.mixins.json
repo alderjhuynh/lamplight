@@ -47,6 +47,8 @@
     "arcanum.ItemStackEnchantMixin",
     "arcanum.ItemStackTooltipMixin",
     "arcanum.KilnHandsMixin",
+    "arcanum.HurtMarkBlendMixin",
+    "arcanum.KnockbackBlendMixin",
     "arcanum.LivingEntityFallMixin",
     "arcanum.MiserMixin",
     "arcanum.NoDurabilityMixin",

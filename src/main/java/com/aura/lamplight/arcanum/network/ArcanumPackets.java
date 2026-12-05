@@ -90,6 +90,20 @@ public final class ArcanumPackets {
         }
     }
 
+    public record KnockbackBlendPayload(double pushX, double pushZ) implements CustomPacketPayload {
+        public static final Type<KnockbackBlendPayload> TYPE = new Type<>(Arcanum.id("knockback_blend"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, KnockbackBlendPayload> CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.DOUBLE, KnockbackBlendPayload::pushX,
+                        ByteBufCodecs.DOUBLE, KnockbackBlendPayload::pushZ,
+                        KnockbackBlendPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record ResonanceProbePayload(BlockPos pos) implements CustomPacketPayload {
         public static final Type<ResonanceProbePayload> TYPE = new Type<>(Arcanum.id("resonance_probe"));
         public static final StreamCodec<RegistryFriendlyByteBuf, ResonanceProbePayload> CODEC = StreamCodec.of(

@@ -1,5 +1,6 @@
 package com.aura.lamplight.arcanum.client.ability;
 
+import com.aura.lamplight.arcanum.MovementTuning;
 import com.aura.lamplight.arcanum.client.util.FluidCheck;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import com.aura.lamplight.arcanum.network.ArcanumPackets;
@@ -69,8 +70,12 @@ public final class Dash {
         Vec3 direction = getBoostDirection(player);
         if (direction.lengthSqr() < 1.0E-6D) return;
 
+        boolean backwards = client.options.keyDown.isDown();
+        Vec3 impulse = backwards ? direction.scale(-1.0D) : direction;
+        player.addDeltaMovement(impulse.scale(MovementTuning.DASH_STRENGTH));
+
         try {
-            ClientPlayNetworking.send(new ArcanumPackets.DashPayload(client.options.keyDown.isDown()));
+            ClientPlayNetworking.send(new ArcanumPackets.DashPayload(backwards));
         } catch (Exception ignored) {}
 
         cooldownTimer = COOLDOWN_TICKS;

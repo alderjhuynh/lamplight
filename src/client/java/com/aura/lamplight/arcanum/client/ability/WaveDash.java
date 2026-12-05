@@ -20,6 +20,8 @@ public final class WaveDash {
     public static int boostTicksRemaining = 0;
     private static boolean canWaveDash = true;
 
+    public static boolean glidedThisBoost = false;
+
     public static boolean isBoosted() {
         return boostTicksRemaining > 0;
     }
@@ -36,6 +38,7 @@ public final class WaveDash {
         LocalPlayer player = client.player;
         if (player == null) {
             boostTicksRemaining = 0;
+            glidedThisBoost = false;
             return;
         }
         if (!ArcanumEnchantmentHelper.hasWavedashPrereqs(player)) {
@@ -44,6 +47,7 @@ public final class WaveDash {
                 boostTicksRemaining = 0;
                 canWaveDash = true;
             }
+            glidedThisBoost = false;
             wasAirborne = !player.onGround();
             return;
         }
@@ -51,6 +55,7 @@ public final class WaveDash {
         if (FluidCheck.anyCheck() && boostTicksRemaining > 0) {
             boostTicksRemaining = 0;
             canWaveDash = true;
+            glidedThisBoost = false;
             SoundEvent wddSound = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("lamplight", "wavedash_deactivates"));
             if (client.level != null) {
                 client.level.playSound(
@@ -65,10 +70,21 @@ public final class WaveDash {
             return;
         }
 
+        if (boostTicksRemaining > 0 && glidedThisBoost && player.onGround()) {
+            boostTicksRemaining = 0;
+            canWaveDash = true;
+            glidedThisBoost = false;
+            SoundEvent wddSound = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("lamplight", "wavedash_deactivates"));
+            if (client.level != null) {
+                client.level.playSound(player, player.blockPosition(), wddSound, SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+        }
+
         if (boostTicksRemaining > 0) {
             boostTicksRemaining--;
             if (boostTicksRemaining == 0) {
                 canWaveDash = true;
+                glidedThisBoost = false;
             }
         }
 
@@ -84,6 +100,7 @@ public final class WaveDash {
             if (ticksSinceLanding <= WINDOW_TICKS && canWaveDash && isLookingDown(player)) {
                 boostTicksRemaining = BOOST_DURATION_TICKS;
                 canWaveDash = false;
+                glidedThisBoost = false;
                 ticksSinceLanding = Integer.MAX_VALUE;
 
                 SoundEvent wdSound = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("lamplight", "wavedash_activates"));

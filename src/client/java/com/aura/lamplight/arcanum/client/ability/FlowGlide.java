@@ -62,6 +62,7 @@ public final class FlowGlide {
             }
             if (spacePressed && canStartGlide(player)) {
                 isGliding = true;
+                WaveDash.glidedThisBoost = true;
                 startSound(client, player);
             }
         }

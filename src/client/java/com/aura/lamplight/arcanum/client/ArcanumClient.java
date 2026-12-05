@@ -2,9 +2,11 @@ package com.aura.lamplight.arcanum.client;
 
 import com.aura.lamplight.arcanum.client.ability.*;
 import com.aura.lamplight.arcanum.network.ArcanumPackets;
+import com.aura.lamplight.arcanum.synergy.SynergyTooltip;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 
 public class ArcanumClient implements ClientModInitializer {
 	@Override
@@ -34,5 +36,7 @@ public class ArcanumClient implements ClientModInitializer {
 		});
 
 		ResonanceWorldDisplay.register();
+
+		SynergyTooltip.setAltDownSupplier(() -> Minecraft.getInstance().hasAltDown());
 	}
 }

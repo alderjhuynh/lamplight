@@ -3,6 +3,7 @@ package com.aura.lamplight.mixin.arcanum;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentTags;
 import com.aura.lamplight.arcanum.enchantment.SlotType;
+import com.aura.lamplight.arcanum.synergy.SynergyTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.data.AtlasIds;
@@ -54,7 +55,7 @@ public class ItemStackTooltipMixin {
             if (enchInSlot.isPresent()) {
                 Holder<Enchantment> holder = enchInSlot.get();
                 int lvl = ArcanumEnchantmentHelper.getLevelInSlot(self, slot);
-                Component enchantName = arcanum$displayName(holder, lvl);
+                Component enchantName = arcanum$displayName(holder, lvl, self, player);
                 displayedEnchantments.add(enchantName.getString());
                 Component filled = Component.literal("[").withStyle(ChatFormatting.GRAY)
                         .append(bookIcon())
@@ -75,6 +76,8 @@ public class ItemStackTooltipMixin {
 
         int insertPos = Math.min(1, modified.size());
         modified.addAll(insertPos, slotLines);
+
+        SynergyTooltip.append(self, player, modified);
 
         cir.setReturnValue(modified);
     }
@@ -127,9 +130,14 @@ public class ItemStackTooltipMixin {
         cir.setReturnValue(modified);
     }
 
-    private static Component arcanum$displayName(Holder<Enchantment> holder, int level) {
+    private static Component arcanum$displayName(Holder<Enchantment> holder, int level, ItemStack stack, Player player) {
         if (ArcanumEnchantmentTags.isCapstone(holder)) {
             return Enchantment.getFullname(holder, level).copy().withStyle(ChatFormatting.GOLD);
+        }
+        // capstone gold wins; otherwise a complete synergy tints its enchants aqua
+        ChatFormatting tint = SynergyTooltip.nameTint(stack, player, holder);
+        if (tint != null) {
+            return Enchantment.getFullname(holder, level).copy().withStyle(tint);
         }
         return Enchantment.getFullname(holder, level);
     }

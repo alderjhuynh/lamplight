@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1873940321,
+    "spacing": 10,
+    "separation": 4
+  },
+  "structures": [
+    {
+      "structure": "lamplight:decoration_spruce",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:decoration_compost_heap",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:decoration_general",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1405227719,
+    "spacing": 190,
+    "separation": 130
+  },
+  "structures": [
+    {
+      "structure": "lamplight:happy_ghast_tower_desert",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:happy_ghast_tower_badlands",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:happy_ghast_tower_snowy",
+      "weight": 1
+    }
+  ]
+}

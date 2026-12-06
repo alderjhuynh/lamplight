@@ -1,0 +1,15 @@
+{
+  "name": "lamplight:decoration/spruce_compost_heap",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:decoration/spruce_compost_heap",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

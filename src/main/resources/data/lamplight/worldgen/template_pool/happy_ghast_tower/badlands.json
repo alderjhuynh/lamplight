@@ -1,0 +1,15 @@
+{
+  "name": "lamplight:happy_ghast_tower/badlands",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:happy_ghast_tower/badlands_happy_ghast_tower",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

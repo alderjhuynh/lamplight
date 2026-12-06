@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:reference/desert_all",
+    "minecraft:desert"
+  ]
+}

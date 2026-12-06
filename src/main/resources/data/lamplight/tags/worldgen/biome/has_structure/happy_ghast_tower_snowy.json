@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:reference/temperature/frozen_all",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:snowy_slopes",
+    "minecraft:grove",
+    "lamplight:frozen_valley",
+    "lamplight:frozen_cliff",
+    "lamplight:snowy_old_growth_taiga",
+    "lamplight:tundra"
+  ]
+}

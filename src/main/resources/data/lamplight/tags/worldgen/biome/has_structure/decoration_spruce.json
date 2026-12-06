@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:has_structure/rubble_taiga",
+    "#lamplight:reference/taiga",
+    "#lamplight:old_growth_taigas",
+    "#minecraft:is_taiga",
+    "lamplight:snowy_old_growth_taiga"
+  ]
+}

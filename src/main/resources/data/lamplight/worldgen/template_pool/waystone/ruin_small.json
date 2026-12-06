@@ -44,6 +44,15 @@
         "projection": "rigid"
       },
       "weight": 1
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:waystone/ruin_small_5",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
     }
   ],
   "fallback": "minecraft:empty",

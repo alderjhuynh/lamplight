@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_overworld",
+    "#lamplight:all_caves",
+    "#lamplight:reference/all_with_structures"
+  ]
+}

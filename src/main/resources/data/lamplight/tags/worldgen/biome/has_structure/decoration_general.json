@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:reference/plains",
+    "#lamplight:reference/forest",
+    "#lamplight:reference/savanna",
+    "#minecraft:is_forest",
+    "#minecraft:is_savanna",
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ]
+}

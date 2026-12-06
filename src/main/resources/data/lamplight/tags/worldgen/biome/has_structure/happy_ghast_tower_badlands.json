@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:reference/badlands_all",
+    "#minecraft:is_badlands"
+  ]
+}

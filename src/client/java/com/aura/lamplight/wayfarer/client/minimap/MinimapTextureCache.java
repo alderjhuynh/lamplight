@@ -10,99 +10,104 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class MinimapTextureCache {
-    private static final int MAX_UPLOADS_PER_FRAME = 2;
+    private static final int MAX_CREATES_PER_FRAME = 6;
+    private static final int MAX_UPDATES_PER_FRAME = 8;
     private static final int TEX_SIZE = MinimapChunkData.SIZE;
 
     private final MinimapDataStore store;
+    private final int[] scratch = new int[TEX_SIZE * TEX_SIZE];
 
     private static final class Entry {
         final DynamicTexture texture;
         final Identifier id;
-        Entry(DynamicTexture t, Identifier id) { this.texture = t; this.id = id; }
+        MinimapChunkData data;
+        long version;
+
+        Entry(DynamicTexture texture, Identifier id, MinimapChunkData data, long version) {
+            this.texture = texture;
+            this.id = id;
+            this.data = data;
+            this.version = version;
+        }
     }
 
     private final Map<MinimapChunkKey, Entry> entries = new HashMap<>();
-    private int uploadsThisFrame;
+    private int createsThisFrame;
+    private int updatesThisFrame;
 
     public MinimapTextureCache(MinimapDataStore store) {
         this.store = store;
     }
 
     public void beginFrame() {
-        uploadsThisFrame = 0;
+        createsThisFrame = 0;
+        updatesThisFrame = 0;
     }
 
     public Identifier getOrUpload(MinimapChunkKey key) {
+        store.requestHydrate(key);
+
         MinimapChunkData data = store.getIfPresent(key);
         Entry e = entries.get(key);
-        if (data == null) return e != null ? e.id : null;
-        if (!data.hasSomething()) return e != null ? e.id : null;
+        if (data == null || !data.hasSomething()) {
+            return e != null ? e.id : null;
+        }
 
         if (e == null) {
-            if (uploadsThisFrame >= MAX_UPLOADS_PER_FRAME) return null;
-            uploadsThisFrame++;
-            DynamicTexture tex = createTexture(data.pixels());
+            if (createsThisFrame >= MAX_CREATES_PER_FRAME) return null;
+            createsThisFrame++;
+            DynamicTexture tex = new DynamicTexture(() -> "wayfarer minimap chunk", TEX_SIZE, TEX_SIZE, true);
             Identifier id = Wayfarer.id("minimap/c_" + key.mx() + "_" + key.mz());
             Minecraft.getInstance().getTextureManager().register(id, tex);
-            entries.put(key, new Entry(tex, id));
-            data.clearDirty();
-            return id;
+            e = new Entry(tex, id, data, -1);
+            entries.put(key, e);
+            refresh(e, data);
+            return e.id;
         }
-        if (data.isDirty()) {
-            if (uploadsThisFrame >= MAX_UPLOADS_PER_FRAME) return e.id; // draw stale, upload next frame
-            uploadsThisFrame++;
-            updateTexture(e.texture, data.pixels());
-            data.clearDirty();
+
+        if ((e.data != data || e.version != data.version()) && updatesThisFrame < MAX_UPDATES_PER_FRAME) {
+            updatesThisFrame++;
+            refresh(e, data);
         }
         return e.id;
     }
 
-    public void prune(MinimapChunkKey center, int radiusChunks) {
+    private void refresh(Entry e, MinimapChunkData data) {
+        try {
+            NativeImage img = e.texture.getPixels();
+            if (img == null) return;
+            long v = data.copyPixels(scratch);
+            for (int y = 0; y < TEX_SIZE; y++) {
+                int row = y * TEX_SIZE;
+                for (int x = 0; x < TEX_SIZE; x++) {
+                    img.setPixelABGR(x, y, abgrFromArgb(scratch[row + x]));
+                }
+            }
+            e.texture.upload();
+            e.version = v;
+            e.data = data;
+        } catch (Exception ex) {
+            Wayfarer.LOGGER.warn("[wayfarer] minimap chunk upload failed", ex);
+        }
+    }
+
+    public void prune(MinimapProcessor.ChunkRange visible) {
         entries.entrySet().removeIf(en -> {
             MinimapChunkKey k = en.getKey();
-            int dx = Math.abs(k.mx() - center.mx());
-            int dz = Math.abs(k.mz() - center.mz());
-            if (Math.max(dx, dz) > radiusChunks + 1) {
-                try { Minecraft.getInstance().getTextureManager().release(en.getValue().id); } catch (Exception ignored) {}
-                try { en.getValue().texture.close(); } catch (Exception ignored) {}
-                return true;
-            }
-            return false;
+            boolean outside = k.mx() < visible.minMx() - 1 || k.mx() > visible.maxMx() + 1
+                    || k.mz() < visible.minMz() - 1 || k.mz() > visible.maxMz() + 1;
+            if (outside) release(en.getValue());
+            return outside;
         });
     }
 
     public void clear() {
-        var tm = Minecraft.getInstance().getTextureManager();
-        for (Entry e : entries.values()) {
-            try { tm.release(e.id); } catch (Exception ignored) {}
-            try { e.texture.close(); } catch (Exception ignored) {}
-        }
+        for (Entry e : entries.values()) release(e);
         entries.clear();
     }
 
-    private static DynamicTexture createTexture(int[] pixels) {
-        NativeImage img = new NativeImage(TEX_SIZE, TEX_SIZE, false);
-        for (int y = 0; y < TEX_SIZE; y++) {
-            for (int x = 0; x < TEX_SIZE; x++) {
-                img.setPixelABGR(x, y, abgrFromArgb(pixels[y * TEX_SIZE + x]));
-            }
-        }
-        return new DynamicTexture(() -> "wayfarer minimap chunk", img);
-    }
-
-    private static void updateTexture(DynamicTexture tex, int[] pixels) {
-        try {
-            NativeImage img = tex.getPixels();
-            if (img == null) return;
-            for (int y = 0; y < TEX_SIZE; y++) {
-                for (int x = 0; x < TEX_SIZE; x++) {
-                    img.setPixelABGR(x, y, abgrFromArgb(pixels[y * TEX_SIZE + x]));
-                }
-            }
-            tex.upload();
-        } catch (Exception ex) {
-            Wayfarer.LOGGER.warn("[wayfarer] minimap chunk upload failed", ex);
-        }
+    private static void release(Entry e) {
+        try { Minecraft.getInstance().getTextureManager().release(e.id); } catch (Exception ignored) {}
     }
 
     private static int abgrFromArgb(int argb) {

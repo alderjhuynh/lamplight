@@ -5,6 +5,7 @@ import com.aura.lamplight.wayfarer.Wayfarer;
 import com.aura.lamplight.wayfarer.client.config.WayfarerConfig;
 import com.aura.lamplight.wayfarer.client.gui.BackpackScreen;
 import com.aura.lamplight.wayfarer.client.backpacktooltip.BackpackTooltipProviders;
+import com.aura.lamplight.wayfarer.client.gui.MinimapEditScreen;
 import com.aura.lamplight.wayfarer.client.gui.WorldMapScreen;
 import com.aura.lamplight.wayfarer.client.input.MapKeybindings;
 import com.aura.lamplight.wayfarer.client.minimap.MinimapDataStore;
@@ -123,6 +124,7 @@ public class WayfarerClient implements ClientModInitializer {
             UPDATE_QUEUE.setCaveStorage(currentCaveStorage);
             UPDATE_QUEUE.setMinimapStore(MINIMAP_STORE);
             MINIMAP_STORE.clear();
+            MINIMAP_STORE.setSources(currentStorage::readChunkTile, currentCaveStorage::readChunkTile);
             MINIMAP_RENDERER.close();
             CAVE.reset();
             WaypointManager.get().setContext(currentStorage.dimRoot(), DimensionContext.worldId());
@@ -130,6 +132,9 @@ public class WayfarerClient implements ClientModInitializer {
         updateCaveMode(mc);
         while (MapKeybindings.OPEN_MAP.consumeClick()) {
             openMap(mc);
+        }
+        while (MapKeybindings.EDIT_MINIMAP.consumeClick()) {
+            if (mc.gui.screen() == null) mc.setScreenAndShow(new MinimapEditScreen(null));
         }
         while (MapKeybindings.OPEN_WAYPOINTS.consumeClick()) {
             mc.setScreenAndShow(new WaypointsScreen(mc.gui.screen()));
@@ -145,6 +150,9 @@ public class WayfarerClient implements ClientModInitializer {
         }
         if (mc.level != null && mc.level.getGameTime() % 4 == 0) {
             sampleNearbyChunksThrottled(mc, 8);
+        }
+        if (mc.level != null && mc.level.getGameTime() % 200 == 0) {
+            UPDATE_QUEUE.flushAsync();
         }
         if (mc.level != null && mc.player != null && currentStorage != null) {
             int pcx = mc.player.chunkPosition().x();
@@ -223,4 +231,5 @@ public class WayfarerClient implements ClientModInitializer {
     public static RegionFileStorage currentStorage() { return currentStorage; }
     public static RegionFileStorage currentCaveStorage() { return currentCaveStorage; }
     public static MinimapDataStore minimapStore() { return MINIMAP_STORE; }
+    public static MinimapRenderer minimapRenderer() { return MINIMAP_RENDERER; }
 }

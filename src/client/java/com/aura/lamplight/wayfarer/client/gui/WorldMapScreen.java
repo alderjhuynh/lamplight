@@ -114,32 +114,45 @@ public class WorldMapScreen extends Screen {
         double baseZ = screenCz - centerZ * zoom;
         MapTextureCache active = activeCache();
         active.beginFrame();
-            for (int rz = minR.rz(); rz <= maxR.rz(); rz++) {
+
+        java.util.List<RegionPos> visible = new java.util.ArrayList<>();
+        for (int rz = minR.rz(); rz <= maxR.rz(); rz++) {
             for (int rx = minR.rx(); rx <= maxR.rx(); rx++) {
-                RegionPos rp = new RegionPos(rx, rz);
-                var texId = active.getOrUpload(rp);
-                int regionOriginX = rx * RegionPos.REGION_BLOCK_SIZE;
-                int regionOriginZ = rz * RegionPos.REGION_BLOCK_SIZE;
-                int ix0 = (int) Math.floor(baseX + regionOriginX * zoom);
-                int iz0 = (int) Math.floor(baseZ + regionOriginZ * zoom);
-                int ix1 = (int) Math.floor(baseX + (regionOriginX + RegionPos.REGION_BLOCK_SIZE) * zoom);
-                int iz1 = (int) Math.floor(baseZ + (regionOriginZ + RegionPos.REGION_BLOCK_SIZE) * zoom);
-                int iw = ix1 - ix0;
-                int ih = iz1 - iz0;
-                if (iw <= 0 || ih <= 0) continue;
-                if (ix0 + iw < 0 || iz0 + ih < 0 || ix0 > width || iz0 > height) continue;
-                if (texId == null) {
-                    g.fill(ix0, iz0, ix0 + iw, iz0 + ih, MapPalette.UNEXPLORED);
-                    continue;
-                }
-                try {
-                    g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texId,
-                            ix0, iz0, 0f, 0f, iw, ih, 512, 512, 512, 512);
-                } catch (Throwable t) {
-                    g.fill(ix0, iz0, ix0 + iw, iz0 + ih, MapPalette.REGION_ERROR);
-                }
+                visible.add(new RegionPos(rx, rz));
             }
         }
+        active.reserve(visible.size());
+        final double ccx = centerX / RegionPos.REGION_BLOCK_SIZE - 0.5;
+        final double ccz = centerZ / RegionPos.REGION_BLOCK_SIZE - 0.5;
+        visible.sort(java.util.Comparator.comparingDouble(
+                r -> (r.rx() - ccx) * (r.rx() - ccx) + (r.rz() - ccz) * (r.rz() - ccz)));
+
+        for (RegionPos rp : visible) {
+            int rx = rp.rx();
+            int rz = rp.rz();
+            int regionOriginX = rx * RegionPos.REGION_BLOCK_SIZE;
+            int regionOriginZ = rz * RegionPos.REGION_BLOCK_SIZE;
+            int ix0 = (int) Math.floor(baseX + regionOriginX * zoom);
+            int iz0 = (int) Math.floor(baseZ + regionOriginZ * zoom);
+            int ix1 = (int) Math.floor(baseX + (regionOriginX + RegionPos.REGION_BLOCK_SIZE) * zoom);
+            int iz1 = (int) Math.floor(baseZ + (regionOriginZ + RegionPos.REGION_BLOCK_SIZE) * zoom);
+            int iw = ix1 - ix0;
+            int ih = iz1 - iz0;
+            if (iw <= 0 || ih <= 0) continue;
+            if (ix0 + iw < 0 || iz0 + ih < 0 || ix0 > width || iz0 > height) continue;
+            var texId = active.getOrUpload(rp);
+            if (texId == null) {
+                g.fill(ix0, iz0, ix0 + iw, iz0 + ih, MapPalette.UNEXPLORED);
+                continue;
+            }
+            try {
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texId,
+                        ix0, iz0, 0f, 0f, iw, ih, 512, 512, 512, 512);
+            } catch (Throwable t) {
+                g.fill(ix0, iz0, ix0 + iw, iz0 + ih, MapPalette.REGION_ERROR);
+            }
+        }
+        active.endFrame();
     }
 
     private void renderWaypoints(GuiGraphicsExtractor g, float delta) {
@@ -284,12 +297,14 @@ public class WorldMapScreen extends Screen {
     private void zoomOut() { zoom = Mth.clamp(zoom / 1.25, MIN_ZOOM, MAX_ZOOM); }
 
     @Override
-    public void onClose() {
+    public void removed() {
+        // Runs for every way this screen can go away (close, child screen, disconnect), unlike onClose().
+        // Textures are rebuilt lazily if the screen is shown again, so releasing here is always safe.
         cache.close();
         if (caveCache != null) {
             try { caveCache.close(); } catch (Exception ignored) {}
         }
-        super.onClose();
+        super.removed();
     }
 
     @Override

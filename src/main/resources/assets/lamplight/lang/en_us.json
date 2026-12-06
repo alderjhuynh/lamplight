@@ -849,6 +849,7 @@
   "key.lamplight.add_waypoint": "Add Waypoint",
   "key.lamplight.backslot_edit": "Edit Back-Slot Transform",
   "key.lamplight.cast_spell": "Cast Selected Spell",
+  "key.lamplight.edit_minimap": "Edit Minimap Layout",
   "key.lamplight.draw_sheath": "Use Back Item",
   "key.lamplight.impact_frame": "Trigger Impact Frame",
   "key.lamplight.inspect": "Inspect Held Item",

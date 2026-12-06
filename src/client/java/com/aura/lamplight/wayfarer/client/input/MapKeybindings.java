@@ -13,7 +13,9 @@ public final class MapKeybindings {
     public static final KeyMapping OPEN_WAYPOINTS = new KeyMapping("key.lamplight.open_waypoints", 66, CATEGORY);
     public static final KeyMapping ADD_WAYPOINT = new KeyMapping("key.lamplight.add_waypoint", 78, CATEGORY);
 
+    public static final KeyMapping EDIT_MINIMAP = new KeyMapping("key.lamplight.edit_minimap", 75, CATEGORY);
+
     public static KeyMapping[] all() {
-        return new KeyMapping[]{ OPEN_MAP, OPEN_WAYPOINTS, ADD_WAYPOINT };
+        return new KeyMapping[]{ OPEN_MAP, OPEN_WAYPOINTS, ADD_WAYPOINT, EDIT_MINIMAP };
     }
 }

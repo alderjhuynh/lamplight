@@ -44,6 +44,7 @@ public final class WaypointWorldRenderer {
         double camX = camState.pos.x;
         double camY = camState.pos.y;
         double camZ = camState.pos.z;
+        double farLimit = Math.max(64.0, (camState.depthFar > 0 ? camState.depthFar : 512.0f) * 0.9);
         double px = mc.player.getX();
         double pz = mc.player.getZ();
 
@@ -65,20 +66,23 @@ public final class WaypointWorldRenderer {
             double dz2 = wz - pz;
             double dist2d = Math.sqrt(dx2 * dx2 + dz2 * dz2);
             if (config.waypointMinWorldDistance > 0 && dist2d < config.waypointMinWorldDistance) continue;
-            if (config.waypointMaxDistance > 0 && dist2d > config.waypointMaxDistance) {
-                if (!w.isDestination() && !w.isDeath() && !w.isGlobal()) continue;
-            }
             double wy = w.yIncluded() ? w.y() + 1.0 : camY;
             double dx = wx - camX;
             double dy = wy - camY;
             double dz = wz - camZ;
             double distSq = dx * dx + dy * dy + dz * dz;
             if (distSq < 4.0) continue;
+            double dist = Math.sqrt(distSq);
+            double placeDist = Math.min(dist, farLimit);
+            double k = placeDist / dist;
+            double pwx = camX + dx * k;
+            double pwy = camY + dy * k;
+            double pwz = camZ + dz * k;
             if (camState.cullFrustum != null) {
-                AABB box = new AABB(wx - 0.5, wy - 0.5, wz - 0.5, wx + 0.5, wy + 0.5, wz + 0.5);
+                double half = Math.max(0.5, placeDist * 0.04);
+                AABB box = new AABB(pwx - half, pwy - half, pwz - half, pwx + half, pwy + half, pwz + half);
                 if (!camState.cullFrustum.isVisible(box)) continue;
             }
-            double dist = Math.sqrt(distSq);
             double lookCos = dist > 1e-6 ? (dx * fx + dy * fy + dz * fz) / dist : 1.0;
             boolean highlighted = lookCos >= lookThreshold;
             double playerY = mc.player.getY();
@@ -86,7 +90,7 @@ public final class WaypointWorldRenderer {
             double dist3d = Math.sqrt(dx2 * dx2
                     + (w.yIncluded() ? dyPlayer * dyPlayer : 0.0) + dz2 * dz2);
             boolean nearby = dist3d <= 20.0 && !config.waypointShortDistances;
-            out.add(new Candidate(w, wx, wy, wz, distSq, dist, dist2d,
+            out.add(new Candidate(w, pwx, pwy, pwz, distSq, dist, placeDist, dist2d,
                     highlighted, nearby, dyPlayer));
         }
 
@@ -139,8 +143,8 @@ public final class WaypointWorldRenderer {
         float iconScale = (float) Math.max(0.5, Math.min(4.0, config.waypointIconScale));
         float nameScale = (float) Math.max(0.5, Math.min(4.0, config.waypointNameScale));
         float distScale = (float) Math.max(0.5, Math.min(4.0, config.waypointDistanceScale));
-        float t = (float) Math.max(1.0, Math.min(30.0, c.dist * 0.12));
-        float s = 0.025f * t * iconScale;
+        float t = (float) Math.max(1.0, c.placeDist * 0.12);
+        float s = 0.025f * t * iconScale * farShrink(c.dist);
 
         pose.pushPose();
         try {
@@ -206,6 +210,14 @@ public final class WaypointWorldRenderer {
         }
     }
 
+    private static final double FAR_SHRINK_START = 250.0;
+    private static final double MIN_FAR_SCALE = 0.6;
+
+    private static float farShrink(double dist) {
+        if (dist <= FAR_SHRINK_START) return 1.0f;
+        return (float) Math.max(MIN_FAR_SCALE, Math.sqrt(FAR_SHRINK_START / dist));
+    }
+
     private static String dyArrow(double dyPlayer, boolean yIncluded) {
         if (!yIncluded) return "";
         if (dyPlayer > 4) return " \u25B2";
@@ -223,11 +235,11 @@ public final class WaypointWorldRenderer {
 
     private static final class Candidate {
         final Waypoint w;
-        final double wx, wy, wz, distSq, dist, dist2d, dyPlayer;
+        final double wx, wy, wz, distSq, dist, placeDist, dist2d, dyPlayer;
         final boolean highlighted;
         final boolean nearby;
         Candidate(Waypoint w, double wx, double wy, double wz,
-                  double distSq, double dist, double dist2d,
+                  double distSq, double dist, double placeDist, double dist2d,
                   boolean highlighted, boolean nearby, double dyPlayer) {
             this.w = w;
             this.wx = wx;
@@ -235,6 +247,7 @@ public final class WaypointWorldRenderer {
             this.wz = wz;
             this.distSq = distSq;
             this.dist = dist;
+            this.placeDist = placeDist;
             this.dist2d = dist2d;
             this.highlighted = highlighted;
             this.nearby = nearby;

@@ -3,6 +3,7 @@ package com.aura.lamplight.wayfarer.client.render;
 import com.aura.lamplight.wayfarer.Wayfarer;
 import com.aura.lamplight.wayfarer.client.WayfarerClient;
 import com.aura.lamplight.wayfarer.client.minimap.MinimapChunkKey;
+import com.aura.lamplight.wayfarer.client.minimap.MinimapLayout;
 import com.aura.lamplight.wayfarer.client.minimap.MinimapProcessor;
 import com.aura.lamplight.wayfarer.client.minimap.MinimapTextureCache;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -13,8 +14,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 public final class MinimapRenderer implements HudElement {
-    private static final int MARGIN = 8;
     private static final int UNEXPLORED = MapPalette.UNEXPLORED;
     private static final String[] COMPASS_LABELS = {"N", "E", "S", "W"};
     private static final float[] COMPASS_X = {0.0f, 1.0f, 0.0f, -1.0f};
@@ -31,116 +35,139 @@ public final class MinimapRenderer implements HudElement {
             var mc = Minecraft.getInstance();
             var config = WayfarerClient.CONFIG;
             if (config == null || !config.minimapEnabled) return;
-            if (mc.player == null || mc.level == null) return;
             if (mc.gui.screen() != null) return;
-            if (WayfarerClient.currentStorage() == null) return;
-            if (WayfarerClient.minimapStore() == null) return;
-
-            if (textures == null) {
-                textures = new MinimapTextureCache(WayfarerClient.minimapStore());
-                lastCaveMode = WayfarerClient.CAVE.isCave();
-            }
-            boolean caveMode = WayfarerClient.CAVE.isCave();
-            if (caveMode != lastCaveMode) {
-                textures.clear();
-                lastCaveMode = caveMode;
-            }
-
-            int size = Math.max(64, Math.min(256, config.minimapSize));
-            float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
-            double px = Mth.lerp(partial, mc.player.xo, mc.player.getX());
-            double pz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
-            float yaw = Mth.rotLerp(partial, mc.player.yRotO, mc.player.getYRot());
-
-            double zoom = processor.updateZoom(Mth.clamp((float) config.minimapZoom, 0.25f, 8.0f));
-            int renderDist = Math.max(2, Math.min(32, mc.options.getEffectiveRenderDistance()));
-            double blocksAcross = MinimapProcessor.blocksAcross(renderDist);
-            boolean rotated = true;
-            double radiusBlocks = MinimapProcessor.radiusBlocks(blocksAcross, zoom, rotated);
-            double ppb = (size / blocksAcross) * zoom; // pixels per block
-            ppb = Math.max(0.125, Math.min(16.0, ppb));
-
-            int x0 = MARGIN;
-            int y0 = MARGIN;
-
-            g.fill(x0 - 2, y0 - 2, x0 + size + 2, y0 + size + 2, MapPalette.FRAME);
-            g.fill(x0, y0, x0 + size, y0 + size, UNEXPLORED);
-
-            textures.beginFrame();
-
-            int xFloored = Mth.floor(px);
-            int zFloored = Mth.floor(pz);
-            float fracX = (float) (px - xFloored);
-            float fracZ = (float) (pz - zFloored);
-
-            var range = MinimapProcessor.visibleRange(xFloored, zFloored, radiusBlocks);
-
-            float cx = x0 + size / 2.0f;
-            float cy = y0 + size / 2.0f;
-            float rot = (float) Math.toRadians(180.0 - yaw);
-
-            var pose = g.pose();
-            g.enableScissor(x0, y0, x0 + size, y0 + size);
-            pose.pushMatrix();
-            try {
-                pose.translate(cx, cy);
-                pose.rotate(rot);
-                pose.scale((float) ppb, (float) ppb);
-                pose.translate(-fracX, -fracZ);
-
-                for (int mx = range.minMx(); mx <= range.maxMx(); mx++) {
-                    for (int mz = range.minMz(); mz <= range.maxMz(); mz++) {
-                        MinimapChunkKey key = new MinimapChunkKey(mx, mz);
-                        var texId = textures.getOrUpload(key);
-                        int relX = key.minBlockX() - xFloored;
-                        int relZ = key.minBlockZ() - zFloored;
-                        if (texId == null) continue;
-                        try {
-                            g.blit(RenderPipelines.GUI_TEXTURED, texId,
-                                    relX, relZ, 0.0f, 0.0f, 64, 64, 64, 64, 64, 64);
-                        } catch (Throwable t) {
-                            Wayfarer.LOGGER.warn("[wayfarer] minimap chunk blit failed", t);
-                        }
-                    }
-                }
-            } finally {
-                pose.popMatrix();
-                g.disableScissor();
-            }
-            try {
-                com.aura.lamplight.wayfarer.client.waypoint.render.WaypointMinimapOverlay.renderMinimapLabels(
-                        g, x0, y0, size, px, pz, yaw, zoom, radiusBlocks, ppb);
-            } catch (Throwable ignored) {}
-
-            try {
-                MinimapChunkKey center = MinimapChunkKey.fromBlock(xFloored, zFloored);
-                int radiusChunks = (int) Math.ceil(radiusBlocks / MinimapChunkKey.BLOCK_SIZE) + 1;
-                textures.prune(center, radiusChunks);
-                if (mc.level.getGameTime() % 100 == 0) {
-                    WayfarerClient.minimapStore().pruneFar(center.mx(), center.mz(), radiusChunks + 2);
-                }
-            } catch (Throwable ignored) {}
-
-            g.outline(x0 - 2, y0 - 2, size + 4, size + 4, MapPalette.OUTLINE);
-
-            var font = mc.font;
-            float compassInset = (float) Mth.clamp(config.minimapCompassInset, 0.0, 64.0);
-            drawCompass(g, font, x0, y0, size, yaw, compassInset);
-            if (config.showCoordinates) {
-                String coords = Mth.floor(mc.player.getX()) + " "
-                        + Mth.floor(mc.player.getY()) + " "
-                        + Mth.floor(mc.player.getZ());
-                int textX = x0 + (size - font.width(coords)) / 2;
-                int textY = y0 + size + 6;
-                g.text(font, coords, textX, textY, MapPalette.HUD_TEXT, true);
-            }
-
-            if (firstFrame) {
-                firstFrame = false;
-                processor.snapZoom(zoom);
-            }
+            MinimapLayout layout = MinimapLayout.compute(config, g.guiWidth(), g.guiHeight());
+            draw(g, layout, deltaTracker.getGameTimeDeltaPartialTick(false));
         } catch (Throwable t) {
             Wayfarer.LOGGER.warn("[wayfarer] minimap render failed", t);
+        }
+    }
+
+    public boolean canDraw() {
+        var mc = Minecraft.getInstance();
+        return WayfarerClient.CONFIG != null
+                && mc.player != null && mc.level != null
+                && WayfarerClient.currentStorage() != null
+                && WayfarerClient.minimapStore() != null;
+    }
+
+    public void draw(GuiGraphicsExtractor g, MinimapLayout layout, float partial) {
+        if (!canDraw()) return;
+        var mc = Minecraft.getInstance();
+        var config = WayfarerClient.CONFIG;
+        var store = WayfarerClient.minimapStore();
+
+        if (textures == null) {
+            textures = new MinimapTextureCache(store);
+            lastCaveMode = WayfarerClient.CAVE.isCave();
+        }
+        boolean caveMode = WayfarerClient.CAVE.isCave();
+        if (caveMode != lastCaveMode) {
+            textures.clear();
+            lastCaveMode = caveMode;
+        }
+
+        final int x0 = layout.x();
+        final int y0 = layout.y();
+        final int size = layout.size();
+
+        double px = Mth.lerp(partial, mc.player.xo, mc.player.getX());
+        double pz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
+        float yaw = Mth.rotLerp(partial, mc.player.yRotO, mc.player.getYRot());
+
+        double zoom = processor.updateZoom(Mth.clamp((float) config.minimapZoom, 0.25f, 8.0f));
+        int renderDist = Math.max(2, Math.min(32, mc.options.getEffectiveRenderDistance()));
+        double blocksAcross = MinimapProcessor.blocksAcross(renderDist);
+        double radiusBlocks = MinimapProcessor.radiusBlocks(blocksAcross, zoom, true);
+        double ppb = (size / blocksAcross) * zoom;
+        ppb = Math.max(0.125, Math.min(16.0, ppb));
+
+        g.fill(x0 - 2, y0 - 2, x0 + size + 2, y0 + size + 2, MapPalette.FRAME);
+        g.fill(x0, y0, x0 + size, y0 + size, UNEXPLORED);
+
+        textures.beginFrame();
+
+        int xFloored = Mth.floor(px);
+        int zFloored = Mth.floor(pz);
+        float fracX = (float) (px - xFloored);
+        float fracZ = (float) (pz - zFloored);
+
+        var range = MinimapProcessor.visibleRange(xFloored, zFloored, radiusBlocks);
+        MinimapChunkKey center = MinimapChunkKey.fromBlock(xFloored, zFloored);
+        store.setCenter(center.mx(), center.mz());
+
+        List<MinimapChunkKey> keys = new ArrayList<>();
+        for (int mx = range.minMx(); mx <= range.maxMx(); mx++) {
+            for (int mz = range.minMz(); mz <= range.maxMz(); mz++) {
+                keys.add(new MinimapChunkKey(mx, mz));
+            }
+        }
+        keys.sort(Comparator.comparingInt(k -> {
+            int dx = k.mx() - center.mx();
+            int dz = k.mz() - center.mz();
+            return dx * dx + dz * dz;
+        }));
+
+        float cx = x0 + size / 2.0f;
+        float cy = y0 + size / 2.0f;
+        float rot = (float) Math.toRadians(180.0 - yaw);
+
+        var pose = g.pose();
+        g.enableScissor(x0, y0, x0 + size, y0 + size);
+        pose.pushMatrix();
+        try {
+            pose.translate(cx, cy);
+            pose.rotate(rot);
+            pose.scale((float) ppb, (float) ppb);
+            pose.translate(-fracX, -fracZ);
+
+            for (MinimapChunkKey key : keys) {
+                var texId = textures.getOrUpload(key);
+                if (texId == null) continue;
+                int relX = key.minBlockX() - xFloored;
+                int relZ = key.minBlockZ() - zFloored;
+                try {
+                    g.blit(RenderPipelines.GUI_TEXTURED, texId,
+                            relX, relZ, 0.0f, 0.0f, 64, 64, 64, 64, 64, 64);
+                } catch (Throwable t) {
+                    Wayfarer.LOGGER.warn("[wayfarer] minimap chunk blit failed", t);
+                }
+            }
+        } finally {
+            pose.popMatrix();
+            g.disableScissor();
+        }
+        try {
+            com.aura.lamplight.wayfarer.client.waypoint.render.WaypointMinimapOverlay.renderMinimapLabels(
+                    g, x0, y0, size, px, pz, yaw, zoom, radiusBlocks, ppb);
+        } catch (Throwable ignored) {}
+
+        try {
+            textures.prune(range);
+            if (mc.level.getGameTime() % 100 == 0) {
+                int span = Math.max(range.maxMx() - range.minMx(), range.maxMz() - range.minMz());
+                store.pruneFar(center.mx(), center.mz(), Math.max(span + 4, 10));
+            }
+        } catch (Throwable ignored) {}
+
+        g.outline(x0 - 2, y0 - 2, size + 4, size + 4, MapPalette.OUTLINE);
+
+        var font = mc.font;
+        float compassInset = (float) Mth.clamp(config.minimapCompassInset, 0.0, 64.0);
+        drawCompass(g, font, x0, y0, size, yaw, compassInset);
+        if (config.showCoordinates) {
+            String coords = Mth.floor(mc.player.getX()) + " "
+                    + Mth.floor(mc.player.getY()) + " "
+                    + Mth.floor(mc.player.getZ());
+            int textX = x0 + (size - font.width(coords)) / 2;
+            int below = y0 + size + 6;
+            int textY = below + font.lineHeight <= g.guiHeight() ? below : y0 - 6 - font.lineHeight;
+            g.text(font, coords, textX, textY, MapPalette.HUD_TEXT, true);
+        }
+
+        if (firstFrame) {
+            firstFrame = false;
+            processor.snapZoom(zoom);
         }
     }
 

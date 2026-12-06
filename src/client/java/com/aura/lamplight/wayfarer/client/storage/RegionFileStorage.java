@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class RegionFileStorage {
@@ -24,7 +25,10 @@ public final class RegionFileStorage {
     private final boolean cave;
     private final Map<RegionPos, MapRegionData> cache = new ConcurrentHashMap<>();
     private final Map<RegionPos, Long> lastAccess = new ConcurrentHashMap<>();
-    private static final int MAX_CACHED_REGIONS = 32;
+    private final Set<RegionPos> knownAbsent = ConcurrentHashMap.newKeySet();
+    private final Object loadLock = new Object();
+    private static final int BASE_CACHED_REGIONS = 96;
+    private volatile int wantedCapacity = BASE_CACHED_REGIONS;
 
     public RegionFileStorage(String worldId, String dimId) {
         this(worldId, dimId, false);
@@ -49,28 +53,65 @@ public final class RegionFileStorage {
         return d;
     }
 
+    public boolean isKnownAbsent(RegionPos pos) {
+        return knownAbsent.contains(pos) && !cache.containsKey(pos);
+    }
+
+    public void ensureCapacity(int regions) {
+        wantedCapacity = Math.max(BASE_CACHED_REGIONS, regions);
+    }
+
+    public MapRegionData loadExisting(RegionPos pos) {
+        MapRegionData cached = cache.get(pos);
+        if (cached != null) { lastAccess.put(pos, System.nanoTime()); return cached; }
+        synchronized (loadLock) {
+            cached = cache.get(pos);
+            if (cached != null) { lastAccess.put(pos, System.nanoTime()); return cached; }
+            MapRegionData loaded = loadFromDisk(pos);
+            if (loaded == null) {
+                knownAbsent.add(pos);
+                return null;
+            }
+            cache.put(pos, loaded);
+            knownAbsent.remove(pos);
+            lastAccess.put(pos, System.nanoTime());
+            evictIfNeeded();
+            return loaded;
+        }
+    }
+
     public MapRegionData getOrLoad(RegionPos pos) {
         MapRegionData cached = cache.get(pos);
         if (cached != null) { lastAccess.put(pos, System.nanoTime()); return cached; }
-        MapRegionData loaded = loadFromDisk(pos);
-        if (loaded != null) { cache.put(pos, loaded); lastAccess.put(pos, System.nanoTime()); evictIfNeeded(); return loaded; }
-        MapRegionData fresh = new MapRegionData(pos);
-        cache.put(pos, fresh);
+        synchronized (loadLock) {
+            return getOrLoadLocked(pos);
+        }
+    }
+
+    private MapRegionData getOrLoadLocked(RegionPos pos) {
+        MapRegionData cached = cache.get(pos);
+        if (cached != null) { lastAccess.put(pos, System.nanoTime()); return cached; }
+        MapRegionData region = loadFromDisk(pos);
+        if (region == null) region = new MapRegionData(pos);
+        cache.put(pos, region);
+        knownAbsent.remove(pos);
         lastAccess.put(pos, System.nanoTime());
         evictIfNeeded();
-        return fresh;
+        return region;
     }
 
     private void evictIfNeeded() {
-        if (cache.size() <= MAX_CACHED_REGIONS) return;
-        RegionPos oldest = null;
-        long oldestT = Long.MAX_VALUE;
-        for (Map.Entry<RegionPos, Long> e : lastAccess.entrySet()) {
-            MapRegionData d = cache.get(e.getKey());
-            if (d != null && d.isDirty()) continue;
-            if (e.getValue() < oldestT) { oldestT = e.getValue(); oldest = e.getKey(); }
-        }
-        if (oldest != null) {
+        int cap = wantedCapacity;
+        int guard = 0;
+        while (cache.size() > cap && guard++ < 64) {
+            RegionPos oldest = null;
+            long oldestT = Long.MAX_VALUE;
+            for (Map.Entry<RegionPos, Long> e : lastAccess.entrySet()) {
+                MapRegionData d = cache.get(e.getKey());
+                if (d != null && d.isDirty()) continue;
+                if (e.getValue() < oldestT) { oldestT = e.getValue(); oldest = e.getKey(); }
+            }
+            if (oldest == null) return;
             cache.remove(oldest);
             lastAccess.remove(oldest);
         }
@@ -78,8 +119,14 @@ public final class RegionFileStorage {
 
     public void putChunkTile(int chunkX, int chunkZ, int[] tile16) {
         RegionPos rp = RegionPos.fromChunk(chunkX, chunkZ);
-        MapRegionData region = getOrLoad(rp);
-        region.putChunkTile(chunkX, chunkZ, tile16);
+        synchronized (loadLock) {
+            getOrLoadLocked(rp).putChunkTile(chunkX, chunkZ, tile16);
+        }
+    }
+
+    public boolean readChunkTile(int chunkX, int chunkZ, int[] out16) {
+        MapRegionData region = loadExisting(RegionPos.fromChunk(chunkX, chunkZ));
+        return region != null && region.readChunkTile(chunkX, chunkZ, out16);
     }
 
     private volatile long lastFlushMs = 0;
@@ -93,17 +140,20 @@ public final class RegionFileStorage {
 
     public void flushDirtyForced() {
         for (Map.Entry<RegionPos, MapRegionData> e : cache.entrySet()) {
-            if (e.getValue().isDirty()) {
-                saveToDisk(e.getValue());
-                e.getValue().clearSaveFlag();
-            }
+            flushOne(e.getValue());
         }
         lastFlushMs = System.currentTimeMillis();
     }
 
+    private void flushOne(MapRegionData d) {
+        if (!d.isDirty()) return;
+        d.clearSaveFlag();
+        if (!saveToDisk(d)) d.markDirty();
+    }
+
     public void flushRegion(RegionPos pos) {
         MapRegionData d = cache.get(pos);
-        if (d != null && d.isDirty()) { saveToDisk(d); d.clearSaveFlag(); }
+        if (d != null) flushOne(d);
     }
 
     private Path binPath(RegionPos pos) { return dimRoot.resolve("r." + pos.rx() + "." + pos.rz() + ".bin"); }
@@ -159,16 +209,18 @@ public final class RegionFileStorage {
     }
 
     private static final ThreadLocal<ByteBuffer> SAVE_BUFFER = ThreadLocal.withInitial(() -> ByteBuffer.allocate(PIXEL_COUNT * 4));
+    private static final ThreadLocal<int[]> SAVE_PIXELS = ThreadLocal.withInitial(() -> new int[PIXEL_COUNT]);
 
-    private void saveToDisk(MapRegionData data) {
+    private boolean saveToDisk(MapRegionData data) {
         Path file = binPath(data.pos);
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         try {
+            int[] pixels = SAVE_PIXELS.get();
+            data.copyPixels(pixels);
             try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)))) {
                 out.writeInt(MAGIC);
                 out.writeByte(VERSION);
                 out.writeInt(REGION_SIZE);
-                int[] pixels = data.pixels();
                 ByteBuffer bb = SAVE_BUFFER.get();
                 bb.clear();
                 for (int p : pixels) bb.putInt(p);
@@ -180,9 +232,11 @@ public final class RegionFileStorage {
             if (Files.exists(legacyPng)) {
                 try { Files.deleteIfExists(legacyPng); } catch (IOException ignored) {}
             }
+            return true;
         } catch (IOException e) {
             Wayfarer.LOGGER.warn("[wayfarer] failed to save bin {}", file, e);
             try { Files.deleteIfExists(tmp); } catch (IOException ignored) {}
+            return false;
         }
     }
 

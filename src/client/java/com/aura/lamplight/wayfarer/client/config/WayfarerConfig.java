@@ -46,6 +46,8 @@ public final class WayfarerConfig {
     public boolean minimapRadar = true;
     public boolean minimapEnabled = true;
     public int minimapSize = 128;
+    public double minimapPosX = 0.0;
+    public double minimapPosY = 0.0;
     public double minimapZoom = 1.0;
     public double minimapCompassInset = 0;
 
@@ -66,7 +68,9 @@ public final class WayfarerConfig {
                     loaded.caveToggleSeconds = clamp(loaded.caveToggleSeconds, 0f, 10f);
                     loaded.waypointsScale = clamp(loaded.waypointsScale, 0.5, 5.0);
                     loaded.waypointMaxDistance = clamp(loaded.waypointMaxDistance, 0, 100000);
-                    loaded.minimapSize = clamp(loaded.minimapSize, 64, 256);
+                    loaded.minimapSize = clamp(loaded.minimapSize, 64, 384);
+                    loaded.minimapPosX = clamp(loaded.minimapPosX, 0.0, 1.0);
+                    loaded.minimapPosY = clamp(loaded.minimapPosY, 0.0, 1.0);
                     loaded.minimapZoom = clamp(loaded.minimapZoom, 0.25, 8.0);
                     loaded.minimapCompassInset = clamp(loaded.minimapCompassInset, 0.0, 64.0);
                     loaded.waypointOpacity = clamp(loaded.waypointOpacity, 10, 100);

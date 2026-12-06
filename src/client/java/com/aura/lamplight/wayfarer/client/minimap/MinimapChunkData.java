@@ -4,11 +4,13 @@ import java.util.Arrays;
 
 public final class MinimapChunkData {
     public static final int SIZE = 64;
+    private static final int PER_SIDE = MinimapChunkKey.CHUNKS_PER_MINIMAP_CHUNK;
+    public static final int ALL_TILES = (1 << (PER_SIDE * PER_SIDE)) - 1;
 
     private final MinimapChunkKey key;
     private final int[] pixels = new int[SIZE * SIZE];
-    private volatile boolean dirty;
-    private volatile boolean hasSomething;
+    private long version;
+    private int populatedMask;
 
     public MinimapChunkData(MinimapChunkKey key) {
         this.key = key;
@@ -17,30 +19,44 @@ public final class MinimapChunkData {
 
     public MinimapChunkKey key() { return key; }
 
-    public int[] pixels() { return pixels; }
+    private static int bit(int chunkX, int chunkZ) {
+        int lx = Math.floorMod(chunkX, PER_SIDE);
+        int lz = Math.floorMod(chunkZ, PER_SIDE);
+        return 1 << (lz * PER_SIDE + lx);
+    }
 
-    public boolean isDirty() { return dirty; }
-    public void markDirty() { dirty = true; }
-    public void clearDirty() { dirty = false; }
-    public boolean hasSomething() { return hasSomething; }
+    private void blit(int chunkX, int chunkZ, int[] tile16) {
+        int basePx = Math.floorMod(chunkX, PER_SIDE) * 16;
+        int basePz = Math.floorMod(chunkZ, PER_SIDE) * 16;
+        for (int z = 0; z < 16; z++) {
+            System.arraycopy(tile16, z * 16, pixels, (basePz + z) * SIZE + basePx, 16);
+        }
+        populatedMask |= bit(chunkX, chunkZ);
+        version++;
+    }
 
     public synchronized void putChunkTile(int chunkX, int chunkZ, int[] tile16) {
-        int localChunkX = Math.floorMod(chunkX, MinimapChunkKey.CHUNKS_PER_MINIMAP_CHUNK);
-        int localChunkZ = Math.floorMod(chunkZ, MinimapChunkKey.CHUNKS_PER_MINIMAP_CHUNK);
-        int basePx = localChunkX * 16;
-        int basePz = localChunkZ * 16;
-        boolean something = false;
-        for (int z = 0; z < 16; z++) {
-            int srcOff = z * 16;
-            int dstOff = (basePz + z) * SIZE + basePx;
-            System.arraycopy(tile16, srcOff, pixels, dstOff, 16);
-            if (!something) {
-                for (int x = 0; x < 16; x++) {
-                    if ((tile16[srcOff + x] & 0xFFFFFF) != 0) { something = true; break; }
-                }
-            }
-        }
-        if (something) hasSomething = true;
-        dirty = true;
+        blit(chunkX, chunkZ, tile16);
+    }
+
+    public synchronized boolean putChunkTileIfAbsent(int chunkX, int chunkZ, int[] tile16) {
+        if ((populatedMask & bit(chunkX, chunkZ)) != 0) return false;
+        blit(chunkX, chunkZ, tile16);
+        return true;
+    }
+
+    public synchronized boolean hasChunkTile(int chunkX, int chunkZ) {
+        return (populatedMask & bit(chunkX, chunkZ)) != 0;
+    }
+
+    public synchronized int populatedMask() { return populatedMask; }
+
+    public synchronized boolean hasSomething() { return populatedMask != 0; }
+
+    public synchronized long version() { return version; }
+
+    public synchronized long copyPixels(int[] dst) {
+        System.arraycopy(pixels, 0, dst, 0, pixels.length);
+        return version;
     }
 }

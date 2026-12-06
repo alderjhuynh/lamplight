@@ -47,7 +47,7 @@ public final class MapUpdateQueue {
     private final Map<Long, long[]> pendingDirty = new ConcurrentHashMap<>();
     private final Map<Long, int[]> lastSurfacePixels = new ConcurrentHashMap<>();
     private final Map<Long, int[]> lastCavePixels = new ConcurrentHashMap<>();
-    private static final int LAST_CAP = 1024;
+    private static final int LAST_CAP = 4096;
 
     public void setStorage(RegionFileStorage s) {
         RegionFileStorage old = this.storage;
@@ -59,11 +59,14 @@ public final class MapUpdateQueue {
         }
         this.storage = s;
         pendingDirty.clear();
+        lastSurfacePixels.clear();
     }
 
     public void setMinimapStore(MinimapDataStore minimapStore) {
         this.minimapStore = minimapStore;
         pendingDirty.clear();
+        lastSurfacePixels.clear();
+        lastCavePixels.clear();
     }
 
     public void setCaveStorage(RegionFileStorage s) {
@@ -164,17 +167,20 @@ public final class MapUpdateQueue {
                     var tile = caveTile
                             ? ChunkSnapshotter.snapshotCave(lc, caveStart, caveDepth)
                             : ChunkSnapshotter.snapshot(lc);
+                    int[] pixels = tile.pixels();
                     int[] prev = lastForTile.get(key);
-                    if (prev != null && java.util.Arrays.equals(prev, tile.pixels())) {
-                        return;
-                    }
+                    boolean unchanged = prev != null && java.util.Arrays.equals(prev, pixels);
                     if (lastForTile.size() > LAST_CAP) lastForTile.clear();
-                    lastForTile.put(key, tile.pixels().clone());
-                    if (isMostlyBlack(tile.pixels())) {
+                    lastForTile.put(key, pixels);
+                    if (isMostlyBlack(pixels)) {
                         return;
                     }
-                    fs.putChunkTile(tile.chunkX(), tile.chunkZ(), tile.pixels());
-                    if (mm != null) mm.putChunkTile(tile.chunkX(), tile.chunkZ(), tile.pixels(), caveTile);
+                    if (!unchanged) {
+                        fs.putChunkTile(tile.chunkX(), tile.chunkZ(), pixels);
+                    }
+                    if (mm != null && (!unchanged || !mm.hasChunkTile(tile.chunkX(), tile.chunkZ(), caveTile))) {
+                        mm.putChunkTile(tile.chunkX(), tile.chunkZ(), pixels, caveTile);
+                    }
                 } catch (Exception e) {
                     Wayfarer.LOGGER.warn("[wayfarer] snapshot failed for chunk {},{}", cx, cz, e);
                 }

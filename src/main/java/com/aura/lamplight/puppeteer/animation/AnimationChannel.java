@@ -68,8 +68,8 @@ public record AnimationChannel(BodyPart part, List<Keyframe> keyframes, List<Key
 
                 if (to.smooth()) {
                     return new Vector3[] {
-                        catmullrom(from.rotation(), to.rotation(), neighborBefore(keys, i), neighborAfter(keys, i + 1), t),
-                        catmullrom(from.translation(), to.translation(), neighborBefore(keys, i), neighborAfter(keys, i + 1), t)
+                        catmullrom(neighborBefore(keys, i, false), from.rotation(), to.rotation(), neighborAfter(keys, i + 1, false), t),
+                        catmullrom(neighborBefore(keys, i, true), from.translation(), to.translation(), neighborAfter(keys, i + 1, true), t)
                     };
                 }
 
@@ -124,7 +124,7 @@ public record AnimationChannel(BodyPart part, List<Keyframe> keyframes, List<Key
                 float t = segmentProgress(from, to, tick);
 
                 if (to.smooth()) {
-                    return catmullrom(from.rotation(), to.rotation(), neighborBefore(keys, i), neighborAfter(keys, i + 1), t);
+                    return catmullrom(neighborBefore(keys, i, false), from.rotation(), to.rotation(), neighborAfter(keys, i + 1, false), t);
                 }
 
                 return from.rotation().lerp(to.rotation(), t);
@@ -140,22 +140,28 @@ public record AnimationChannel(BodyPart part, List<Keyframe> keyframes, List<Key
         return to.easing().apply(t);
     }
 
-    private static Vector3 neighborBefore(final List<Keyframe> keys, final int index) {
+    private static Vector3 neighborBefore(final List<Keyframe> keys, final int index, final boolean translation) {
         if (index > 0) {
-            return keys.get(index - 1).rotation();
+            Keyframe previous = keys.get(index - 1);
+            return translation ? previous.translation() : previous.rotation();
         }
         Keyframe k0 = keys.get(0);
         Keyframe k1 = keys.get(1);
-        return k0.rotation().scale(2.0F).minus(k1.rotation());
+        Vector3 v0 = translation ? k0.translation() : k0.rotation();
+        Vector3 v1 = translation ? k1.translation() : k1.rotation();
+        return v0.scale(2.0F).minus(v1);
     }
 
-    private static Vector3 neighborAfter(final List<Keyframe> keys, final int index) {
+    private static Vector3 neighborAfter(final List<Keyframe> keys, final int index, final boolean translation) {
         if (index + 1 < keys.size()) {
-            return keys.get(index + 1).rotation();
+            Keyframe next = keys.get(index + 1);
+            return translation ? next.translation() : next.rotation();
         }
         Keyframe kn = keys.get(index);
         Keyframe kn1 = keys.get(index - 1);
-        return kn.rotation().scale(2.0F).minus(kn1.rotation());
+        Vector3 vn = translation ? kn.translation() : kn.rotation();
+        Vector3 vn1 = translation ? kn1.translation() : kn1.rotation();
+        return vn.scale(2.0F).minus(vn1);
     }
 
     private static Vector3 catmullrom(final Vector3 p0, final Vector3 p1, final Vector3 p2, final Vector3 p3, final float t) {

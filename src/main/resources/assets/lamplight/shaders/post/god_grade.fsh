@@ -43,7 +43,7 @@ in vec2 texCoord;
 
 out vec4 fragColor;
 
-// Light around the player, falling away to (almost) nothing. Same shape as the nullbloom's darkness.
+// Light around the player, falling away to (almost) nothing. Same shape as the null dimension's darkness.
 float lightAt(float r) {
     float gloomy = Radii.x;
     float dark = Radii.y;

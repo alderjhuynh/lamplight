@@ -1,5 +1,8 @@
 package com.aura.lamplight.client;
 
+import com.aura.lamplight.apostasy.client.dialogue.GodDialogueClient;
+import com.aura.lamplight.apostasy.client.ApostasyClient;
+import com.aura.lamplight.apostasy.client.god.GodSequence;
 import com.aura.lamplight.vantage.client.VantageClient;
 import com.aura.lamplight.cairn.client.CairnClient;
 import com.aura.lamplight.almanac.client.AlmanacClient;
@@ -38,8 +41,8 @@ public class LamplightClient implements ClientModInitializer {
 		new PuppeteerClient().onInitializeClient();
 		new PicturesqueClient().onInitializeClient();
 		new ImpactFrameClient().onInitializeClient();
-		new com.aura.lamplight.nullbloom.client.dialogue.GodDialogueClient().onInitializeClient();
-		new com.aura.lamplight.nullbloom.client.NullbloomClient().onInitializeClient();
-		com.aura.lamplight.nullbloom.client.god.GodSequence.init();
+		new GodDialogueClient().onInitializeClient();
+		new ApostasyClient().onInitializeClient();
+		GodSequence.init();
 	}
 }

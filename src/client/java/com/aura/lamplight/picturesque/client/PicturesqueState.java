@@ -51,8 +51,9 @@ public final class PicturesqueState {
     }
 
     public boolean active() {
-        return config != null && config.enabled && !com.aura.lamplight.nullbloom.client.NullbloomClientState.inside()
-                && !com.aura.lamplight.nullbloom.client.god.GodSequence.suppressesWorldGrade();
+        return config != null && config.enabled && !com.aura.lamplight.apostasy.client.NullClientState.inside()
+                && !com.aura.lamplight.apostasy.client.god.GodSequence.suppressesWorldGrade()
+                && !com.aura.lamplight.apostasy.client.cataclysm.ClientCataclysm.cozyWorldEnded();
     }
 
     public void tick(Minecraft client) {

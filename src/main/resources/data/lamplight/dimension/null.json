@@ -1,0 +1,10 @@
+{
+  "type": "lamplight:null",
+  "generator": {
+    "type": "lamplight:null",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "lamplight:null"
+    }
+  }
+}

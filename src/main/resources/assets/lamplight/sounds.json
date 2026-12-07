@@ -562,41 +562,41 @@
     ],
     "subtitle": "lamplight.sound.subtitle.shield_hit"
   },
-  "ambient.nullbloom.loop": {
+  "ambient.null.loop": {
     "sounds": [
       {
-        "name": "lamplight:ambient/nullbloom/loop",
+        "name": "lamplight:ambient/null/loop",
         "stream": true
       }
     ]
   },
-  "ambient.nullbloom.abyss_quake": {
+  "ambient.null.abyss_quake": {
     "sounds": [
       {
-        "name": "lamplight:ambient/nullbloom/abyss_quake1"
+        "name": "lamplight:ambient/null/abyss_quake1"
       },
       {
-        "name": "lamplight:ambient/nullbloom/abyss_quake2"
+        "name": "lamplight:ambient/null/abyss_quake2"
       },
       {
-        "name": "lamplight:ambient/nullbloom/abyss_quake3"
+        "name": "lamplight:ambient/null/abyss_quake3"
       },
       {
-        "name": "lamplight:ambient/nullbloom/abyss_quake4"
+        "name": "lamplight:ambient/null/abyss_quake4"
       },
       {
-        "name": "lamplight:ambient/nullbloom/abyss_quake5"
+        "name": "lamplight:ambient/null/abyss_quake5"
       }
     ]
   },
-  "ambient.nullbloom.god_whisper": {
+  "ambient.null.god_whisper": {
     "sounds": [
       {
-        "name": "lamplight:ambient/nullbloom/whisper1",
+        "name": "lamplight:ambient/null/whisper1",
         "stream": true
       },
       {
-        "name": "lamplight:ambient/nullbloom/whisper2",
+        "name": "lamplight:ambient/null/whisper2",
         "stream": true
       }
     ]

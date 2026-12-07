@@ -33,6 +33,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
+import com.aura.lamplight.apostasy.NullDimension;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -93,7 +94,7 @@ public final class FolioCastHandler {
     }
 
     public static void castSelected(final ServerPlayer player, final int requestedIndex) {
-        if (com.aura.lamplight.nullbloom.NullbloomDimension.is(player.level())) {
+        if (NullDimension.is(player.level())) {
             message(player, Component.literal("Spells cannot be cast here."), ChatFormatting.GRAY);
             return;
         }

@@ -28,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import com.aura.lamplight.apostasy.NullDimension;
 
 @SuppressWarnings ("all")
 public final class DragonbladeHandler {
@@ -74,7 +75,7 @@ public final class DragonbladeHandler {
     }
 
     public static void activate(ServerPlayer caster) {
-        if (com.aura.lamplight.nullbloom.NullbloomDimension.is(caster.level())) {
+        if (NullDimension.is(caster.level())) {
             return;
         }
         long now = caster.level().getGameTime();

@@ -1,7 +1,7 @@
 package com.aura.lamplight.safeguard;
 
 import com.aura.lamplight.Lamplight;
-import com.aura.lamplight.nullbloom.NullbloomDimension;
+import com.aura.lamplight.apostasy.NullDimension;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -134,7 +134,7 @@ public final class GlowInkGuard {
 				if (plainSac == null) {
 					plainSac = new ItemStack(Items.GLOW_INK_SAC);
 				}
-				if (!ItemStack.isSameItemSameComponents(item.getItem(), plainSac) || NullbloomDimension.privateOwner(item) != null) {
+				if (!ItemStack.isSameItemSameComponents(item.getItem(), plainSac) || NullDimension.privateOwner(item) != null) {
 					continue;
 				}
 				if (sacsByChunk == null) {

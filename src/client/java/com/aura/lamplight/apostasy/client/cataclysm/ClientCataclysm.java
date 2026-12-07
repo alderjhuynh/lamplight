@@ -1,5 +1,6 @@
 package com.aura.lamplight.apostasy.client.cataclysm;
 
+import com.aura.lamplight.apostasy.ApostasySounds;
 import com.aura.lamplight.apostasy.cataclysm.Cataclysm;
 import com.aura.lamplight.apostasy.cataclysm.CataclysmSnapshot;
 import com.aura.lamplight.apostasy.cataclysm.CataclysmSyncPayload;
@@ -15,10 +16,10 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public final class ClientCataclysm {
-	private static final int FRESH_TICKS = 60;
 	private static final float FLASH_TICKS = 70.0F;
 
 	private static CataclysmSnapshot last = CataclysmSnapshot.NONE;
+	private static @Nullable ClientLevel lastLevel;
 
 	private ClientCataclysm() {
 	}
@@ -28,30 +29,32 @@ public final class ClientCataclysm {
 			context.client().execute(() -> onSync(context.client(), payload.snapshot())));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			last = CataclysmSnapshot.NONE;
+			lastLevel = null;
 			Cataclysm.setClientSnapshot(CataclysmSnapshot.NONE);
 		});
+		RiftAmbience.init();
 	}
 
 	private static void onSync(Minecraft client, CataclysmSnapshot next) {
 		CataclysmSnapshot previous = last;
-		last = next;
-		Cataclysm.setClientSnapshot(next);
 		ClientLevel level = client.level;
-		if (level == null) {
+		boolean initialSync = level == null || level != lastLevel;
+		last = next;
+		lastLevel = level;
+		Cataclysm.setClientSnapshot(next);
+		if (level == null || client.player == null || initialSync || !Cataclysm.affects(level)) {
 			return;
 		}
-		long now = level.getGameTime();
-		if (next.sunExploded() && !previous.sunExploded() && now - next.sunExplodedAt() < FRESH_TICKS) {
-			play(client, SoundEvents.GENERIC_EXPLODE.value(), 0.5F, 4.0F);
-			play(client, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.4F, 3.0F);
+		if (next.sunExploded() && !previous.sunExploded()) {
+			play(client, ApostasySounds.SUN_EXPLODED, 1.0F, 1.0F);
 		}
-		if (next.riftOpen() && !previous.riftOpen() && now - next.riftOpenedAt() < FRESH_TICKS) {
-			play(client, SoundEvents.ENDER_DRAGON_GROWL, 0.5F, 2.0F);
-			play(client, SoundEvents.WITHER_SPAWN, 0.4F, 1.5F);
+		if (next.riftOpen() && !previous.riftOpen()) {
+			play(client, SoundEvents.ENDER_DRAGON_GROWL, 2.0F, 0.5F);
+			play(client, SoundEvents.WITHER_SPAWN, 1.5F, 0.4F);
 		}
 	}
 
-	private static void play(Minecraft client, SoundEvent event, float pitch, float volume) {
+	private static void play(Minecraft client, SoundEvent event, float volume, float pitch) {
 		client.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(event, pitch, volume));
 	}
 

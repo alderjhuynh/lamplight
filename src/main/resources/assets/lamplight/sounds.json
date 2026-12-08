@@ -142,14 +142,6 @@
       }
     ]
   },
-  "spell.gravity_well": {
-    "sounds": [
-      {
-        "name": "lamplight:spell/gravity_well"
-      }
-    ],
-    "subtitle": "lamplight.sound.subtitle.gravity_well"
-  },
   "spell.fireball.initial_cast": {
     "sounds": [
       {

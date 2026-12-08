@@ -133,7 +133,7 @@ public final class FolioCastHandler {
             if (now >= activeMulti.expiryTick
                 || player.level().dimension() != activeMulti.dimension) {
                 MULTICAST.remove(uuid);
-                startCooldown(player, activeMulti.spell, now);
+                startCooldown(player, activeMulti.spell, activeMulti.level, now);
                 activeMulti = null;
             } else if (activeMulti.spell != spell) {
                 message(player, "message.lamplight.spellbook.busy", ChatFormatting.GRAY);
@@ -161,7 +161,8 @@ public final class FolioCastHandler {
         SpellbookItem.setSelected(book, index);
         equipped.sync(player);
 
-        ItemStack source = SpellbookItem.scrollFor(spell);
+        int spellLevel = SpellbookItem.levelAt(book, index);
+        ItemStack source = SpellbookItem.scrollFor(spell, spellLevel);
         if (source.isEmpty()) {
             source = player.getMainHandItem();
         }
@@ -169,13 +170,13 @@ public final class FolioCastHandler {
         if (spell instanceof MultiCastSpell multiSpell) {
             MultiCasting multi = activeMulti;
             if (multi == null) {
-                multi = new MultiCasting(multiSpell, player.level().dimension());
+                multi = new MultiCasting(multiSpell, player.level().dimension(), spellLevel);
             }
             multi.spell.castAt(player.level(), player, source, multi.castsUsed);
             multi.castsUsed++;
-            if (multi.castsUsed >= multiSpell.casts()) {
+            if (multi.castsUsed >= multi.total) {
                 MULTICAST.remove(uuid);
-                startCooldown(player, multiSpell, now);
+                startCooldown(player, multiSpell, multi.level, now);
             } else {
                 multi.expiryTick = now + multiSpell.castWindowTicks();
                 MULTICAST.put(uuid, multi);
@@ -244,7 +245,7 @@ public final class FolioCastHandler {
             long now = player.level().getGameTime();
             if (now >= multi.expiryTick) {
                 MULTICAST.remove(uuid);
-                startCooldown(player, multi.spell, now);
+                startCooldown(player, multi.spell, multi.level, now);
             }
         }
     }
@@ -260,19 +261,20 @@ public final class FolioCastHandler {
 
         spell.cast(player.level(), player, source);
 
-        startCooldown(player, spell, now);
+        startCooldown(player, spell, spell.levelOf(source), now);
         sendCastingState(player, null, 0, 0, false);
     }
 
-    private static void startCooldown(final ServerPlayer player, final Spell spell, final long now) {
-        if (spell.cooldownTicks() > 0) {
+    private static void startCooldown(final ServerPlayer player, final Spell spell, final int level, final long now) {
+        int cooldown = spell.cooldownTicks(level);
+        if (cooldown > 0) {
             if (SwirlReset.tryConsume(player, spell)) {
                 return;
             }
             COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>())
-                .put(spell.id(), now + spell.cooldownTicks());
+                .put(spell.id(), now + cooldown);
             ServerPlayNetworking.send(player,
-                new SpellCooldownPayload(spell.id().toString(), spell.cooldownTicks()));
+                new SpellCooldownPayload(spell.id().toString(), cooldown));
         }
     }
 
@@ -296,13 +298,14 @@ public final class FolioCastHandler {
         final CastOrigin origin,
         final long now
     ) {
-        HOLDING.put(player.getUUID(), new Holding(spell, source, origin, now, player.level().dimension()));
+        int spellLevel = spell.levelOf(source);
+        HOLDING.put(player.getUUID(), new Holding(spell, source, origin, now, player.level().dimension(), spellLevel));
         if (origin == CastOrigin.SPELLBOOK) {
             applySlow(player);
         }
         spell.chargeStart(player.level(), player, source, origin);
 
-        int holdTicks = Math.max(1, spell.maxHoldTicks());
+        int holdTicks = Math.max(1, spell.maxHoldTicks(spellLevel));
         sendCastingState(player, spell, holdTicks, holdTicks, false);
     }
 
@@ -321,7 +324,7 @@ public final class FolioCastHandler {
             return;
         }
 
-        if (held >= holding.spell.maxHoldTicks()) {
+        if (held >= holding.spell.maxHoldTicks(holding.level)) {
             if (holding.origin == CastOrigin.SCROLL) {
                player.releaseUsingItem();
             } else {
@@ -342,7 +345,7 @@ public final class FolioCastHandler {
         holding.spell.chargeRelease(player.level(), player, holding.source, holding.origin, held);
 
         if (holding.origin == CastOrigin.SPELLBOOK) {
-            startCooldown(player, holding.spell, now);
+            startCooldown(player, holding.spell, holding.level, now);
         }
         sendCastingState(player, null, 0, 0, false);
         return true;
@@ -410,7 +413,7 @@ public final class FolioCastHandler {
         Holding holding = HOLDING.get(player.getUUID());
         if (holding != null) {
             int held = (int) Math.min(Integer.MAX_VALUE, player.level().getGameTime() - holding.startTick);
-            return new CastView(holding.spell, holding.spell.chargeProgress(player, held));
+            return new CastView(holding.spell, holding.spell.chargeProgress(player, held, holding.level));
         }
         Casting casting = CASTING.get(player.getUUID());
         if (casting != null) {
@@ -424,7 +427,7 @@ public final class FolioCastHandler {
         if (multi == null) {
             return null;
         }
-        int total = multi.spell.casts();
+        int total = multi.total;
         int remainingCasts = Math.max(0, total - multi.castsUsed);
         return new CastView(multi.spell, remainingCasts / (float) total, total, remainingCasts);
     }
@@ -488,19 +491,22 @@ public final class FolioCastHandler {
         final CastOrigin origin;
         final long startTick;
         final ResourceKey<Level> dimension;
+        final int level;
 
         Holding(
             final ChargeSpell spell,
             final ItemStack source,
             final CastOrigin origin,
             final long startTick,
-            final ResourceKey<Level> dimension
+            final ResourceKey<Level> dimension,
+            final int level
         ) {
             this.spell = spell;
             this.source = source;
             this.origin = origin;
             this.startTick = startTick;
             this.dimension = dimension;
+            this.level = level;
         }
     }
 
@@ -532,12 +538,16 @@ public final class FolioCastHandler {
     private static final class MultiCasting {
         final MultiCastSpell spell;
         final ResourceKey<Level> dimension;
+        final int level;
+        final int total;
         int castsUsed;
         long expiryTick;
 
-        MultiCasting(final MultiCastSpell spell, final ResourceKey<Level> dimension) {
+        MultiCasting(final MultiCastSpell spell, final ResourceKey<Level> dimension, final int level) {
             this.spell = spell;
             this.dimension = dimension;
+            this.level = level;
+            this.total = spell.casts(level);
         }
     }
 }

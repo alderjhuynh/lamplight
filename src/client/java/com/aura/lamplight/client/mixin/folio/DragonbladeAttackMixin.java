@@ -28,7 +28,7 @@ public abstract class DragonbladeAttackMixin {
 
         Vec3 start = mc.player.getEyePosition();
         Vec3 dir = mc.player.getLookAngle();
-        double range = 30.0D;
+        double range = DragonbladeVignette.range();
         Vec3 end = start.add(dir.scale(range));
         AABB box = new AABB(start, end).inflate(1.0D);
 

@@ -1,6 +1,5 @@
 package com.aura.lamplight.folio.trade;
 
-import com.aura.lamplight.folio.component.ModDataComponents;
 import com.aura.lamplight.folio.item.ScrollItem;
 import com.aura.lamplight.folio.spell.Spell;
 import com.aura.lamplight.folio.spell.SpellType;
@@ -14,15 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
-/**
- * Loot function used by the wandering trader's folio scroll trade. It replaces the
- * placeholder stack with a random registered {@link ScrollItem} that is already attuned
- * to a random spell of that scroll's school.
- *
- * <p>If the rolled scroll's school has no spell that a scroll can hold, the scroll type is
- * rerolled among the remaining ones, so new scrolls and spells are picked up automatically.
- * Multicast spells are skipped because scrolls refuse to cast them.
- */
 public final class RandomFolioScrollFunction implements LootItemFunction {
 
     public static final RandomFolioScrollFunction INSTANCE = new RandomFolioScrollFunction();
@@ -50,13 +40,11 @@ public final class RandomFolioScrollFunction implements LootItemFunction {
                 .filter(spell -> spell.type() != SpellType.MULTICAST)
                 .toList();
             if (spells.isEmpty()) {
-                continue; // nothing to attune this scroll to, reroll the scroll type
+                continue;
             }
 
             Spell spell = spells.get(random.nextInt(spells.size()));
-            ItemStack result = new ItemStack(scroll);
-            result.set(ModDataComponents.SPELL, spell.id());
-            return result;
+            return ScrollItem.attune(new ItemStack(scroll), spell, spell.defaultLevel());
         }
 
         return ItemStack.EMPTY;

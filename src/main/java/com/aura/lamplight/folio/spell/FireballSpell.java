@@ -22,6 +22,7 @@ public final class FireballSpell extends ChargeSpell {
 
     public static final Identifier ID = Folio.id("fireball");
 
+    private static final int MAX_LEVEL = 5;
     private static final int FULL_CHARGE_HOLD_TICKS = 100;
     private static final double CHARGE_MANA_PER_TICK = 0.4D;
 
@@ -29,6 +30,15 @@ public final class FireballSpell extends ChargeSpell {
 
     public FireballSpell() {
         super(ID, Component.translatable("spell.lamplight.fireball"), SpellSchool.FLAME, 10, 40, false);
+    }
+
+    @Override
+    public int maxLevel() {
+        return MAX_LEVEL;
+    }
+
+    public static float chargeCap(final int level) {
+        return Math.min(level, MAX_LEVEL) / (float) MAX_LEVEL;
     }
 
     @Override
@@ -44,7 +54,7 @@ public final class FireballSpell extends ChargeSpell {
     @Override
     public float chargeProgress(final Player caster, final int heldTicks) {
         FireballEntity orb = ORBS.get(caster.getUUID());
-        return orb == null ? 0.0F : orb.charge();
+        return orb == null ? 0.0F : orb.chargeTimeFraction();
     }
 
     public static boolean isOrbOf(final Entity owner, final FireballEntity orb) {
@@ -59,6 +69,7 @@ public final class FireballSpell extends ChargeSpell {
         }
 
         FireballEntity orb = new FireballEntity(level, caster);
+        orb.setChargeCap(chargeCap(levelOf(source)));
         ORBS.put(caster.getUUID(), orb);
         level.addFreshEntity(orb);
 

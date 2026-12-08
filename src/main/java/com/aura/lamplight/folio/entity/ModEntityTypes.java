@@ -14,15 +14,6 @@ import net.minecraft.world.entity.MobCategory;
 public final class ModEntityTypes {
     private ModEntityTypes() {}
 
-    public static final EntityType<FrostBoltEntity> FROST_BOLT = register(
-        "frost_bolt",
-        EntityType.Builder.<FrostBoltEntity>of(FrostBoltEntity::new, MobCategory.MISC)
-            .noLootTable()
-            .sized(0.25F, 0.25F)
-            .clientTrackingRange(4)
-            .updateInterval(10)
-    );
-
     public static final EntityType<FireballEntity> FIREBALL = register(
         "fireball",
         EntityType.Builder.<FireballEntity>of(FireballEntity::new, MobCategory.MISC)
@@ -32,15 +23,6 @@ public final class ModEntityTypes {
             .sized(0.5F, 0.5F)
             .clientTrackingRange(8)
             .updateInterval(1)
-    );
-
-    public static final EntityType<HolyBoltEntity> HOLY_BOLT = register(
-        "holy_bolt",
-        EntityType.Builder.<HolyBoltEntity>of(HolyBoltEntity::new, MobCategory.MISC)
-            .noLootTable()
-            .sized(0.25F, 0.25F)
-            .clientTrackingRange(4)
-            .updateInterval(10)
     );
 
     public static final EntityType<BloodThrallEntity> BLOOD_THRALL = register(

@@ -37,7 +37,14 @@ public class ScrollItem extends Item {
         return school;
     }
 
-     public static @Nullable Spell getSpell(final ItemStack stack) {
+    public static ItemStack attune(final ItemStack stack, final Spell spell, final int level) {
+        stack.set(ModDataComponents.SPELL, spell.id());
+        stack.set(ModDataComponents.SPELL_LEVEL, spell.clampLevel(level));
+        stack.set(ModDataComponents.SPELL_MAX_LEVEL, spell.maxLevel());
+        return stack;
+    }
+
+    public static @Nullable Spell getSpell(final ItemStack stack) {
         Identifier spellId = stack.get(ModDataComponents.SPELL);
         Spell spell = spellId == null ? null : Spells.byId(spellId);
         if (spell == null) {
@@ -125,6 +132,10 @@ public class ScrollItem extends Item {
             builder.accept(Component.translatable(
                 "tooltip.lamplight.spell.type",
                 spell.type().displayName().copy().withStyle(ChatFormatting.BLUE)
+            ).withStyle(ChatFormatting.GRAY));
+            builder.accept(Component.translatable(
+                "tooltip.lamplight.spell.level",
+                Component.literal(String.valueOf(spell.levelOf(itemStack))).withStyle(ChatFormatting.BLUE)
             ).withStyle(ChatFormatting.GRAY));
             builder.accept(Component.empty());
             builder.accept(spell.description().copy().withStyle(ChatFormatting.DARK_GRAY));

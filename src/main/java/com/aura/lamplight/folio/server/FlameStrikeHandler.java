@@ -4,6 +4,7 @@ import com.aura.lamplight.folio.FlameStrikeSwingPayload;
 import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.particle.FlameStrikeParticleOptions;
 import com.aura.lamplight.folio.sound.FolioSounds;
+import com.aura.lamplight.folio.spell.FlameStrikeSpell;
 import com.aura.lamplight.folio.spell.SpellSchool;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -37,10 +38,6 @@ public final class FlameStrikeHandler {
 
     private FlameStrikeHandler() {}
 
-    public static final int WINDOW_TICKS = 20 * 60;
-    public static final int ATTACKS_PER_STRIKE = 3;
-    public static final int MAX_STRIKES = 7;
-
     private static final double STRIKE_DISTANCE = 2.6D;
     private static final double STRIKE_RADIUS = 2.6D;
     private static final float DAMAGE = 3.0F;
@@ -58,12 +55,16 @@ public final class FlameStrikeHandler {
             end(handler.getPlayer().getUUID()));
     }
 
-    public static void begin(final ServerLevel level, final ServerPlayer caster) {
+    public static void begin(final ServerLevel level, final ServerPlayer caster, final int spellLevel) {
         end(caster.getUUID());
+
+        int windowTicks = FlameStrikeSpell.windowTicks(spellLevel);
+        int maxStrikes = FlameStrikeSpell.strikes(spellLevel);
+        int attacksPerStrike = FlameStrikeSpell.attacksPerStrike(spellLevel);
 
         ServerBossEvent bossBar = new ServerBossEvent(
             UUID.randomUUID(),
-            bossBarName(MAX_STRIKES, WINDOW_TICKS),
+            bossBarName(maxStrikes, windowTicks),
             BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.PROGRESS
         );
@@ -72,8 +73,11 @@ public final class FlameStrikeHandler {
 
         WINDOWS.put(caster.getUUID(), new Window(
             level.dimension(),
-            level.getGameTime() + WINDOW_TICKS,
-            bossBar
+            level.getGameTime() + windowTicks,
+            bossBar,
+            windowTicks,
+            maxStrikes,
+            attacksPerStrike
         ));
 
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
@@ -101,13 +105,13 @@ public final class FlameStrikeHandler {
         }
 
         window.attacks++;
-        if (window.attacks % ATTACKS_PER_STRIKE != 0) {
+        if (window.attacks % window.attacksPerStrike != 0) {
             return;
         }
 
         PENDING_STRIKES.add(player);
         window.strikes++;
-        if (window.strikes >= MAX_STRIKES) {
+        if (window.strikes >= window.maxStrikes) {
             end(player.getUUID());
         }
     }
@@ -135,8 +139,8 @@ public final class FlameStrikeHandler {
             }
 
             long remaining = window.expiresAt - player.level().getGameTime();
-            window.bossBar.setProgress(Mth.clamp(remaining / (float) WINDOW_TICKS, 0.0F, 1.0F));
-            window.bossBar.setName(bossBarName(MAX_STRIKES - window.strikes, remaining));
+            window.bossBar.setProgress(Mth.clamp(remaining / (float) window.durationTicks, 0.0F, 1.0F));
+            window.bossBar.setName(bossBarName(window.maxStrikes - window.strikes, remaining));
         }
     }
 
@@ -236,17 +240,26 @@ public final class FlameStrikeHandler {
         final ResourceKey<Level> dimension;
         final long expiresAt;
         final ServerBossEvent bossBar;
+        final int durationTicks;
+        final int maxStrikes;
+        final int attacksPerStrike;
         int attacks;
         int strikes;
 
         Window(
             final ResourceKey<Level> dimension,
             final long expiresAt,
-            final ServerBossEvent bossBar
+            final ServerBossEvent bossBar,
+            final int durationTicks,
+            final int maxStrikes,
+            final int attacksPerStrike
         ) {
             this.dimension = dimension;
             this.expiresAt = expiresAt;
             this.bossBar = bossBar;
+            this.durationTicks = durationTicks;
+            this.maxStrikes = maxStrikes;
+            this.attacksPerStrike = attacksPerStrike;
         }
     }
 }

@@ -50,6 +50,20 @@ public class SpellbookItem extends CharmItem {
         return list == null ? List.of() : list;
     }
 
+    public static List<Integer> getLevels(final ItemStack stack) {
+        List<Integer> list = stack.get(ModDataComponents.SPELLBOOK_LEVELS);
+        return list == null ? List.of() : list;
+    }
+
+    public static int levelAt(final ItemStack book, final int index) {
+        Spell spell = spellAt(book, index);
+        if (spell == null) {
+            return 1;
+        }
+        List<Integer> levels = getLevels(book);
+        return index >= 0 && index < levels.size() ? spell.clampLevel(levels.get(index)) : spell.defaultLevel();
+    }
+
     public static int getSelected(final ItemStack book) {
         int size = getSpells(book).size();
         if (size == 0) {
@@ -82,26 +96,39 @@ public class SpellbookItem extends CharmItem {
     }
 
     public static ItemStack scrollFor(final Spell spell) {
+        return scrollFor(spell, spell.defaultLevel());
+    }
+
+    public static ItemStack scrollFor(final Spell spell, final int level) {
         Item item = BuiltInRegistries.ITEM.getOptional(spell.school().scrollItemId()).orElse(null);
         if (item == null) {
             return ItemStack.EMPTY;
         }
-        ItemStack stack = new ItemStack(item);
-        stack.set(ModDataComponents.SPELL, spell.id());
-        return stack;
+        return ScrollItem.attune(new ItemStack(item), spell, level);
+    }
+
+    /** Stores {@code spells} and their parallel {@code levels} on the book. */
+    public static void setSpells(final ItemStack book, final List<Identifier> spells, final List<Integer> levels) {
+        book.set(ModDataComponents.SPELLBOOK_SPELLS, List.copyOf(spells));
+        book.set(ModDataComponents.SPELLBOOK_LEVELS, List.copyOf(levels));
     }
 
     public static boolean contains(final ItemStack book, final Identifier spellId) {
         return getSpells(book).contains(spellId);
     }
 
-    public static boolean addSpell(final ItemStack book, final Spell spell) {
+    public static boolean addSpell(final ItemStack book, final Spell spell, final int level) {
         List<Identifier> current = new ArrayList<>(getSpells(book));
         if (current.contains(spell.id()) || current.size() >= capacity(book)) {
             return false;
         }
+        List<Integer> levels = new ArrayList<>(current.size() + 1);
+        for (int i = 0; i < current.size(); i++) {
+            levels.add(levelAt(book, i));
+        }
         current.add(spell.id());
-        book.set(ModDataComponents.SPELLBOOK_SPELLS, List.copyOf(current));
+        levels.add(spell.clampLevel(level));
+        setSpells(book, current, levels);
         return true;
     }
 
@@ -110,7 +137,7 @@ public class SpellbookItem extends CharmItem {
         if (spell == null) {
             return false;
         }
-        if (!addSpell(book, spell)) {
+        if (!addSpell(book, spell, spell.levelOf(scroll))) {
             return false;
         }
         return true;

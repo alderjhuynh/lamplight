@@ -17,22 +17,14 @@ public final class Spells {
     public static final Spell DRAGONBLADE = register(new DragonbladeSpell());
     public static final Spell TELEPORT = register(new TeleportSpell());
 
-    // `ice
-    public static final Spell FROST_BOLT = register(new FrostBoltSpell());
-
     // flame
     public static final Spell FIREBALL = register(new FireballSpell());
     public static final Spell FLAME_STRIKE = register(new FlameStrikeSpell());
-
-    // uhhh whatever
-    public static final Spell GRAVITY_WELL = register(new GravityWellSpell());
 
     // wind
     public static final Spell GALEFIST = register(new GalefistSpell());
 
     // holy
-    public static final Spell HOLY_BOLT = register(new HolyBoltSpell());
-    public static final Spell BLESSING = register(new BlessingSpell());
     public static final Spell SHIELD = register(new ShieldSpell());
 
     private static Spell register(final Spell spell) {

@@ -10,10 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class ModParticles {
     private ModParticles() {}
 
-    public static final SimpleParticleType GRAVITY_WELL = Registry.register(
-        BuiltInRegistries.PARTICLE_TYPE, Folio.id("gravity_well"),
-        FabricParticleTypes.simple());
-
     public static final ParticleType<FlameChargeParticleOptions> FLAME_CHARGE = Registry.register(
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("flame_charge"),
         FabricParticleTypes.complex(FlameChargeParticleOptions.CODEC, FlameChargeParticleOptions.STREAM_CODEC));

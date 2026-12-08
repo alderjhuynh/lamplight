@@ -34,6 +34,14 @@ public abstract class ChargeSpell extends Spell {
         return Math.min(1.0F, heldTicks / (float) Math.max(1, maxChargeTicks()));
     }
 
+    public int maxHoldTicks(final int level) {
+        return maxHoldTicks();
+    }
+
+    public float chargeProgress(final Player caster, final int heldTicks, final int level) {
+        return chargeProgress(caster, heldTicks);
+    }
+
     public abstract void chargeStart(ServerLevel level, Player caster, ItemStack source, CastOrigin origin);
 
     public abstract boolean chargeTick(ServerLevel level, Player caster, ItemStack source, CastOrigin origin, int heldTicks);

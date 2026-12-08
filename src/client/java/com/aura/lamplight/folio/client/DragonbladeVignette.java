@@ -16,9 +16,17 @@ public final class DragonbladeVignette implements HudElement {
     private static final Set<Integer> teleported = new HashSet<>();
     private static volatile int aimingId = -1;
 
-    public static void setActive(boolean value) {
+    private static final double DEFAULT_RANGE = 30.0D;
+    private static volatile double range = DEFAULT_RANGE;
+
+    public static void setActive(boolean value, double teleportRange) {
         active = value;
+        range = value && teleportRange > 0.0D ? teleportRange : DEFAULT_RANGE;
         if (!value) clearTeleported();
+    }
+
+    public static double range() {
+        return range;
     }
 
     public static boolean isActive() {

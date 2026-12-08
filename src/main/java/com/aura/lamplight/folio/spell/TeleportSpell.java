@@ -17,8 +17,8 @@ public final class TeleportSpell extends MultiCastSpell {
 
     public static final Identifier ID = Folio.id("teleport");
 
-    private static final double RANGE = 8.0D;
-    private static final int CASTS = 3;
+    private static final int DEFAULT_LEVEL = 2;
+    private static final double[] RANGE = {6.0D, 8.0D, 10.0D, 12.0D, 14.0D};
     private static final int CAST_WINDOW_TICKS = 60;
 
     public TeleportSpell() {
@@ -29,9 +29,32 @@ public final class TeleportSpell extends MultiCastSpell {
             12,
             200,
             false,
-            CASTS,
+            castsFor(DEFAULT_LEVEL),
             CAST_WINDOW_TICKS
         );
+    }
+
+    @Override
+    public int maxLevel() {
+        return 5;
+    }
+
+    @Override
+    public int defaultLevel() {
+        return DEFAULT_LEVEL;
+    }
+
+    private static int castsFor(final int level) {
+        return level + 1;
+    }
+
+    @Override
+    public int casts(final int level) {
+        return castsFor(clampLevel(level));
+    }
+
+    public static double range(final int level) {
+        return tierD(level, RANGE);
     }
 
     @Override
@@ -43,7 +66,7 @@ public final class TeleportSpell extends MultiCastSpell {
     ) {
         Vec3 from = caster.getEyePosition();
         Vec3 look = caster.getLookAngle();
-        Vec3 to = from.add(look.scale(RANGE));
+        Vec3 to = from.add(look.scale(range(levelOf(sourceItem))));
 
         HitResult hit = level.clip(new ClipContext(
             from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster

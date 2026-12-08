@@ -17,7 +17,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 
 public class FolioClient implements ClientModInitializer {
@@ -25,15 +24,12 @@ public class FolioClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		EntityRenderers.register(ModEntityTypes.FROST_BOLT, ThrownItemRenderer::new);
-		EntityRenderers.register(ModEntityTypes.HOLY_BOLT, ThrownItemRenderer::new);
 		EntityRenderers.register(ModEntityTypes.FIREBALL, NoopRenderer::new);
 		EntityRenderers.register(ModEntityTypes.BLOOD_THRALL, ZombieRenderer::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_CHARGE, FlameOrbParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.BLASTWAVE, BlastwaveParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FIERY_SMOKE, FierySmokeParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_STRIKE, FlameStrikeParticle.Provider::new);
-		ParticleProviderRegistry.getInstance().register(ModParticles.GRAVITY_WELL, GravityWellParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.SHIELD, ShieldParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.GALEFIST, GalefistParticle.Provider::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
@@ -43,7 +39,7 @@ public class FolioClient implements ClientModInitializer {
 		FolioKeys.initialize();
 
 		ClientPlayNetworking.registerGlobalReceiver(DragonbladeStatePayload.TYPE, (payload, context) -> {
-			context.client().execute(() -> DragonbladeVignette.setActive(payload.active()));
+			context.client().execute(() -> DragonbladeVignette.setActive(payload.active(), payload.range()));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CastingStatePayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> SpellbookClientState.applyCasting(payload));

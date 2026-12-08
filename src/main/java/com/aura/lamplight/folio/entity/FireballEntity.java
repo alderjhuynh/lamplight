@@ -58,7 +58,7 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
     private static final float MIN_IGNITE_SECONDS = 3.0F;
     private static final float MAX_IGNITE_SECONDS = 8.0F;
 
-    private static final int HEAVY_IMPACT_CHARGE_TICKS = MAX_CHARGE_TICKS / 2;
+    private static final float HEAVY_IMPACT_CHARGE = 0.5F;
 
     private static final int MAX_FLIGHT_TICKS = 100;
 
@@ -91,6 +91,8 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
         SynchedEntityData.defineId(FireballEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int chargeTicks;
+
+    private float chargeCap = 1.0F;
     private boolean starved;
     private int flightTicks;
     private int visualTimer;
@@ -115,6 +117,14 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
 
     public float charge() {
         return this.entityData.get(DATA_CHARGE);
+    }
+
+    public void setChargeCap(final float chargeCap) {
+        this.chargeCap = Mth.clamp(chargeCap, 0.0F, 1.0F);
+    }
+
+    public float chargeTimeFraction() {
+        return this.chargeTicks / (float) MAX_CHARGE_TICKS;
     }
 
     public float estimatedDamage() {
@@ -146,7 +156,7 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
     public void addChargeTick() {
         if (this.chargeTicks < MAX_CHARGE_TICKS) {
             this.chargeTicks++;
-            this.entityData.set(DATA_CHARGE, this.chargeTicks / (float) MAX_CHARGE_TICKS);
+            this.entityData.set(DATA_CHARGE, this.chargeTimeFraction() * this.chargeCap);
         }
     }
 
@@ -336,7 +346,7 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
         level.sendParticles(new BlastwaveParticleOptions(1.4F + power * 0.75F),
             center.x, center.y, center.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
 
-        boolean heavy = this.chargeTicks >= HEAVY_IMPACT_CHARGE_TICKS;
+        boolean heavy = charge >= HEAVY_IMPACT_CHARGE;
        level.playSound(null, center.x, center.y, center.z,
             heavy ? FolioSounds.FIREBALL_IMPACT_HEAVY : FolioSounds.FIREBALL_IMPACT, SoundSource.BLOCKS,
             heavy ? 5.0F : 4.0F, 0.95F + this.random.nextFloat() * 0.1F);
@@ -350,7 +360,7 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
     }
 
     private void applyBurn(final @Nullable Entity owner) {
-        int stacks = this.isFullyCharged() ? FULL_CHARGE_BURN_STACKS : NORMAL_BURN_STACKS;
+        int stacks = this.charge() >= 1.0F ? FULL_CHARGE_BURN_STACKS : NORMAL_BURN_STACKS;
         LivingEntity caster = owner instanceof LivingEntity living ? living : null;
         for (LivingEntity entity : this.damagedTargets) {
             if (entity != owner) {

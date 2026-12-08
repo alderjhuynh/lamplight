@@ -1,6 +1,5 @@
 package com.aura.lamplight.folio.menu;
 
-import com.aura.lamplight.folio.component.ModDataComponents;
 import com.aura.lamplight.folio.item.SpellbookItem;
 import com.aura.lamplight.folio.spell.Spell;
 import java.util.ArrayList;
@@ -34,7 +33,7 @@ public final class SpellbookContainer extends SimpleContainer {
             for (int i = 0; i < Math.min(this.capacity, spells.size()); i++) {
                 Spell spell = com.aura.lamplight.folio.spell.Spells.byId(spells.get(i));
                 if (spell != null) {
-                    this.getItems().set(i, SpellbookItem.scrollFor(spell));
+                    this.getItems().set(i, SpellbookItem.scrollFor(spell, SpellbookItem.levelAt(book, i)));
                 }
             }
         }
@@ -59,19 +58,22 @@ public final class SpellbookContainer extends SimpleContainer {
         this.writing = true;
         try {
             List<Identifier> ids = new ArrayList<>();
+            List<Integer> levels = new ArrayList<>();
             for (int i = 0; i < this.capacity; i++) {
-                Spell spell = SpellbookItem.spellOfScroll(this.getItem(i));
+                ItemStack stack = this.getItem(i);
+                Spell spell = SpellbookItem.spellOfScroll(stack);
                 if (spell != null && !ids.contains(spell.id())) {
                     ids.add(spell.id());
+                    levels.add(spell.levelOf(stack));
                 }
             }
 
-            this.book.set(ModDataComponents.SPELLBOOK_SPELLS, List.copyOf(ids));
+            SpellbookItem.setSpells(this.book, ids, levels);
             SpellbookItem.setSelected(this.book, SpellbookItem.getSelected(this.book));
 
             for (int i = 0; i < this.capacity; i++) {
                 Spell spell = i < ids.size() ? com.aura.lamplight.folio.spell.Spells.byId(ids.get(i)) : null;
-                ItemStack canonical = spell == null ? ItemStack.EMPTY : SpellbookItem.scrollFor(spell);
+                ItemStack canonical = spell == null ? ItemStack.EMPTY : SpellbookItem.scrollFor(spell, levels.get(i));
                 this.getItems().set(i, canonical);
             }
 

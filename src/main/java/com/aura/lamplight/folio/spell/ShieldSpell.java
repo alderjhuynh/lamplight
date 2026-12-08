@@ -15,28 +15,62 @@ public final class ShieldSpell extends ChargeSpell {
 
     public static final Identifier ID = Folio.id("shield");
 
-    public static final int MAX_ACTIVE_TICKS = 20 * 30;
     public static final double MANA_PER_TICK = 0.1D;
-    public static final double MANA_PER_PROJECTILE = 2.0D;
-    public static final double MANA_PER_DAMAGE = 0.5D;
+
+    private static final int DEFAULT_LEVEL = 4;
+    private static final int[] ACTIVE_TICKS = {20 * 12, 20 * 18, 20 * 24, 20 * 30, 20 * 36};
+    private static final double[] MANA_PER_PROJECTILE = {4.0D, 3.0D, 2.5D, 2.0D, 1.5D};
+    private static final double[] MANA_PER_DAMAGE = {1.0D, 0.75D, 0.6D, 0.5D, 0.4D};
 
     public ShieldSpell() {
         super(ID, Component.translatable("spell.lamplight.shield"), SpellSchool.HOLY, 12, 100, false);
     }
 
     @Override
+    public int maxLevel() {
+        return 5;
+    }
+
+    @Override
+    public int defaultLevel() {
+        return DEFAULT_LEVEL;
+    }
+
+    public static int maxActiveTicks(final int level) {
+        return tier(level, ACTIVE_TICKS);
+    }
+
+    public static double manaPerProjectile(final int level) {
+        return tierD(level, MANA_PER_PROJECTILE);
+    }
+
+    public static double manaPerDamage(final int level) {
+        return tierD(level, MANA_PER_DAMAGE);
+    }
+
+    @Override
     public int maxChargeTicks() {
-        return MAX_ACTIVE_TICKS;
+        return maxActiveTicks(DEFAULT_LEVEL);
     }
 
     @Override
     public int maxHoldTicks() {
-        return MAX_ACTIVE_TICKS;
+        return maxActiveTicks(DEFAULT_LEVEL);
+    }
+
+    @Override
+    public int maxHoldTicks(final int level) {
+        return maxActiveTicks(level);
     }
 
     @Override
     public float chargeProgress(final Player caster, final int heldTicks) {
-        return Math.max(0.0F, 1.0F - heldTicks / (float) MAX_ACTIVE_TICKS);
+        return chargeProgress(caster, heldTicks, DEFAULT_LEVEL);
+    }
+
+    @Override
+    public float chargeProgress(final Player caster, final int heldTicks, final int level) {
+        return Math.max(0.0F, 1.0F - heldTicks / (float) maxActiveTicks(level));
     }
 
     @Override
@@ -46,7 +80,7 @@ public final class ShieldSpell extends ChargeSpell {
         final ItemStack source,
         final CastOrigin origin
     ) {
-        ShieldHandler.begin(level, caster, origin);
+        ShieldHandler.begin(level, caster, origin, levelOf(source));
     }
 
     @Override

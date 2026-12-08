@@ -41,6 +41,10 @@ public abstract class MultiCastSpell extends Spell {
         return casts;
     }
 
+    public int casts(final int level) {
+        return casts;
+    }
+
     public final int castWindowTicks() {
         return castWindowTicks;
     }

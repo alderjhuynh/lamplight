@@ -10,6 +10,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+
+// HEAVILY WIP, DON'T TOUCH
 public final class GalefistSpell extends ChargeSpell {
 
     public static final Identifier ID = Folio.id("galefist");
@@ -18,6 +20,16 @@ public final class GalefistSpell extends ChargeSpell {
 
     public GalefistSpell() {
         super(ID, Component.translatable("spell.lamplight.galefist"), SpellSchool.WIND, 15, 100, false);
+    }
+
+    @Override
+    public int maxLevel() {
+        return 5;
+    }
+
+    @Override
+    public int defaultLevel() {
+        return 3;
     }
 
     @Override

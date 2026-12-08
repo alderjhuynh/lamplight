@@ -1,8 +1,10 @@
 package com.aura.lamplight.folio.spell;
 
+import com.aura.lamplight.folio.component.ModDataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -83,6 +85,38 @@ public abstract class Spell {
 
     public final boolean channeled() {
         return channeled;
+    }
+
+    public int maxLevel() {
+        return 1;
+    }
+
+    public int defaultLevel() {
+        return maxLevel();
+    }
+
+    public final int clampLevel(final int level) {
+        return Mth.clamp(level, 1, Math.max(1, maxLevel()));
+    }
+
+    public final int levelOf(final ItemStack stack) {
+        Integer stored = stack.get(ModDataComponents.SPELL_LEVEL);
+        int level = stored == null ? defaultLevel() : stored;
+        Integer storedMax = stack.get(ModDataComponents.SPELL_MAX_LEVEL);
+        int max = storedMax == null ? maxLevel() : Math.min(storedMax, maxLevel());
+        return Mth.clamp(level, 1, Math.max(1, max));
+    }
+
+    public int cooldownTicks(final int level) {
+        return cooldownTicks;
+    }
+
+    public static int tier(final int level, final int... values) {
+        return values[Mth.clamp(level - 1, 0, values.length - 1)];
+    }
+
+    public static double tierD(final int level, final double... values) {
+        return values[Mth.clamp(level - 1, 0, values.length - 1)];
     }
 
     public SpellType type() {

@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record DragonbladeStatePayload(boolean active, int durationTicks)
+public record DragonbladeStatePayload(boolean active, int durationTicks, int range)
         implements CustomPacketPayload {
 
     public static final Type<DragonbladeStatePayload> TYPE =
@@ -16,6 +16,7 @@ public record DragonbladeStatePayload(boolean active, int durationTicks)
             StreamCodec.composite(
                     ByteBufCodecs.BOOL, DragonbladeStatePayload::active,
                     ByteBufCodecs.VAR_INT, DragonbladeStatePayload::durationTicks,
+                    ByteBufCodecs.VAR_INT, DragonbladeStatePayload::range,
                     DragonbladeStatePayload::new);
 
     @Override

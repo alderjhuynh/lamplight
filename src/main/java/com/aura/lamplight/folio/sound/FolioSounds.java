@@ -8,8 +8,6 @@ import net.minecraft.sounds.SoundEvent;
 public final class FolioSounds {
     private FolioSounds() {}
 
-    public static final SoundEvent GRAVITY_WELL = register("spell.gravity_well");
-
     public static final SoundEvent  FIREBALL_PREPARE = register("spell.fireball.prepare");
     public static final SoundEvent FIREBALL_INITIAL_CAST = register("spell.fireball.initial_cast");
     public static final SoundEvent FIREBALL_CAST = register("spell.fireball.cast");

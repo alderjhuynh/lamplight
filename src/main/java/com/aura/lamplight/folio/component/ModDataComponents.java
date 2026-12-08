@@ -15,8 +15,20 @@ public final class ModDataComponents {
         "spell", builder -> builder.persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC)
     );
 
+    public static final DataComponentType<Integer> SPELL_LEVEL = register(
+        "spell_level", builder -> builder.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+    );
+
+    public static final DataComponentType<Integer> SPELL_MAX_LEVEL = register(
+        "spell_max_level", builder -> builder.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+    );
+
     public static final DataComponentType<List<Identifier>> SPELLBOOK_SPELLS = register(
         "spellbook_spells", builder -> builder.persistent(Identifier.CODEC.listOf()).networkSynchronized(Identifier.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()))
+    );
+
+    public static final DataComponentType<List<Integer>> SPELLBOOK_LEVELS = register(
+        "spellbook_levels", builder -> builder.persistent(com.mojang.serialization.Codec.INT.listOf()).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT.apply(net.minecraft.network.codec.ByteBufCodecs.list()))
     );
 
     public static final DataComponentType<Integer> SPELLBOOK_SELECTED = register(

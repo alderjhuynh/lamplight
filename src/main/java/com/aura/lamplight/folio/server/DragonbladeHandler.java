@@ -3,6 +3,7 @@ package com.aura.lamplight.folio.server;
 import com.aura.lamplight.folio.DragonbladeStatePayload;
 import com.aura.lamplight.folio.effect.Frozen;
 import com.aura.lamplight.folio.DragonbladeTeleportRequestPayload;
+import com.aura.lamplight.folio.spell.DragonbladeSpell;
 import com.aura.lamplight.folio.temporal.TemporalField;
 import com.aura.lamplight.folio.temporal.TemporalFields;
 import java.util.HashMap;
@@ -38,10 +39,6 @@ public final class DragonbladeHandler {
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final Map<UUID, Boolean> FORCED_CRIT = new HashMap<>();
 
-    private static final int GRACE_TICKS = 200;
-    private static final int RESET_TICKS = 40;
-    private static final double TELEPORT_RANGE = 30.0D;
-
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(DragonbladeHandler::tick);
 
@@ -53,15 +50,15 @@ public final class DragonbladeHandler {
                 Entity target = sp.level().getEntity(payload.entityId());
                 if (target == null || target == sp || !target.isAlive()) return;
                 if (!(target instanceof LivingEntity) && !(target instanceof AbstractWindCharge)) return;
-                if (sp.position().distanceTo(target.position()) > TELEPORT_RANGE) return;
+                if (sp.position().distanceTo(target.position()) > state.range) return;
                 if (state.teleportedEntities.contains(target.getUUID())) return;
 
                 ServerLevel level = sp.level();
                 Vec3 tp = target.position();
                 sp.teleportTo(level, tp.x, tp.y, tp.z, java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
                 state.teleportedEntities.add(target.getUUID());
-                state.expiry = level.getGameTime() + RESET_TICKS;
-                state.durationTicks = RESET_TICKS;
+                state.expiry = level.getGameTime() + state.resetTicks;
+                state.durationTicks = state.resetTicks;
                 state.hasTeleported = true;
                 state.bossBar.setColor(BossEvent.BossBarColor.RED);
                 if (target instanceof LivingEntity living) {
@@ -74,10 +71,13 @@ public final class DragonbladeHandler {
         });
     }
 
-    public static void activate(ServerPlayer caster) {
+    public static void activate(ServerPlayer caster, int spellLevel) {
         if (NullDimension.is(caster.level())) {
             return;
         }
+        final int graceTicks = DragonbladeSpell.graceTicks(spellLevel);
+        final int resetTicks = DragonbladeSpell.resetTicks(spellLevel);
+        final double range = DragonbladeSpell.range(spellLevel);
         long now = caster.level().getGameTime();
         deactivate(caster.getUUID(), caster.level().getServer());
 
@@ -85,7 +85,7 @@ public final class DragonbladeHandler {
             .follow(caster)
             .radius(0.5D)
             .tickRate(10.0F)
-            .duration(GRACE_TICKS)
+            .duration(graceTicks)
             .filter(e -> e instanceof Player p && p.getUUID().equals(caster.getUUID()))
             .build();
         TemporalFields.add(field);
@@ -99,10 +99,11 @@ public final class DragonbladeHandler {
         bossBar.setProgress(1.0F);
         bossBar.addPlayer(caster);
 
-        State state = new State(caster.getUUID(), now + GRACE_TICKS, caster.level().dimension(), field, bossBar, now, GRACE_TICKS);
+        State state = new State(caster.getUUID(), now + graceTicks, caster.level().dimension(), field, bossBar, now, graceTicks,
+            resetTicks, range);
         STATES.put(caster.getUUID(), state);
 
-        ServerPlayNetworking.send(caster, new DragonbladeStatePayload(true, GRACE_TICKS));
+        ServerPlayNetworking.send(caster, new DragonbladeStatePayload(true, graceTicks, (int) Math.round(range)));
 
         caster.level().playSound(
             null, caster.getX(), caster.getY(), caster.getZ(),
@@ -142,7 +143,7 @@ public final class DragonbladeHandler {
         state.bossBar.removeAllPlayers();
         ServerPlayer player = (server != null) ? server.getPlayerList().getPlayer(caster) : null;
         if (player != null) {
-            ServerPlayNetworking.send(player, new DragonbladeStatePayload(false, 0));
+            ServerPlayNetworking.send(player, new DragonbladeStatePayload(false, 0, 0));
         }
     }
 
@@ -165,16 +166,21 @@ public final class DragonbladeHandler {
         final TemporalField field;
         final ServerBossEvent bossBar;
         int durationTicks;
+        final int resetTicks;
+        final double range;
         boolean hasTeleported = false;
         final Set<UUID> teleportedEntities = new HashSet<>();
 
-        State(UUID caster, long expiry, ResourceKey<Level> dimension, TemporalField field, ServerBossEvent bossBar, long now, int durationTicks) {
+        State(UUID caster, long expiry, ResourceKey<Level> dimension, TemporalField field, ServerBossEvent bossBar, long now, int durationTicks,
+              int resetTicks, double range) {
             this.caster = caster;
             this.expiry = expiry;
             this.dimension = dimension;
             this.field = field;
             this.bossBar = bossBar;
             this.durationTicks = durationTicks;
+            this.resetTicks = resetTicks;
+            this.range = range;
         }
     }
 }

@@ -43,8 +43,8 @@ public final class ShieldHandler {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> end(handler.getPlayer()));
     }
 
-    public static void begin(final ServerLevel level, final Player caster, final CastOrigin origin) {
-        WARDS.put(caster.getUUID(), new Ward(origin, level.dimension()));
+    public static void begin(final ServerLevel level, final Player caster, final CastOrigin origin, final int spellLevel) {
+        WARDS.put(caster.getUUID(), new Ward(origin, level.dimension(), spellLevel));
 
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
             FolioSounds.SHIELD_CAST, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -157,7 +157,8 @@ public final class ShieldHandler {
         final Vec3 hit
     ) {
         if (ward.origin == CastOrigin.SPELLBOOK) {
-            double cost = ShieldSpell.MANA_PER_PROJECTILE + estimateDamage(projectile) * ShieldSpell.MANA_PER_DAMAGE;
+            double cost = ShieldSpell.manaPerProjectile(ward.level)
+                + estimateDamage(projectile) * ShieldSpell.manaPerDamage(ward.level);
             if (!FolioManaHandler.spend(caster, cost)) {
                 FolioManaHandler.spend(caster, FolioManaHandler.mana(caster));
                 ward.broken = true;
@@ -204,12 +205,14 @@ public final class ShieldHandler {
     private static final class Ward {
         final CastOrigin origin;
         final ResourceKey<Level> dimension;
+        final int level;
         int age;
         boolean broken;
 
-        Ward(final CastOrigin origin, final ResourceKey<Level> dimension) {
+        Ward(final CastOrigin origin, final ResourceKey<Level> dimension, final int level) {
             this.origin = origin;
             this.dimension = dimension;
+            this.level = level;
         }
     }
 }

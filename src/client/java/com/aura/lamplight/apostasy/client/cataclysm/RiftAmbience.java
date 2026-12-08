@@ -13,8 +13,8 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 
 final class RiftAmbience {
-	private static final float MIN_LOOP_VOLUME = 0.08F;
-	private static final float MAX_LOOP_VOLUME = 0.60F;
+	private static final float MIN_LOOP_VOLUME = 0.011F;
+	private static final float MAX_LOOP_VOLUME = 0.081F;
 
 	private static final int QUAKE_MIN_TICKS = 20 * 45;
 	private static final int QUAKE_JITTER_TICKS = 20 * 31;
@@ -87,7 +87,7 @@ final class RiftAmbience {
 		private float target;
 
 		private Loop() {
-			super(ApostasySounds.NULL_LOOP, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
+			super(ApostasySounds.RIFT_AMBIENT2, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
 			this.looping = true;
 			this.delay = 0;
 			this.volume = 0.0F;

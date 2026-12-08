@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_raw_rose_gold": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:raw_rose_gold"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/rose_gold_ingot_from_blasting_raw_rose_gold"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/rose_gold_ingot_from_smelting_raw_rose_gold"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_raw_rose_gold",
+      "has_recipe_1",
+      "has_recipe_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:tinkerer/rose_gold_ingot_from_blasting_raw_rose_gold",
+      "lamplight:tinkerer/rose_gold_ingot_from_smelting_raw_rose_gold"
+    ]
+  }
+}

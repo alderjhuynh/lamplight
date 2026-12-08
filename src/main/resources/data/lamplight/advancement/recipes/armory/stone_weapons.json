@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_stone_tool_materials": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:stone_tool_materials"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:armory/chakram/stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:armory/dagger/stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:armory/greatsword/stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:armory/rapier/stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:armory/scythe/stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_stone_tool_materials",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:armory/chakram/stone",
+      "lamplight:armory/dagger/stone",
+      "lamplight:armory/greatsword/stone",
+      "lamplight:armory/rapier/stone",
+      "lamplight:armory/scythe/stone"
+    ]
+  }
+}

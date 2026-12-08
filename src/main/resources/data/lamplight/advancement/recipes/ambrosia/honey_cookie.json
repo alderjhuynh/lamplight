@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_honey_bottle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:honey_bottle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:honey_cookie"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_honey_bottle",
+      "has_recipe_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:honey_cookie"
+    ]
+  }
+}

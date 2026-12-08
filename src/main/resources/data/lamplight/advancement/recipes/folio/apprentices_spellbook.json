@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_leather": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:leather"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_paper": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:paper"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:folio/apprentices_spellbook"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_leather",
+      "has_minecraft_paper",
+      "has_recipe_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:folio/apprentices_spellbook"
+    ]
+  }
+}

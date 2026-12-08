@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_raw_copper": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:raw_copper"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_raw_gold": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:raw_gold"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/raw_rose_gold"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_raw_copper",
+      "has_minecraft_raw_gold",
+      "has_recipe_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:tinkerer/raw_rose_gold"
+    ]
+  }
+}

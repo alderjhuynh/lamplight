@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_terracotta": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:terracotta"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/terracotta/terracotta_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/terracotta/terracotta_slab_from_terracotta_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/terracotta/terracotta_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/terracotta/terracotta_stairs_from_terracotta_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:terracotta_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:terracotta_slab_from_terracotta_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:terracotta_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_8": {
+      "conditions": {
+        "recipe": "lamplight:terracotta_stairs_from_terracotta_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_terracotta",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7",
+      "has_recipe_8"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:hearthwright/terracotta/terracotta_slab",
+      "lamplight:hearthwright/terracotta/terracotta_slab_from_terracotta_stonecutting",
+      "lamplight:hearthwright/terracotta/terracotta_stairs",
+      "lamplight:hearthwright/terracotta/terracotta_stairs_from_terracotta_stonecutting",
+      "lamplight:terracotta_slab",
+      "lamplight:terracotta_slab_from_terracotta_stonecutting",
+      "lamplight:terracotta_stairs",
+      "lamplight:terracotta_stairs_from_terracotta_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_rose_gold_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:rose_gold_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_band"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_collar"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_cuff"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_locket"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_pendant"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_signet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:tinkerer/template_twin_band"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_rose_gold_ingot",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:tinkerer/template_band",
+      "lamplight:tinkerer/template_collar",
+      "lamplight:tinkerer/template_cuff",
+      "lamplight:tinkerer/template_locket",
+      "lamplight:tinkerer/template_pendant",
+      "lamplight:tinkerer/template_signet",
+      "lamplight:tinkerer/template_twin_band"
+    ]
+  }
+}

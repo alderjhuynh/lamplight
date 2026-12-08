@@ -23,7 +23,7 @@ public final class CairnConfig {
 
 	public boolean enabled = true;
 
-	public double[] ringEdges = {1000.0, 1800.0, 3200.0, 6000.0};
+	public double[] ringEdges = {1000.0, 3000.0, 6000.0, 10000.0};
 	public boolean scaleRingsByDimension = true;
 
 	public double spawnBubbleRadius = 64.0;

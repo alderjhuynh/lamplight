@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_wooden_tool_materials": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:wooden_tool_materials"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:armory/chakram/wooden"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:armory/dagger/wooden"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:armory/greatsword/wooden"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:armory/rapier/wooden"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:armory/scythe/wooden"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_wooden_tool_materials",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:armory/chakram/wooden",
+      "lamplight:armory/dagger/wooden",
+      "lamplight:armory/greatsword/wooden",
+      "lamplight:armory/rapier/wooden",
+      "lamplight:armory/scythe/wooden"
+    ]
+  }
+}

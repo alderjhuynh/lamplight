@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_polished_diorite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:polished_diorite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/stone/polished_diorite_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/stone/polished_diorite_wall_from_polished_diorite_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:polished_diorite_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:polished_diorite_wall_from_polished_diorite_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_polished_diorite",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:hearthwright/stone/polished_diorite_wall",
+      "lamplight:hearthwright/stone/polished_diorite_wall_from_polished_diorite_stonecutting",
+      "lamplight:polished_diorite_wall",
+      "lamplight:polished_diorite_wall_from_polished_diorite_stonecutting"
+    ]
+  }
+}

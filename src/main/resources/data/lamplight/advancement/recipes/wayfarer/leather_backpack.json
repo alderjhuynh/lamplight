@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_leather_backpack": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:leather_backpack"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_leather": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:leather"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_string": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:string"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:wayfarer/leather_backpack"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:wayfarer/leather_backpack_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_leather_backpack",
+      "has_minecraft_leather",
+      "has_minecraft_string",
+      "has_recipe_1",
+      "has_recipe_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:wayfarer/leather_backpack",
+      "lamplight:wayfarer/leather_backpack_dyed"
+    ]
+  }
+}

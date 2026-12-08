@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_dark_prismarine": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:dark_prismarine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:dark_prismarine_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:dark_prismarine_wall_from_dark_prismarine_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/prismarine/dark_prismarine_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/prismarine/dark_prismarine_wall_from_dark_prismarine_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_dark_prismarine",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:dark_prismarine_wall",
+      "lamplight:dark_prismarine_wall_from_dark_prismarine_stonecutting",
+      "lamplight:hearthwright/prismarine/dark_prismarine_wall",
+      "lamplight:hearthwright/prismarine/dark_prismarine_wall_from_dark_prismarine_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_chiseled_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chiseled_sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/sandstone_lodestone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_chiseled_sandstone",
+      "has_recipe_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:hearthwright/sandstone/sandstone_lodestone"
+    ]
+  }
+}

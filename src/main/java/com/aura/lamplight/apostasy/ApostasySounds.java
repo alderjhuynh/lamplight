@@ -11,6 +11,8 @@ public final class ApostasySounds {
 	public static final SoundEvent NULL_LOOP = register("ambient.null.loop");
 	public static final SoundEvent ABYSS_QUAKE = register("ambient.null.abyss_quake");
 	public static final SoundEvent SUN_EXPLODED = register("cataclysm.sun_exploded");
+	public static final SoundEvent RIFT_AMBIENT = register("cataclysm.rift_ambient");
+	public static final SoundEvent RIFT_AMBIENT2 = register("cataclysm.rift_ambient2");
 	public static final SoundEvent GOD_WHISPER = register("ambient.null.god_whisper");
 	public static final SoundEvent GOD_BELLS = register("ambient.god.bells");
 	public static final SoundEvent GOD_GLITCH = register("ambient.god.glitch");

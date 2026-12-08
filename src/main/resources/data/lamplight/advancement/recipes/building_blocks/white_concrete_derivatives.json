@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_white_concrete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:white_concrete"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/concrete/white_concrete_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/concrete/white_concrete_slab_from_white_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/concrete/white_concrete_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/concrete/white_concrete_stairs_from_white_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:white_concrete_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:white_concrete_slab_from_white_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:white_concrete_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_8": {
+      "conditions": {
+        "recipe": "lamplight:white_concrete_stairs_from_white_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_white_concrete",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7",
+      "has_recipe_8"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:hearthwright/concrete/white_concrete_slab",
+      "lamplight:hearthwright/concrete/white_concrete_slab_from_white_concrete_stonecutting",
+      "lamplight:hearthwright/concrete/white_concrete_stairs",
+      "lamplight:hearthwright/concrete/white_concrete_stairs_from_white_concrete_stonecutting",
+      "lamplight:white_concrete_slab",
+      "lamplight:white_concrete_slab_from_white_concrete_stonecutting",
+      "lamplight:white_concrete_stairs",
+      "lamplight:white_concrete_stairs_from_white_concrete_stonecutting"
+    ]
+  }
+}

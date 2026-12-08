@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_cut_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:cut_sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:cut_sandstone_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:cut_sandstone_stairs_from_cut_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:cut_sandstone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:cut_sandstone_wall_from_cut_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/cut_sandstone_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/cut_sandstone_stairs_from_cut_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/cut_sandstone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_8": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/cut_sandstone_wall_from_cut_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_cut_sandstone",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7",
+      "has_recipe_8"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:cut_sandstone_stairs",
+      "lamplight:cut_sandstone_stairs_from_cut_sandstone_stonecutting",
+      "lamplight:cut_sandstone_wall",
+      "lamplight:cut_sandstone_wall_from_cut_sandstone_stonecutting",
+      "lamplight:hearthwright/sandstone/cut_sandstone_stairs",
+      "lamplight:hearthwright/sandstone/cut_sandstone_stairs_from_cut_sandstone_stonecutting",
+      "lamplight:hearthwright/sandstone/cut_sandstone_wall",
+      "lamplight:hearthwright/sandstone/cut_sandstone_wall_from_cut_sandstone_stonecutting"
+    ]
+  }
+}

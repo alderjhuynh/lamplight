@@ -1,0 +1,142 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_polished_calcite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:polished_calcite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_lamplight_polished_calcite_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:polished_calcite_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_calcite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:calcite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_brick_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_brick_slab_from_polished_calcite_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_brick_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_brick_stairs_from_polished_calcite_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_brick_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_brick_wall_from_polished_calcite_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_8": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_slab_from_polished_calcite_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_9": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_10": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_stairs_from_polished_calcite_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_11": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_12": {
+      "conditions": {
+        "recipe": "lamplight:polished_calcite_wall_from_polished_calcite_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_polished_calcite",
+      "has_lamplight_polished_calcite_bricks",
+      "has_minecraft_calcite",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7",
+      "has_recipe_8",
+      "has_recipe_9",
+      "has_recipe_10",
+      "has_recipe_11",
+      "has_recipe_12"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:polished_calcite_brick_slab",
+      "lamplight:polished_calcite_brick_slab_from_polished_calcite_bricks_stonecutting",
+      "lamplight:polished_calcite_brick_stairs",
+      "lamplight:polished_calcite_brick_stairs_from_polished_calcite_bricks_stonecutting",
+      "lamplight:polished_calcite_brick_wall",
+      "lamplight:polished_calcite_brick_wall_from_polished_calcite_bricks_stonecutting",
+      "lamplight:polished_calcite_slab",
+      "lamplight:polished_calcite_slab_from_polished_calcite_stonecutting",
+      "lamplight:polished_calcite_stairs",
+      "lamplight:polished_calcite_stairs_from_polished_calcite_stonecutting",
+      "lamplight:polished_calcite_wall",
+      "lamplight:polished_calcite_wall_from_polished_calcite_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_sandstone_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:sandstone_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:sandstone_brick_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:sandstone_brick_slab_from_sandstone_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:sandstone_brick_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:sandstone_brick_stairs_from_sandstone_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:sandstone_brick_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:sandstone_brick_wall_from_sandstone_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_sandstone_bricks",
+      "has_minecraft_sandstone",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:sandstone_brick_slab",
+      "lamplight:sandstone_brick_slab_from_sandstone_bricks_stonecutting",
+      "lamplight:sandstone_brick_stairs",
+      "lamplight:sandstone_brick_stairs_from_sandstone_bricks_stonecutting",
+      "lamplight:sandstone_brick_wall",
+      "lamplight:sandstone_brick_wall_from_sandstone_bricks_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_cobbled_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:cobbled_sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:cobbled_sandstone_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:cobbled_sandstone_slab_from_cobbled_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:cobbled_sandstone_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:cobbled_sandstone_stairs_from_cobbled_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:cobbled_sandstone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:cobbled_sandstone_wall_from_cobbled_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/cobbled_sandstone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_cobbled_sandstone",
+      "has_minecraft_sandstone",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:cobbled_sandstone_slab",
+      "lamplight:cobbled_sandstone_slab_from_cobbled_sandstone_stonecutting",
+      "lamplight:cobbled_sandstone_stairs",
+      "lamplight:cobbled_sandstone_stairs_from_cobbled_sandstone_stonecutting",
+      "lamplight:cobbled_sandstone_wall",
+      "lamplight:cobbled_sandstone_wall_from_cobbled_sandstone_stonecutting",
+      "lamplight:hearthwright/sandstone/cobbled_sandstone"
+    ]
+  }
+}

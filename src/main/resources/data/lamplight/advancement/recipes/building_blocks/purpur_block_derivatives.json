@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_purpur_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:purpur_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/purpur/purpur_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/purpur/purpur_wall_from_purpur_block_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:purpur_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:purpur_wall_from_purpur_block_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_purpur_block",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:hearthwright/purpur/purpur_wall",
+      "lamplight:hearthwright/purpur/purpur_wall_from_purpur_block_stonecutting",
+      "lamplight:purpur_wall",
+      "lamplight:purpur_wall_from_purpur_block_stonecutting"
+    ]
+  }
+}

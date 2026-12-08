@@ -1,0 +1,120 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_end_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:end_stone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:end_stone_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:end_stone_slab_from_end_stone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:end_stone_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:end_stone_stairs_from_end_stone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:end_stone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:end_stone_wall_from_end_stone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/end_stone/end_stone_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_8": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/end_stone/end_stone_slab_from_end_stone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_9": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/end_stone/end_stone_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_10": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/end_stone/end_stone_stairs_from_end_stone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_11": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/end_stone/end_stone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_12": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/end_stone/end_stone_wall_from_end_stone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_end_stone",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7",
+      "has_recipe_8",
+      "has_recipe_9",
+      "has_recipe_10",
+      "has_recipe_11",
+      "has_recipe_12"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:end_stone_slab",
+      "lamplight:end_stone_slab_from_end_stone_stonecutting",
+      "lamplight:end_stone_stairs",
+      "lamplight:end_stone_stairs_from_end_stone_stonecutting",
+      "lamplight:end_stone_wall",
+      "lamplight:end_stone_wall_from_end_stone_stonecutting",
+      "lamplight:hearthwright/end_stone/end_stone_slab",
+      "lamplight:hearthwright/end_stone/end_stone_slab_from_end_stone_stonecutting",
+      "lamplight:hearthwright/end_stone/end_stone_stairs",
+      "lamplight:hearthwright/end_stone/end_stone_stairs_from_end_stone_stonecutting",
+      "lamplight:hearthwright/end_stone/end_stone_wall",
+      "lamplight:hearthwright/end_stone/end_stone_wall_from_end_stone_stonecutting"
+    ]
+  }
+}

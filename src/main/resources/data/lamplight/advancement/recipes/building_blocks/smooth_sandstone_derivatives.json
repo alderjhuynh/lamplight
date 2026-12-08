@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_minecraft_smooth_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:smooth_sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/smooth_sandstone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:hearthwright/sandstone/smooth_sandstone_wall_from_smooth_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:smooth_sandstone_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:smooth_sandstone_wall_from_smooth_sandstone_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_minecraft_smooth_sandstone",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:hearthwright/sandstone/smooth_sandstone_wall",
+      "lamplight:hearthwright/sandstone/smooth_sandstone_wall_from_smooth_sandstone_stonecutting",
+      "lamplight:smooth_sandstone_wall",
+      "lamplight:smooth_sandstone_wall_from_smooth_sandstone_stonecutting"
+    ]
+  }
+}

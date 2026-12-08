@@ -1,0 +1,131 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lamplight_amethyst_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:amethyst_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_minecraft_amethyst_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:amethyst_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_recipe_1": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_brick_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_2": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_brick_slab_from_amethyst_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_3": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_brick_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_4": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_brick_stairs_from_amethyst_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_5": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_brick_wall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_6": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_brick_wall_from_amethyst_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_7": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_bricks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_8": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_bricks_from_amethyst_block_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_9": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_pillar"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_10": {
+      "conditions": {
+        "recipe": "lamplight:amethyst_pillar_from_amethyst_block_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_11": {
+      "conditions": {
+        "recipe": "lamplight:chiseled_amethyst"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_recipe_12": {
+      "conditions": {
+        "recipe": "lamplight:chiseled_amethyst_from_amethyst_block_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_lamplight_amethyst_bricks",
+      "has_minecraft_amethyst_block",
+      "has_recipe_1",
+      "has_recipe_2",
+      "has_recipe_3",
+      "has_recipe_4",
+      "has_recipe_5",
+      "has_recipe_6",
+      "has_recipe_7",
+      "has_recipe_8",
+      "has_recipe_9",
+      "has_recipe_10",
+      "has_recipe_11",
+      "has_recipe_12"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lamplight:amethyst_brick_slab",
+      "lamplight:amethyst_brick_slab_from_amethyst_bricks_stonecutting",
+      "lamplight:amethyst_brick_stairs",
+      "lamplight:amethyst_brick_stairs_from_amethyst_bricks_stonecutting",
+      "lamplight:amethyst_brick_wall",
+      "lamplight:amethyst_brick_wall_from_amethyst_bricks_stonecutting",
+      "lamplight:amethyst_bricks",
+      "lamplight:amethyst_bricks_from_amethyst_block_stonecutting",
+      "lamplight:amethyst_pillar",
+      "lamplight:amethyst_pillar_from_amethyst_block_stonecutting",
+      "lamplight:chiseled_amethyst",
+      "lamplight:chiseled_amethyst_from_amethyst_block_stonecutting"
+    ]
+  }
+}

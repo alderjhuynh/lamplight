@@ -34,6 +34,7 @@ public class BloodThrallEntity extends Zombie {
     private @Nullable UUID ownerId;
     private @Nullable UUID firstVictimId;
     private int lifeTicks = LIFETIME_TICKS;
+    private boolean bound;
 
     public BloodThrallEntity(final EntityType<? extends BloodThrallEntity> type, final Level level) {
         super(type, level);
@@ -51,7 +52,7 @@ public class BloodThrallEntity extends Zombie {
 
         List<BloodThrallEntity> owned = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof BloodThrallEntity thrall && thrall.isAlive() && thrall.isOwnedBy(owner)) {
+            if (entity instanceof BloodThrallEntity thrall && thrall.isAlive() && !thrall.bound && thrall.isOwnedBy(owner)) {
                 owned.add(thrall);
             }
         }
@@ -75,6 +76,34 @@ public class BloodThrallEntity extends Zombie {
         level.addFreshEntity(thrall);
         level.sendParticles(ParticleTypes.CRIMSON_SPORE, thrall.getX(), thrall.getY(0.5D), thrall.getZ(),
             40, 0.4D, 0.8D, 0.4D, 0.02D);
+    }
+
+    public static BloodThrallEntity summonBound(final ServerLevel level, final LivingEntity owner, final double health, final int life) {
+        BloodThrallEntity thrall = new BloodThrallEntity(ModEntityTypes.BLOOD_THRALL, level);
+        thrall.ownerId = owner.getUUID();
+        thrall.bound = true;
+        thrall.lifeTicks = life;
+        net.minecraft.world.entity.ai.attributes.AttributeInstance max =
+            thrall.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (max != null) {
+            max.setBaseValue(health);
+        }
+        thrall.setHealth((float) health);
+        net.minecraft.world.phys.Vec3 look = owner.getLookAngle();
+        thrall.snapTo(owner.getX() + look.x * 1.6D, owner.getY(), owner.getZ() + look.z * 1.6D, owner.getYRot(), 0.0F);
+        if (!level.noCollision(thrall)) {
+            thrall.snapTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), 0.0F);
+        }
+        level.addFreshEntity(thrall);
+        return thrall;
+    }
+
+    public boolean isBound() {
+        return bound;
+    }
+
+    public void extendLife(final int ticks, final int cap) {
+        lifeTicks = Math.min(cap, lifeTicks + ticks);
     }
 
     public boolean isOwnedBy(final Entity entity) {
@@ -195,8 +224,8 @@ public class BloodThrallEntity extends Zombie {
 
     @Override
     public boolean killedEntity(final ServerLevel level, final LivingEntity entity, final DamageSource source) {
-        return true; // i know this is needed but idfk for what
-    } // OH ZILLAGER CONVERSION DUH
+        return true;
+    }
 
     @Override
     public boolean isPreventingPlayerRest(final ServerLevel level, final Player player) {

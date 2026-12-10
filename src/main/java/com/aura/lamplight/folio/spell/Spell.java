@@ -119,6 +119,14 @@ public abstract class Spell {
         return values[Mth.clamp(level - 1, 0, values.length - 1)];
     }
 
+    public CastPose pose() {
+        return switch (type()) {
+            case CHARGE -> CastPose.HOLD;
+            case CHANNELED -> CastPose.SPREAD;
+            default -> CastPose.PALM;
+        };
+    }
+
     public SpellType type() {
         return channeled ? SpellType.CHANNELED : SpellType.NORMAL;
     }

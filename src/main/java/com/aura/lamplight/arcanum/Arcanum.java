@@ -1,5 +1,6 @@
 package com.aura.lamplight.arcanum;
 
+import com.aura.lamplight.arcanum.command.ArcanumTestCommand;
 import com.aura.lamplight.arcanum.network.ArcanumPackets;
 import com.aura.lamplight.arcanum.server.AerodynamicsHandler;
 import com.aura.lamplight.arcanum.server.DashHandler;
@@ -49,6 +50,7 @@ public class Arcanum implements ModInitializer {
 		com.aura.lamplight.arcanum.server.BorrowedTimeHandler.register();
 		com.aura.lamplight.arcanum.server.ArsenalHandler.register();
 		com.aura.lamplight.arcanum.server.ResonanceProbeHandler.register();
+		ArcanumTestCommand.register();
 
 		ServerTickEvents.END_SERVER_TICK.register(JetServerHandler::tick);
 		ServerTickEvents.END_SERVER_TICK.register(FlowGlideHandler::tick);

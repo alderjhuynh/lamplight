@@ -101,11 +101,8 @@ public abstract class HeldItemsMixin {
     private static boolean fpanims$isOffsetHeldItem(ItemStack stack, Identifier id) {
         if (stack.is(ItemTags.SPEARS)) return true;
         return id != null && id.getPath().contains("scythe");
-        // DUDE I SWEAR TO GOD I MADE A SCYTHE ITEM TAG WHERE IS IT
     }
 
-    // well at least you know I didn't make this with ai
-    // (because of how absolutely fucking ass this code is)
 
     @Unique private static final float SPEAR_A_IDLE_ROT_X = 5.943396F;
     @Unique private static final float SPEAR_A_IDLE_ROT_Y = -12.31132F;
@@ -239,7 +236,6 @@ public abstract class HeldItemsMixin {
 
     @Unique
     private static boolean fpanims$isGreatswordBlock(AbstractClientPlayer player, ItemStack stack, InteractionHand hand) {
-        // greatswords block, and the rapier's parry window reuses the same raised guard pose
         return (stack.getItem() instanceof GreatswordItem || stack.getItem() instanceof RapierItem)
             && player.isUsingItem()
             && player.getUseItemRemainingTicks() > 0
@@ -370,7 +366,12 @@ public abstract class HeldItemsMixin {
 
     @Unique
     private static boolean fpanims$isCastingChargeSpell(AbstractClientPlayer player) {
-        return player == Minecraft.getInstance().player && SpellbookClientState.isCastingChargeSpell();
+        if (player != Minecraft.getInstance().player || !SpellbookClientState.isCastingChargeSpell()) {
+            return false;
+        }
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(SpellbookClientState.castingSpell());
+        com.aura.lamplight.folio.spell.Spell spell = id == null ? null : com.aura.lamplight.folio.spell.Spells.byId(id);
+        return spell == null || spell.pose() == com.aura.lamplight.folio.spell.CastPose.HOLD;
     }
 
     @Unique
@@ -413,6 +414,7 @@ public abstract class HeldItemsMixin {
     )
     private void fpanims$updateCastingPose(float partialTicks, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LocalPlayer player, int light, CallbackInfo ci) {
         double frameTime = FpAnimsClient.deltaTime * FpAnimsConfig.ANIMATION_SPEED;
+        com.aura.lamplight.puppeteer.fpanims.CastAnimator.update(player.getMainArm());
 
         boolean casting = fpanims$isCastingChargeSpell(player);
         if (this.fpanims$wasCasting && !casting) {
@@ -449,6 +451,21 @@ public abstract class HeldItemsMixin {
             }
             ci.cancel();
             return;
+        }
+        if (com.aura.lamplight.puppeteer.fpanims.CastAnimator.isActive() && player == Minecraft.getInstance().player) {
+            HumanoidArm castArm = hand == InteractionHand.MAIN_HAND
+                ? player.getMainArm()
+                : player.getMainArm().getOpposite();
+            if (com.aura.lamplight.puppeteer.fpanims.CastAnimator.controls(castArm)) {
+                if (!player.isInvisible() && !player.isScoping()) {
+                    poseStack.pushPose();
+                    com.aura.lamplight.puppeteer.fpanims.CastAnimator.transform(poseStack, castArm);
+                    this.renderPlayerArm(poseStack, submitNodeCollector, light, equipProgress, 0.0F, castArm);
+                    poseStack.popPose();
+                }
+                ci.cancel();
+                return;
+            }
         }
         boolean isUsingSandpaper = player.getMainHandItem().getItem().toString().contains("sand_paper") && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND
             || player.getOffhandItem().getItem().toString().contains("sand_paper") && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND;
@@ -1334,7 +1351,7 @@ public abstract class HeldItemsMixin {
                                     poseStack.translate(-0.3 * (double) l, 0.65, -0.1);
 
                                     if (fpanims$isOffsetHeldItem(stack, itemId)) {
-                                        poseStack.translate(0.14 * (double) l, 0.0, 0.0); // tune this
+                                        poseStack.translate(0.14 * (double) l, 0.0, 0.0);
                                     }
 
                                     poseStack.mulPose(Axis.YP.rotationDegrees((float) (-65 * l)));

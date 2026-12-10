@@ -5,6 +5,7 @@ import com.aura.lamplight.folio.DragonbladeStatePayload;
 import com.aura.lamplight.folio.MulticastBarPayload;
 import com.aura.lamplight.folio.SpellCooldownPayload;
 import com.aura.lamplight.folio.entity.ModEntityTypes;
+import com.aura.lamplight.folio.client.module.FolioClientModules;
 import com.aura.lamplight.folio.menu.FolioMenus;
 import com.aura.lamplight.folio.particle.ModParticles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -32,17 +33,30 @@ public class FolioClient implements ClientModInitializer {
 		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_STRIKE, FlameStrikeParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.SHIELD, ShieldParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.GALEFIST, GalefistParticle.Provider::new);
+		ParticleProviderRegistry.getInstance().register(ModParticles.FX, com.aura.lamplight.folio.client.fx.FxParticle.Provider::new);
+		com.aura.lamplight.folio.client.fx.FxLayers.init();
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
 			com.aura.lamplight.folio.Folio.id("dragonblade_vignette"), new DragonbladeVignette());
 
 		MenuScreens.register(FolioMenus.SPELLBOOK, SpellbookScreen::new);
 		FolioKeys.initialize();
+		FolioClientModules.init();
+		com.aura.lamplight.folio.client.fx.HullBeams.init();
 
 		ClientPlayNetworking.registerGlobalReceiver(DragonbladeStatePayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> DragonbladeVignette.setActive(payload.active(), payload.range()));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CastingStatePayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> SpellbookClientState.applyCasting(payload));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(com.aura.lamplight.folio.CastGesturePayload.TYPE, (payload, context) -> {
+			context.client().execute(() -> {
+				net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(payload.spell());
+				com.aura.lamplight.folio.spell.Spell spell = id == null ? null : com.aura.lamplight.folio.spell.Spells.byId(id);
+				if (spell != null) {
+					com.aura.lamplight.puppeteer.fpanims.CastAnimator.trigger(spell.pose(), payload.stage(), payload.holdTicks());
+				}
+			});
 		});
 		ClientPlayNetworking.registerGlobalReceiver(SpellCooldownPayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> SpellbookClientState.applyCooldown(payload));

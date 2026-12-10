@@ -60,7 +60,7 @@
     "wayfarer.BackpackTooltipGuiGraphicsMixin",
     "wayfarer.BackpackTooltipScreenMixin",
     "wayfarer.BackpackTooltipItemStackMixin",
-    "patchwork.armorrenderer.HudMixin",
+    "patchwork.armorrenderertweak.HudMixin",
     "patchwork.inventoryrenderer.HudMixin",
     "patchwork.guimovetweak.ClientInputAccessor",
     "patchwork.guimovetweak.KeyboardInputMixin",

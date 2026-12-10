@@ -20,6 +20,8 @@ import com.aura.lamplight.folio.server.GalefistHandler;
 import com.aura.lamplight.folio.server.ShieldHandler;
 import com.aura.lamplight.folio.server.FlameStrikeHandler;
 import com.aura.lamplight.folio.sound.FolioSounds;
+import com.aura.lamplight.folio.module.FolioModules;
+import com.aura.lamplight.folio.server.TimedBuffs;
 import com.aura.lamplight.folio.spell.Spells;
 import com.aura.lamplight.folio.attribute.FolioAttributes;
 import com.aura.lamplight.folio.particle.ModParticles;
@@ -42,6 +44,8 @@ public class Folio implements ModInitializer {
 		SelectSpellPayload.initialize();
 		OpenSpellbookPayload.initialize();
 		CastingStatePayload.initialize();
+		CastGesturePayload.initialize();
+		com.aura.lamplight.folio.fx.HullBeamPayload.initialize();
 		SpellCooldownPayload.initialize();
 		MulticastBarPayload.initialize();
 		FlameStrikeSwingPayload.initialize();
@@ -50,6 +54,8 @@ public class Folio implements ModInitializer {
 		ModEntityTypes.initialize();
 		FolioEffectSystem.initialize();
 		FolioSounds.initialize();
+		TimedBuffs.initialize();
+		FolioModules.init();
 		Spells.initialize();
 		DragonbladeHandler.initialize();
 		ShieldHandler.initialize();

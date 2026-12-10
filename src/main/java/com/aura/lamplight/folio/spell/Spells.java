@@ -13,21 +13,17 @@ public final class Spells {
 
     private static final Map<Identifier, Spell> BY_ID = new LinkedHashMap<>();
 
-    // arcane
     public static final Spell DRAGONBLADE = register(new DragonbladeSpell());
     public static final Spell TELEPORT = register(new TeleportSpell());
 
-    // flame
     public static final Spell FIREBALL = register(new FireballSpell());
     public static final Spell FLAME_STRIKE = register(new FlameStrikeSpell());
 
-    // wind
     public static final Spell GALEFIST = register(new GalefistSpell());
 
-    // holy
     public static final Spell SHIELD = register(new ShieldSpell());
 
-    private static Spell register(final Spell spell) {
+    public static <T extends Spell> T register(final T spell) {
         Spell previous = BY_ID.putIfAbsent(spell.id(), spell);
         if (previous != null) {
             throw new IllegalStateException("Duplicate spell id: " + spell.id());
@@ -44,6 +40,14 @@ public final class Spells {
     }
 
     public static void initialize() {
+        IceSpells.init();
+        LightningSpells.init();
+        NatureSpells.init();
+        ArcaneSpells.init();
+        FlameSpells.init();
+        WindSpells.init();
+        HolySpells.init();
+        BloodSpells.init();
         Folio.LOGGER.info("Registered {} spells for {}", BY_ID.size(), Folio.MOD_ID);
     }
 }

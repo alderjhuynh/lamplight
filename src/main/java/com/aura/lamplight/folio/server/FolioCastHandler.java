@@ -173,6 +173,7 @@ public final class FolioCastHandler {
                 multi = new MultiCasting(multiSpell, player.level().dimension(), spellLevel);
             }
             multi.spell.castAt(player.level(), player, source, multi.castsUsed);
+            CastGestures.play(player, multi.spell, multi.castsUsed);
             multi.castsUsed++;
             if (multi.castsUsed >= multi.total) {
                 MULTICAST.remove(uuid);
@@ -260,6 +261,7 @@ public final class FolioCastHandler {
         clearSlow(player);
 
         spell.cast(player.level(), player, source);
+        CastGestures.play(player, spell);
 
         startCooldown(player, spell, spell.levelOf(source), now);
         sendCastingState(player, null, 0, 0, false);
@@ -276,6 +278,26 @@ public final class FolioCastHandler {
             ServerPlayNetworking.send(player,
                 new SpellCooldownPayload(spell.id().toString(), cooldown));
         }
+    }
+
+    public static int reduceCooldowns(final ServerPlayer player, final com.aura.lamplight.folio.spell.SpellSchool school, final int ticks) {
+        Map<Identifier, Long> cooldowns = COOLDOWNS.get(player.getUUID());
+        if (cooldowns == null) {
+            return 0;
+        }
+        long now = player.level().getGameTime();
+        int changed = 0;
+        for (Map.Entry<Identifier, Long> entry : cooldowns.entrySet()) {
+            Spell spell = com.aura.lamplight.folio.spell.Spells.byId(entry.getKey());
+            if (spell == null || spell.school() != school || entry.getValue() <= now) {
+                continue;
+            }
+            long end = Math.max(now, entry.getValue() - ticks);
+            entry.setValue(end);
+            ServerPlayNetworking.send(player, new SpellCooldownPayload(entry.getKey().toString(), (int) (end - now)));
+            changed++;
+        }
+        return changed;
     }
 
     public static boolean beginScrollHold(final ServerPlayer player, final ChargeSpell spell, final ItemStack scroll) {
@@ -358,6 +380,9 @@ public final class FolioCastHandler {
         }
         clearSlow(player);
         holding.spell.chargeCancel(player.level(), player, holding.origin);
+        if (holding.origin == CastOrigin.SPELLBOOK && holding.spell.cooldownOnCancel()) {
+            startCooldown(player, holding.spell, holding.level, player.level().getGameTime());
+        }
         sendCastingState(player, null, 0, 0, false);
         if (holding.origin == CastOrigin.SCROLL && player.isUsingItem()) {
             player.stopUsingItem();

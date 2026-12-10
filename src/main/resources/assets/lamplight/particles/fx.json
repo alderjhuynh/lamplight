@@ -1,0 +1,32 @@
+{
+  "textures": [
+    "lamplight:fx_glow_soft",
+    "lamplight:fx_glow_core",
+    "lamplight:fx_sparkle",
+    "lamplight:fx_star6",
+    "lamplight:fx_ring_thin",
+    "lamplight:fx_ring_soft",
+    "lamplight:fx_ring_runic",
+    "lamplight:fx_glyph_arcane",
+    "lamplight:fx_glyph_holy",
+    "lamplight:fx_glyph_nature",
+    "lamplight:fx_beam_soft",
+    "lamplight:fx_beam_bolt",
+    "lamplight:fx_shard_ice",
+    "lamplight:fx_snowflake",
+    "lamplight:fx_thorn",
+    "lamplight:fx_leaf",
+    "lamplight:fx_drop",
+    "lamplight:fx_feather",
+    "lamplight:fx_swirl",
+    "lamplight:fx_slash",
+    "lamplight:fx_cross_holy",
+    "lamplight:fx_smoke",
+    "lamplight:fx_stone_chip",
+    "lamplight:fx_rune_a",
+    "lamplight:fx_rune_b",
+    "lamplight:fx_vortex",
+    "lamplight:fx_dot",
+    "lamplight:fx_splash"
+  ]
+}

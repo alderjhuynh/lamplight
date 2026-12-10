@@ -1,6 +1,10 @@
 package com.aura.lamplight.folio.effect;
 
 import com.aura.lamplight.folio.entity.BloodThrallEntity;
+import com.aura.lamplight.folio.fx.Fx;
+import com.aura.lamplight.folio.fx.FxSprite;
+import com.aura.lamplight.folio.fx.HullFx;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -61,16 +65,28 @@ final class EffectPayoffs {
     }
 
     private static void retribution(final ServerLevel level, final LivingEntity target, final @Nullable LivingEntity source) {
+        RetributionHooks.fire(level, target, source);
         double x = target.getX();
+        double y = target.getY();
         double z = target.getZ();
-        double top = target.getY() + target.getBbHeight() + 8.0D;
-        for (double y = target.getY(); y <= top; y += 0.25D) {
-            level.sendParticles(ParticleTypes.END_ROD, x, y, z, 2, 0.08D, 0.05D, 0.08D, 0.005D);
-        }
-        level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 1.0F, 0.9F, 0.55F),
-            x, target.getY(0.5D), z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        level.playSound(null, x, target.getY(), z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2F, 1.3F);
-        level.playSound(null, x, target.getY(), z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.6F);
+        Vec3 base = new Vec3(x, y, z);
+
+        HullFx.pillar(level, base, 46.0F, 0.5F, 0xFFFFFF, 0xFFD23F, 34, 26.0F);
+
+        Fx fx = Fx.on(level);
+        Fx.Palette gold = Fx.Palette.HOLY;
+        level.sendParticles(new com.aura.lamplight.folio.particle.BlastwaveParticleOptions(5.5F),
+            x, y + 0.15D, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        fx.flash(base.add(0.0D, 0.2D, 0.0D), gold.highlight(), 7.0F, 8);
+        fx.shockwave(base.add(0.0D, 0.1D, 0.0D), gold.primary(), 7.0F);
+        fx.ring(base.add(0.0D, 0.06D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D), gold.highlight(), 4.0F, 14);
+        fx.glyph(FxSprite.RING_RUNIC, base.add(0.0D, 0.05D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D), gold.deep(), 2.6F, 34);
+        fx.sparkCone(base.add(0.0D, 0.2D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D), 0.5D, 28, 0.55D, gold.primary(), 0.14F, 18);
+        fx.column(base, 9.0D, 0.6D, gold.primary(), 18);
+        fx.burst(base.add(0.0D, 0.6D, 0.0D), gold.highlight(), 3.0F);
+
+        level.playSound(null, x, y, z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2F, 1.3F);
+        level.playSound(null, x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.6F);
         SideDamage.deal(level, target, FolioDamageTypes.RETRIBUTION, source, EffectTuning.RETRIBUTION_DAMAGE);
     }
 }

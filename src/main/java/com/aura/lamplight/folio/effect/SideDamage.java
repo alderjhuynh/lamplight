@@ -12,10 +12,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
-final class SideDamage {
+public final class SideDamage {
     private SideDamage() {}
 
-    static boolean deal(
+    public static boolean deal(
         final ServerLevel level,
         final LivingEntity target,
         final ResourceKey<DamageType> type,

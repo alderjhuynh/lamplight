@@ -1,6 +1,6 @@
 package com.aura.lamplight.mixin.folio;
 
-import com.aura.lamplight.folio.server.ShieldHandler;
+import com.aura.lamplight.folio.effect.ProjectileBlockers;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.phys.HitResult;
@@ -14,7 +14,7 @@ public abstract class ProjectileShieldMixin {
 
     @Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
     private void lamplight$shieldBlock(final HitResult hitResult, final CallbackInfoReturnable<ProjectileDeflection> cir) {
-        if (ShieldHandler.tryBlock((Projectile) (Object) this)) {
+        if (ProjectileBlockers.tryBlock((Projectile) (Object) this)) {
             cir.setReturnValue(ProjectileDeflection.NONE);
         }
     }

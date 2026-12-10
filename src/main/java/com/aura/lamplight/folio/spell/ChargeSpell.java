@@ -20,8 +20,12 @@ public abstract class ChargeSpell extends Spell {
     }
 
     @Override
-    public final SpellType type() {
+    public SpellType type() {
         return SpellType.CHARGE;
+    }
+
+    public boolean cooldownOnCancel() {
+        return false;
     }
 
     public abstract int maxChargeTicks();

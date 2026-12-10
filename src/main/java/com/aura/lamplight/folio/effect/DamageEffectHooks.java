@@ -1,5 +1,7 @@
 package com.aura.lamplight.folio.effect;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -10,6 +12,44 @@ import net.minecraft.world.entity.LivingEntity;
 
 public final class DamageEffectHooks {
     private DamageEffectHooks() {}
+
+    @FunctionalInterface
+    public interface Modifier {
+        float modify(ServerLevel level, LivingEntity target, DamageSource source, float damage);
+    }
+
+    @FunctionalInterface
+    public interface Interceptor {
+        boolean cancel(ServerLevel level, LivingEntity target, DamageSource source, float damage);
+    }
+
+    private static final List<Modifier> MODIFIERS = new ArrayList<>();
+    private static final List<Interceptor> INTERCEPTORS = new ArrayList<>();
+
+    public static void registerModifier(final Modifier modifier) {
+        MODIFIERS.add(modifier);
+    }
+
+    public static void registerInterceptor(final Interceptor interceptor) {
+        INTERCEPTORS.add(interceptor);
+    }
+
+    public static boolean intercept(
+        final ServerLevel level,
+        final LivingEntity target,
+        final DamageSource source,
+        final float damage
+    ) {
+        if (INTERCEPTORS.isEmpty() || damage <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        for (Interceptor interceptor : INTERCEPTORS) {
+            if (interceptor.cancel(level, target, source, damage)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public static float modifyIncomingDamage(
         final ServerLevel level,
@@ -30,13 +70,11 @@ public final class DamageEffectHooks {
         float damage = incoming;
         boolean melee = isMelee(source);
 
-        // judgemet
         if (source.getEntity() instanceof LivingEntity attacker && (melee || source.is(FolioEffectTags.RANGED))) {
             int judgement = SchoolEffects.stacks(attacker, SchoolStatus.JUDGEMENT);
             damage *= reduction(judgement, EffectTuning.JUDGEMENT_REDUCTION_PER_STACK);
         }
 
-        // void
         if (melee && damage > 0.0F) {
             int voidStacks = SchoolEffects.stacks(target, SchoolStatus.VOID);
             if (voidStacks > 0) {
@@ -47,7 +85,6 @@ public final class DamageEffectHooks {
             }
         }
 
-        // resil
         if (damage > 0.0F) {
             int resilience = SchoolEffects.stacks(target, SchoolStatus.RESILIENCE);
             if (resilience > 0) {
@@ -60,13 +97,20 @@ public final class DamageEffectHooks {
             }
         }
 
+        for (Modifier modifier : MODIFIERS) {
+            if (damage <= 0.0F) {
+                break;
+            }
+            damage = modifier.modify(level, target, source, damage);
+        }
+
         if (damage > 0.0F) {
             ShockChain.onDamaged(level, target, source, damage);
         }
         return damage;
     }
 
-    private static boolean isMelee(final DamageSource source) {
+    public static boolean isMelee(final DamageSource source) {
         return source.getEntity() != null
             && source.getDirectEntity() == source.getEntity()
             && source.is(FolioEffectTags.MELEE);

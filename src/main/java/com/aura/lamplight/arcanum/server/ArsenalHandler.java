@@ -167,6 +167,8 @@ public final class ArsenalHandler {
     private static final Map<UUID, Long> VAULT_CD = new HashMap<>();
     private static final Map<UUID, Long> VAULT_SAFE_UNTIL = new HashMap<>();
     private static final Map<UUID, Long> QUICKDRAW_CD = new HashMap<>();
+    private static final Map<UUID, Long> FLICKER_CD = new HashMap<>();
+    private static final Map<UUID, Long> THROUGH_GUARD_UNTIL = new HashMap<>();
     private static final Map<UUID, Integer> LAST_SELECTED_SLOT = new HashMap<>();
     private static final Map<UUID, Stored> STORED_BLOW = new HashMap<>();
     private static final Map<UUID, Exposed> EXPOSED = new HashMap<>();
@@ -211,6 +213,8 @@ public final class ArsenalHandler {
         VAULT_CD.remove(id);
         VAULT_SAFE_UNTIL.remove(id);
         QUICKDRAW_CD.remove(id);
+        FLICKER_CD.remove(id);
+        THROUGH_GUARD_UNTIL.remove(id);
         LAST_SELECTED_SLOT.remove(id);
         STORED_BLOW.remove(id);
         SKEWER.remove(id);
@@ -624,7 +628,12 @@ public final class ArsenalHandler {
             ItemStack w = source.getWeaponItem();
             int hh = w == null ? 0 : lvl(w, ArcanumEnchantments.HEADHUNTER);
             if (hh > 0 && blind > 0) {
-                victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40 + 20 * hh, 0, false, true));
+                int duration = 40 + 20 * hh;
+                if (lvl(w, ArcanumEnchantments.SMOKE_VEIL) > 0) {
+                    duration = duration * 3 / 2;
+                    RebuildHandler.smokeCloud(level, attacker, victim.getX(), victim.getY() + 0.5D, victim.getZ());
+                }
+                victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, duration, 0, false, true));
                 level.sendParticles(ParticleTypes.CRIT, arrow.getX(), arrow.getY(), arrow.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.3D);
             }
         }
@@ -1133,18 +1142,43 @@ public final class ArsenalHandler {
         if (l <= 0) {
             return;
         }
-        ServerLevel level = (ServerLevel) victim.level();
-        if (attacker instanceof Player other) {
+        disarmTarget((ServerLevel) victim.level(), attacker, l);
+    }
+
+    private static void disarmTarget(ServerLevel level, LivingEntity target, int l) {
+        if (target instanceof Player other) {
             ItemStack held = other.getMainHandItem();
             if (!held.isEmpty()) {
                 other.getCooldowns().addCooldown(held, 40 + 20 * l);
             }
-        } else if (attacker instanceof Mob mob) {
+        } else if (target instanceof Mob mob) {
             DISARMED.put(mob.getUUID(), level.getGameTime() + 40L + 30L * l);
             mob.setTarget(null);
             mob.getNavigation().stop();
         }
-        level.sendParticles(ParticleTypes.ENCHANTED_HIT, attacker.getX(), attacker.getY(0.7D), attacker.getZ(), 10, 0.3D, 0.3D, 0.3D, 0.2D);
+        level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.7D), target.getZ(),
+                10, 0.3D, 0.3D, 0.3D, 0.2D);
+    }
+
+    public static boolean tryThroughGuard(ServerLevel level, LivingEntity attacker, LivingEntity victim, ItemStack weapon) {
+        if (!(attacker instanceof Player)) {
+            return false;
+        }
+        Long until = THROUGH_GUARD_UNTIL.get(attacker.getUUID());
+        if (until == null || level.getGameTime() > until) {
+            return false;
+        }
+        int l = lvl(weapon, ArcanumEnchantments.DISARM);
+        if (l <= 0 || lvl(weapon, ArcanumEnchantments.FLECHE) <= 0) {
+            return false;
+        }
+        THROUGH_GUARD_UNTIL.remove(attacker.getUUID());
+        disarmTarget(level, victim, l);
+        level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.8D), victim.getZ(),
+                10, 0.25D, 0.3D, 0.25D, 0.25D);
+        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 0.5F, 1.7F);
+        return true;
     }
 
     public static void onRapierThrust(ServerPlayer player) {
@@ -1162,6 +1196,9 @@ public final class ArsenalHandler {
         player.hurtMarked = true;
         ServerLevel level = (ServerLevel) player.level();
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.2D), player.getZ(), 8, 0.2D, 0.1D, 0.2D, 0.05D);
+        if (lvl(player.getMainHandItem(), ArcanumEnchantments.DISARM) > 0) {
+            THROUGH_GUARD_UNTIL.put(player.getUUID(), level.getGameTime() + 30L);
+        }
     }
 
     public static double stoccataReach(ItemStack rapier) {
@@ -1419,6 +1456,28 @@ public final class ArsenalHandler {
         acc.arsenal$setAttackStrengthTicker((int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1);
     }
 
+    private static final long FLICKER_COOLDOWN_TICKS = 40L;
+
+    public static void flicker(ServerPlayer player, ItemStack weapon) {
+        if (lvl(weapon, ArcanumEnchantments.FEINT) <= 0 || lvl(weapon, ArcanumEnchantments.QUICKDRAW) <= 0) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        Long cd = FLICKER_CD.get(player.getUUID());
+        if (cd != null && cd >= now) {
+            return;
+        }
+        FLICKER_CD.put(player.getUUID(), now + FLICKER_COOLDOWN_TICKS);
+        PlayerAttackStrengthAccessor acc = (PlayerAttackStrengthAccessor) (Object) player;
+        acc.arsenal$setAttackStrengthTicker((int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1);
+        if (player.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getEyeY() - 0.4D,
+                    player.getZ(), 5, 0.25D, 0.2D, 0.25D, 0.2D);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.35F, 2.0F);
+        }
+    }
+
     public static void onLanded(LivingEntity entity, double fallDistance) {
         if (!(entity instanceof ServerPlayer player) || player.isSpectator() || fallDistance < 3.0D) {
             return;
@@ -1430,6 +1489,7 @@ public final class ArsenalHandler {
         ServerLevel level = (ServerLevel) player.level();
         double power = Mth.clamp(fallDistance, 3.0D, 16.0D);
         double radius = 2.5D + quake + power * 0.15D;
+        boolean backdraft = armor(player, ArcanumEnchantments.FLAME_WALKER) > 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 1.5D, radius),
                 t -> t != player && t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
             if (e.distanceTo(player) > radius) {
@@ -1437,9 +1497,33 @@ public final class ArsenalHandler {
             }
             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40 + 20 * quake, 2, false, true));
             away(e, player, 0.45D + 0.03D * power, 0.3D);
+            if (backdraft) {
+                e.igniteForSeconds(3.0F);
+            }
         }
         RebuildHandler.slamParticles(level, player.getX(), player.getY(), player.getZ(), power, 1.0D, 0.3D);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.9F, 1.1F);
+        if (!backdraft) {
+            return;
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, false, true));
+        for (int i = 0; i < 12; i++) {
+            double a = i * (Math.PI * 2.0D / 12.0D);
+            double x = player.getX() + Math.cos(a) * radius * 0.85D;
+            double z = player.getZ() + Math.sin(a) * radius * 0.85D;
+            BlockPos at = BlockPos.containing(x, player.getY() + 0.2D, z);
+            if (!level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isSolidRender()) {
+                continue;
+            }
+            net.minecraft.world.level.block.state.BlockState fire =
+                    net.minecraft.world.level.block.BaseFireBlock.getState(level, at);
+            if (fire.canSurvive(level, at)) {
+                level.setBlockAndUpdate(at, fire);
+            }
+            level.sendParticles(ParticleTypes.FLAME, x, at.getY() + 0.2D, z, 4, 0.15D, 0.1D, 0.15D, 0.01D);
+        }
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7F, 0.8F);
     }
 
     private static void provoke(ServerLevel level, ServerPlayer player) {

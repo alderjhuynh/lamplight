@@ -435,6 +435,10 @@ public final class RebuildHandler {
             return;
         }
         FEINT_ARMED.put(id, player.tickCount);
+        if (player instanceof ServerPlayer sp
+                && lvl(player.getMainHandItem(), ArcanumEnchantments.QUICKDRAW) > 0) {
+            ArsenalHandler.flicker(sp, player.getMainHandItem());
+        }
         if (!(player.level() instanceof ServerLevel level)) return;
         Integer lastChime = FEINT_CHIME_AT.get(id);
         if (lastChime != null && player.tickCount - lastChime < FEINT_CHIME_COOLDOWN_TICKS) return;
@@ -670,6 +674,7 @@ public final class RebuildHandler {
         if (attacker instanceof Player coilAttacker) stormCoilSpend(level, coilAttacker, victim);
         int feintLvl = lvl(weapon, ArcanumEnchantments.FEINT);
         if (feintLvl > 0) feint(level, attacker, victim, amount, feintLvl);
+        ArsenalHandler.tryThroughGuard(level, attacker, victim, weapon);
         int heavyLvl = lvl(weapon, ArcanumEnchantments.HEAVY);
         if (heavyLvl > 0 && attacker.fallDistance > 0.0F) heavy(level, attacker, victim, heavyLvl);
         int riposteLvl = lvl(weapon, ArcanumEnchantments.RIPOSTE);
@@ -952,8 +957,9 @@ public final class RebuildHandler {
                                    ItemStack tool, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
         if (RECURSING.get()) return;
 
-        if (lvl(tool, ArcanumEnchantments.KILN_HANDS) > 0 && isOre(state)
-                && player.getRandom().nextFloat() < 0.70F) {
+        int kiln = lvl(tool, ArcanumEnchantments.KILN_HANDS);
+        float chance = ArsenalTools.veinMining() && lvl(tool, ArcanumEnchantments.LODE) > 0 ? 1.0F : 0.70F;
+        if (kiln > 0 && isOre(state) && player.getRandom().nextFloat() < chance) {
             ItemStack input = new ItemStack(state.getBlock().asItem());
             ItemStack smelted = level.getServer().getRecipeManager()
                     .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
@@ -1076,6 +1082,16 @@ public final class RebuildHandler {
         }
     }
 
+    private static final long DOGFIGHT_TICKS = 100L;
+    private static final Map<UUID, Long> DOGFIGHT_UNTIL = new HashMap<>();
+
+    public static void onJetRocket(LivingEntity shooter, ItemStack crossbow) {
+        if (lvl(crossbow, ArcanumEnchantments.KITING) <= 0) {
+            return;
+        }
+        DOGFIGHT_UNTIL.put(shooter.getUUID(), shooter.level().getGameTime() + DOGFIGHT_TICKS);
+    }
+
     private static void kitingTick(ServerPlayer player) {
         AttributeInstance move = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (move == null) return;
@@ -1092,6 +1108,28 @@ public final class RebuildHandler {
             }
         } else if (move.hasModifier(modId)) {
             move.removeModifier(modId);
+        }
+
+        Long dogfight = DOGFIGHT_UNTIL.get(player.getUUID());
+        if (dogfight == null) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        if (now > dogfight || player.onGround() || player.isInWater()) {
+            DOGFIGHT_UNTIL.remove(player.getUUID());
+            return;
+        }
+        if (!charging) {
+            return;
+        }
+        Vec3 motion = player.getDeltaMovement();
+        if (motion.y < -0.12D) {
+            player.setDeltaMovement(motion.x, -0.12D, motion.z);
+            player.hurtMarked = true;
+        }
+        if (player.tickCount % 4 == 0 && player.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2D, player.getZ(),
+                    2, 0.25D, 0.05D, 0.25D, 0.02D);
         }
     }
 
@@ -1220,7 +1258,11 @@ public final class RebuildHandler {
     }
 
     private static void smokeVeil(ServerLevel level, LivingEntity shooter, AbstractArrow arrow) {
-        AreaEffectCloud cloud = new AreaEffectCloud(level, arrow.getX(), arrow.getY(), arrow.getZ());
+        smokeCloud(level, shooter, arrow.getX(), arrow.getY(), arrow.getZ());
+    }
+
+    public static void smokeCloud(ServerLevel level, LivingEntity shooter, double x, double y, double z) {
+        AreaEffectCloud cloud = new AreaEffectCloud(level, x, y, z);
         cloud.setOwner(shooter);
         cloud.setRadius(2.5F);
         cloud.setWaitTime(0);
@@ -1229,7 +1271,7 @@ public final class RebuildHandler {
         cloud.setCustomParticle(ParticleTypes.SMOKE);
         cloud.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
         level.addFreshEntity(cloud);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, arrow.getX(), arrow.getY() + 0.5D, arrow.getZ(),
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.5D, z,
                 12, 0.5D, 0.3D, 0.5D, 0.02D);
     }
 

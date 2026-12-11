@@ -83,7 +83,15 @@ public abstract class FishingHookArsenalMixin {
         }
         if (++this.arsenal$barbTicks >= 20) {
             this.arsenal$barbTicks = 0;
-            RebuildHandler.bonusDamage(level, target, owner, 1.0F + 0.5F * barbed);
+            float damage = 1.0F + 0.5F * barbed;
+            int longcast = ArsenalTools.rodLevel(owner, ArcanumEnchantments.LONGCAST);
+            if (longcast > 0) {
+                float distance = (float) self.position().distanceTo(owner.position());
+                damage *= 1.0F + Math.min(1.0F, distance / 12.0F);
+                level.sendParticles(ParticleTypes.SPLASH, target.getX(), target.getY(0.5D), target.getZ(),
+                        6, 0.2D, 0.2D, 0.2D, 0.05D);
+            }
+            RebuildHandler.bonusDamage(level, target, owner, damage);
             level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5D), target.getZ(), 4, 0.2D, 0.2D, 0.2D, 0.1D);
         }
     }

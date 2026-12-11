@@ -181,8 +181,10 @@ public final class ArcanumTestCommand {
         List<Part> parts = new ArrayList<>();
         collectParts(synergy, parts);
 
-        // Single-item synergies (e.g. Grudge) need every enchantment on the same stack.
-        if (parts.stream().allMatch(part -> part.slot() == null)) {
+        boolean oneSlot = parts.stream().allMatch(part -> part.slot() == null)
+                || (parts.getFirst().slot() != null
+                        && parts.stream().allMatch(part -> part.slot() == parts.getFirst().slot()));
+        if (oneSlot) {
             ItemStack combined = combinedItem(parts, enchants, candidates);
             if (combined != null) return List.of(combined);
         }

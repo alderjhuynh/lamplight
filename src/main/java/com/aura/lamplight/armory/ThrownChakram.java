@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -111,6 +113,8 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 	private int spinDuration;
 	private @Nullable Vec3 spinAnchor;
 	private int lastBurstTick = -1000;
+	private boolean ripcord;
+	private final IntOpenHashSet ripcordHits = new IntOpenHashSet();
 
 	public ThrownChakram(final EntityType<? extends ThrownChakram> type, final Level level) {
 		super(type, level);
@@ -298,6 +302,9 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		if (!this.isAlive()) {
 			return;
 		}
+		if (this.ripcord && this.isReturning() && owner instanceof LivingEntity living) {
+			this.ripcordSweep(level, living);
+		}
 
 		if (this.spinAnchor != null) {
 			Vec3 anchor = this.spinAnchor;
@@ -397,12 +404,36 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		this.beginReturn(level);
 	}
 
+	private void ripcordSweep(final ServerLevel level, final LivingEntity owner) {
+		float damage = ChakramEnchantments.buzzsawPulseDamage(this.damage);
+		DamageSource source = this.meleeSource(level, owner, CHAKRAM_SPIN_DAMAGE);
+		ItemStack weapon = this.getItem();
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+				owner.getBoundingBox().inflate(2.0D, 1.0D, 2.0D),
+				t -> this.canDamage(t, owner))) {
+			if (target == owner || !this.ripcordHits.add(target.getId())) {
+				continue;
+			}
+			if (target.hurtServer(level, source, damage)) {
+				EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
+				level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY(0.6D), target.getZ(),
+						1, 0.0D, 0.0D, 0.0D, 0.0D);
+				level.playSound(null, target.getX(), target.getY(), target.getZ(),
+						ArmorySounds.CHAKRAM_HIT, SoundSource.PLAYERS, 0.4F, 1.3F);
+			}
+		}
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, owner.getX(), owner.getY() + 0.2D, owner.getZ(),
+				2, 0.2D, 0.2D, 0.2D, 0.05D);
+	}
+
 	private void beginReturn(final ServerLevel level) {
 		this.entityData.set(DATA_RETURNING, true);
 		this.speed = RETURN_START_SPEED;
 		this.seekTicks = 0;
 		this.hitThisLeg.clear();
 		this.needsSync = true;
+		this.ripcord = this.spinUsed && this.levels.tether() > 0 && this.levels.buzzsaw() > 0;
+		this.ripcordHits.clear();
 		Entity tetherOwner = this.getOwner();
 		if (this.levels.tether() > 0 && tetherOwner != null) {
 			ChakramEnchantments.tetherPull(tetherOwner, this.position(), this.levels.tether());
@@ -622,6 +653,14 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 		if (this.hits > 0 && owner instanceof LivingEntity living) {
 			int ticks = Math.min(MOMENTUM_MAX_TICKS, MOMENTUM_BASE_TICKS + MOMENTUM_PER_HIT_TICKS * this.hits);
 			living.addEffect(ChakramEnchantments.catchSpeed(ticks, this.levels.accelerando()));
+		}
+
+		if (this.ripcord && owner instanceof LivingEntity living) {
+			living.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, 0, false, true));
+			level.sendParticles(ParticleTypes.GUST, living.getX(), living.getY() + 0.5D, living.getZ(),
+					4, 0.3D, 0.2D, 0.3D, 0.1D);
+			level.playSound(null, living.getX(), living.getY(), living.getZ(),
+					ArmorySounds.CHAKRAM_CATCH, SoundSource.PLAYERS, 0.6F, 1.5F);
 		}
 
 		Vec3 c = owner.getBoundingBox().getCenter();

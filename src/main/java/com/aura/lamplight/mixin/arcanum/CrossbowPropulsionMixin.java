@@ -1,6 +1,7 @@
 package com.aura.lamplight.mixin.arcanum;
 
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
+import com.aura.lamplight.arcanum.server.RebuildHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.CrossbowItem;
@@ -25,6 +26,7 @@ public class CrossbowPropulsionMixin {
         if (!ArcanumEnchantmentHelper.hasPropulsion(weapon)) return;
 
         proj.addTag("lamplight:jet_rocket");
+        RebuildHandler.onJetRocket(shooter, weapon);
 
     }
 }

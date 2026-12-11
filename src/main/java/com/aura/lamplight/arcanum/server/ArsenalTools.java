@@ -45,6 +45,11 @@ public final class ArsenalTools {
 
     private static final String TAG_ORE_SENSE = "lamplight_ore_sense";
     private static final ThreadLocal<Boolean> BREAKING = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Boolean> VEIN_MINING = ThreadLocal.withInitial(() -> false);
+
+    public static boolean veinMining() {
+        return VEIN_MINING.get();
+    }
 
     private record GlowMark(ResourceKey<Level> dim, UUID entity, long until) {}
 
@@ -155,24 +160,29 @@ public final class ArsenalTools {
         Set<BlockPos> seen = new HashSet<>();
         queue.add(origin);
         seen.add(origin);
-        while (!queue.isEmpty() && broken < limit) {
-            BlockPos p = queue.poll();
-            for (int dx = -1; dx <= 1 && broken < limit; dx++) {
-                for (int dy = -1; dy <= 1 && broken < limit; dy++) {
-                    for (int dz = -1; dz <= 1 && broken < limit; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) continue;
-                        BlockPos n = p.offset(dx, dy, dz);
-                        if (!seen.add(n) || !level.hasChunkAt(n)) continue;
-                        BlockState ns = level.getBlockState(n);
-                        if (!family.equals(oreFamily(ns)) || !player.hasCorrectToolForDrops(ns)) continue;
-                        if (player.getMainHandItem().isEmpty()) return;
-                        if (player.gameMode.destroyBlock(n)) {
-                            broken++;
-                            queue.add(n);
+        VEIN_MINING.set(true);
+        try {
+            while (!queue.isEmpty() && broken < limit) {
+                BlockPos p = queue.poll();
+                for (int dx = -1; dx <= 1 && broken < limit; dx++) {
+                    for (int dy = -1; dy <= 1 && broken < limit; dy++) {
+                        for (int dz = -1; dz <= 1 && broken < limit; dz++) {
+                            if (dx == 0 && dy == 0 && dz == 0) continue;
+                            BlockPos n = p.offset(dx, dy, dz);
+                            if (!seen.add(n) || !level.hasChunkAt(n)) continue;
+                            BlockState ns = level.getBlockState(n);
+                            if (!family.equals(oreFamily(ns)) || !player.hasCorrectToolForDrops(ns)) continue;
+                            if (player.getMainHandItem().isEmpty()) return;
+                            if (player.gameMode.destroyBlock(n)) {
+                                broken++;
+                                queue.add(n);
+                            }
                         }
                     }
                 }
             }
+        } finally {
+            VEIN_MINING.set(false);
         }
     }
 

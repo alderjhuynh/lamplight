@@ -17,7 +17,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -88,7 +87,7 @@ public final class RebuildHandler {
 
         LAST_MELEE_HIT.remove(uuid);
         FEINT_ARMED.remove(uuid);
-        DIGGING.remove(uuid);
+        FEINT_CHIME_AT.remove(uuid);
         SWING_SCALE.remove(uuid);
 
         RIPOSTE_WINDOW.remove(uuid);
@@ -416,9 +415,11 @@ public final class RebuildHandler {
                 SoundEvents.MACE_SMASH_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.9F);
     }
 
+    private static final int FEINT_WINDOW_TICKS = 40;
+    private static final int FEINT_CHIME_COOLDOWN_TICKS = 8;
     private static final Map<UUID, Integer> LAST_MELEE_HIT = new HashMap<>();
     private static final Map<UUID, Integer> FEINT_ARMED = new HashMap<>();
-    private static final Set<UUID> DIGGING = new HashSet<>();
+    private static final Map<UUID, Integer> FEINT_CHIME_AT = new HashMap<>();
 
     public static void noteAttackAttempt(Player player) {
         LAST_MELEE_HIT.put(player.getUUID(), player.tickCount);
@@ -429,31 +430,25 @@ public final class RebuildHandler {
         UUID id = player.getUUID();
         Integer lastHit = LAST_MELEE_HIT.get(id);
         if (lastHit != null && lastHit == player.tickCount) return;
-        if (DIGGING.contains(id)) return;
         if (lvl(player.getMainHandItem(), ArcanumEnchantments.FEINT) <= 0) {
             FEINT_ARMED.remove(id);
             return;
         }
         FEINT_ARMED.put(id, player.tickCount);
-        if (player.level() instanceof ServerLevel level) {
-            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
-                    SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 0.45F, 1.9F);
-            level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getEyeY() - 0.3D, player.getZ(),
-                    6, 0.35D, 0.2D, 0.35D, 0.3D);
-        }
-    }
-
-    public static void onPlayerAction(Player player, ServerboundPlayerActionPacket.Action action) {
-        UUID id = player.getUUID();
-        if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) DIGGING.add(id);
-        else if (action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK
-                || action == ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK) DIGGING.remove(id);
+        if (!(player.level() instanceof ServerLevel level)) return;
+        Integer lastChime = FEINT_CHIME_AT.get(id);
+        if (lastChime != null && player.tickCount - lastChime < FEINT_CHIME_COOLDOWN_TICKS) return;
+        FEINT_CHIME_AT.put(id, player.tickCount);
+        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
+                SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.7F);
+        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getEyeY() - 0.3D, player.getZ(),
+                6, 0.35D, 0.2D, 0.35D, 0.3D);
     }
 
     private static void feint(ServerLevel level, LivingEntity attacker, LivingEntity victim, float amount, int lvl) {
         UUID id = attacker.getUUID();
         Integer armed = FEINT_ARMED.remove(id);
-        if (armed == null || attacker.tickCount - armed > 40) {
+        if (armed == null || attacker.tickCount - armed > FEINT_WINDOW_TICKS) {
             return;
         }
         bonusDamage(level, victim, attacker, amount * 0.60F);
@@ -812,7 +807,7 @@ public final class RebuildHandler {
         if (player.level() instanceof ServerLevel level) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.SLIME_JUMP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
-            level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1D, player.getZ(),
+            level.sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.1D, player.getZ(),
                     8, 0.3D, 0.05D, 0.3D, 0.05D);
         }
     }
@@ -1136,7 +1131,7 @@ public final class RebuildHandler {
         }
 
         if (lvl(weapon, ArcanumEnchantments.REPEATER) > 0 && shooter instanceof Player repeaterShooter
-                && shooter.getRandom().nextFloat() < 0.5F) {
+                && (ArsenalHandler.gunslingerActive(repeaterShooter) || shooter.getRandom().nextFloat() < 0.5F)) {
             ArsenalHandler.repeat(repeaterShooter);
         }
 

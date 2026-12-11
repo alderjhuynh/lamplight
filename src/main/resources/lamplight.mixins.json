@@ -75,6 +75,7 @@
     "arcanum.TridentLoyaltyMixin",
     "arcanum.WebWalkerMixin",
     "arcanum.WhirlwindMixin",
+    "arcanum.ZephyrDodgeMixin",
     "armory.AbstractContainerMenuInvoker",
     "armory.InventoryMenuMixin",
     "armory.InventoryMixin",

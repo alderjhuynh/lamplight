@@ -8,7 +8,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -24,11 +23,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -39,27 +35,12 @@ public final class ArmorEffects {
     private static final Identifier PILGRIM_EFFICIENCY = Arcanum.id("pilgrim_efficiency");
     private static final double SOUL_SPEED_III = 0.0615D;
 
-    private static final int RING_TICKS = 12;
-    private static final double RING_RADIUS = 5.0D;
-    private static final int RING_INTERVAL = 80;
+    private static final double SHROUD_RING_RADIUS = 1.0D;
+    private static final double SHROUD_AURA_RADIUS = 5.0D;
+    private static final int SHROUD_AURA_INTERVAL = 80;
 
     private static final Map<UUID, Float> REGEN = new HashMap<>();
     private static final Set<UUID> LAST_STAND = new HashSet<>();
-    private static final Set<UUID> WALL_KICK_USED = new HashSet<>();
-
-    private static final class Ring {
-        final UUID owner;
-        final ServerLevel level;
-        int age;
-        final Set<UUID> hit = new HashSet<>();
-
-        Ring(UUID owner, ServerLevel level) {
-            this.owner = owner;
-            this.level = level;
-        }
-    }
-
-    private static final List<Ring> RINGS = new ArrayList<>();
 
     private ArmorEffects() {
     }
@@ -67,8 +48,6 @@ public final class ArmorEffects {
     public static void clearPlayer(UUID id) {
         REGEN.remove(id);
         LAST_STAND.remove(id);
-        WALL_KICK_USED.remove(id);
-        RINGS.removeIf(r -> r.owner.equals(id));
     }
 
     public static void ensure(LivingEntity entity, Holder<MobEffect> effect, int duration, int refreshBelow, boolean visible) {
@@ -197,13 +176,11 @@ public final class ArmorEffects {
     }
 
     private static void wallKick(ServerLevel level, ServerPlayer player) {
-        UUID id = player.getUUID();
         if (player.onGround() || player.isInWater() || player.onClimbable() || player.isPassenger()
                 || player.getAbilities().flying || player.isFallFlying()) {
-            WALL_KICK_USED.remove(id);
             return;
         }
-        if (!player.isShiftKeyDown() || WALL_KICK_USED.contains(id)
+        if (!player.isShiftKeyDown()
                 || RebuildHandler.armorLvl(player, ArcanumEnchantments.WALL_KICK) <= 0) {
             return;
         }
@@ -219,67 +196,59 @@ public final class ArmorEffects {
         if (wall == null) {
             return;
         }
-        WALL_KICK_USED.add(id);
         Vec3 v = player.getDeltaMovement();
-        player.setDeltaMovement(v.x - wall.getStepX() * 0.22D, 0.55D, v.z - wall.getStepZ() * 0.22D);
+        player.setDeltaMovement(v.x - wall.getStepX() * 0.06D, 0.7D, v.z - wall.getStepZ() * 0.06D);
         player.hurtMarked = true;
         player.fallDistance = 0.0D;
-        level.sendParticles(ParticleTypes.POOF, player.getX() + wall.getStepX() * 0.4, player.getY(0.4),
-                player.getZ() + wall.getStepZ() * 0.4, 6, 0.15, 0.2, 0.15, 0.02);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.5F);
+        if (player.tickCount % 4 == 0) {
+            level.sendParticles(ParticleTypes.POOF, player.getX() + wall.getStepX() * 0.4, player.getY(0.4),
+                    player.getZ() + wall.getStepZ() * 0.4, 6, 0.15, 0.2, 0.15, 0.02);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.5F);
+        }
     }
 
     private static void shroud(ServerLevel level, ServerPlayer player) {
-        if (player.isAlive() && player.tickCount % RING_INTERVAL == 0
-                && RebuildHandler.armorLvl(player, ArcanumEnchantments.SHROUD) > 0) {
-            RINGS.add(new Ring(player.getUUID(), level));
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 0.5F, 0.6F);
+        if (!player.isAlive() || RebuildHandler.armorLvl(player, ArcanumEnchantments.SHROUD) <= 0) {
+            return;
+        }
+        if (player.tickCount % 10 == 0) {
+            shroudRing(level, player);
+        }
+        if (player.tickCount % SHROUD_AURA_INTERVAL == 0) {
+            shroudAura(level, player);
         }
     }
 
-    public static void tickGlobal(MinecraftServer server) {
-        if (RINGS.isEmpty()) {
-            return;
+    private static void shroudRing(ServerLevel level, ServerPlayer player) {
+        double cx = player.getX();
+        double cy = player.getY() + 0.15D;
+        double cz = player.getZ();
+        int points = 8;
+        for (int i = 0; i < points; i++) {
+            double a = i * (Math.PI * 2.0D / points);
+            double px = cx + Math.cos(a) * SHROUD_RING_RADIUS;
+            double pz = cz + Math.sin(a) * SHROUD_RING_RADIUS;
+            level.sendParticles(new DustParticleOptions(0x180A24, 1.8F), px, cy, pz, 1, 0.0, 0.05, 0.0, 0.0);
         }
-        Iterator<Ring> it = RINGS.iterator();
-        while (it.hasNext()) {
-            Ring ring = it.next();
-            if (!(ring.level.getEntity(ring.owner) instanceof ServerPlayer owner) || !owner.isAlive()
-                    || owner.level() != ring.level || ring.age > RING_TICKS) {
-                it.remove();
+    }
+
+    private static void shroudAura(ServerLevel level, ServerPlayer player) {
+        double cx = player.getX();
+        double cy = player.getY() + 0.15D;
+        double cz = player.getZ();
+        AABB area = new AABB(cx - SHROUD_AURA_RADIUS, cy - 1.0D, cz - SHROUD_AURA_RADIUS,
+                cx + SHROUD_AURA_RADIUS, cy + 3.0D, cz + SHROUD_AURA_RADIUS);
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area)) {
+            if (target == player || !target.isAlive() || target.isAlliedTo(player)) {
                 continue;
             }
-            ring.age++;
-            double radius = RING_RADIUS * ring.age / RING_TICKS;
-            double cx = owner.getX();
-            double cy = owner.getY() + 0.15D;
-            double cz = owner.getZ();
-            int points = Math.max(18, (int) (radius * 10));
-            for (int i = 0; i < points; i++) {
-                double a = i * (Math.PI * 2.0D / points);
-                double px = cx + Math.cos(a) * radius;
-                double pz = cz + Math.sin(a) * radius;
-                ring.level.sendParticles(new DustParticleOptions(0x180A24, 1.8F), px, cy, pz, 1, 0.0, 0.05, 0.0, 0.0);
-                if (i % 3 == 0) {
-                    ring.level.sendParticles(ParticleTypes.SQUID_INK, px, cy + 0.2, pz, 0, 0.0, 0.02, 0.0, 1.0);
-                }
+            double dx = target.getX() - cx;
+            double dz = target.getZ() - cz;
+            if (dx * dx + dz * dz > SHROUD_AURA_RADIUS * SHROUD_AURA_RADIUS) {
+                continue;
             }
-            AABB area = new AABB(cx - radius, cy - 1.0, cz - radius, cx + radius, cy + 3.0, cz + radius);
-            for (LivingEntity target : ring.level.getEntitiesOfClass(LivingEntity.class, area)) {
-                if (target == owner || !target.isAlive() || ring.hit.contains(target.getUUID())
-                        || target.isAlliedTo(owner)) {
-                    continue;
-                }
-                double dx = target.getX() - cx;
-                double dz = target.getZ() - cz;
-                if (dx * dx + dz * dz > radius * radius) {
-                    continue;
-                }
-                ring.hit.add(target.getUUID());
-                target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, true, true), owner);
-            }
+            target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, true, true), player);
         }
     }
 }

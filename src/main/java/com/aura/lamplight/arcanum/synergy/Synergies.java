@@ -3,11 +3,24 @@ package com.aura.lamplight.arcanum.synergy;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantments;
 import com.aura.lamplight.arcanum.synergy.Synergy.Part;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 import java.util.List;
 
 public final class Synergies {
     private Synergies() {}
+
+    public static final Synergy BELLOWS = new Synergy("bellows",
+            List.of(
+                    Part.onItem(Enchantments.MULTISHOT),
+                    Part.onItem(ArcanumEnchantments.SHRAPNEL)),
+            null, 2, 3);
+
+    public static final Synergy GUNSLINGER = new Synergy("gunslinger",
+            List.of(
+                    Part.onItem(Enchantments.QUICK_CHARGE),
+                    Part.onItem(ArcanumEnchantments.REPEATER)),
+            null, 2, 3);
 
     public static final Synergy WAVEDASH = new Synergy("wavedash",
             List.of(
@@ -25,5 +38,5 @@ public final class Synergies {
                     Part.onItem(ArcanumEnchantments.PARAPET)),
             null, 1, 2);
 
-    public static final List<Synergy> ALL = List.of(WAVEDASH, FLOWSTATE, GRUDGE);
+    public static final List<Synergy> ALL = List.of(BELLOWS, GUNSLINGER, WAVEDASH, FLOWSTATE, GRUDGE);
 }

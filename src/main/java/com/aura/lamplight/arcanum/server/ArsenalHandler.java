@@ -53,6 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -82,6 +83,11 @@ public final class ArsenalHandler {
     private static final int SIDESTEP_COOLDOWN_TICKS = 30;
     private static final int PERFECT_GUARD_ATTEMPT_TICKS = 24;
     private static final float STORED_BLOW_PARAPET_BONUS = 0.2F;
+    private static final int FLAME_STREAM_BASE_TICKS = 20;
+    private static final int FLAME_STREAM_TICKS_PER_LEVEL = 10;
+    private static final int FLAME_STREAM_PULSE_TICKS = 5;
+    private static final int GUNSLINGER_BASE_TICKS = 30;
+    private static final int GUNSLINGER_TICKS_PER_QUICK_CHARGE = 8;
 
     private static final TagKey<Item> SPEARS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("melee_weapons/spears"));
     private static final float VAULT_MIN_PITCH = 55.0F;
@@ -123,6 +129,35 @@ public final class ArsenalHandler {
         }
     }
 
+    private static final class FlameStream {
+        final ResourceKey<Level> dim;
+        final UUID owner;
+        final Vec3 origin;
+        final Vec3 dir;
+        final Vec3 side;
+        final Vec3 up;
+        final double range;
+        final double spread;
+        final double cos;
+        final float igniteSeconds;
+        int ticksLeft;
+
+        FlameStream(ResourceKey<Level> dim, UUID owner, Vec3 origin, Vec3 dir, Vec3 side, Vec3 up,
+                    double range, double spread, double cos, float igniteSeconds, int ticksLeft) {
+            this.dim = dim;
+            this.owner = owner;
+            this.origin = origin;
+            this.dir = dir;
+            this.side = side;
+            this.up = up;
+            this.range = range;
+            this.spread = spread;
+            this.cos = cos;
+            this.igniteSeconds = igniteSeconds;
+            this.ticksLeft = ticksLeft;
+        }
+    }
+
     private static final Map<UUID, Long> LAST_COMBAT = new HashMap<>();
     private static final Set<UUID> ABLATIVE_ACTIVE = new HashSet<>();
     private static final Map<UUID, Long> PERFECT_GUARD_CD = new HashMap<>();
@@ -147,7 +182,9 @@ public final class ArsenalHandler {
     private static final Set<UUID> DRAWCUT_PENDING = new HashSet<>();
     private static final Set<UUID> PERFECT_GUARD_FAILED = new HashSet<>();
     private static final Map<UUID, Long> LAST_SHRAPNEL = new HashMap<>();
+    private static final Map<UUID, Long> GUNSLINGER_UNTIL = new HashMap<>();
     private static final List<RainVolley> RAINS = new ArrayList<>();
+    private static final List<FlameStream> FLAMES = new ArrayList<>();
     private static int clientQuickdrawSlot = -1;
     private static long clientQuickdrawCooldown = 0L;
     private static float clientDrawcutFraction = 0.0F;
@@ -184,6 +221,8 @@ public final class ArsenalHandler {
         DRAWCUT_PENDING.remove(id);
         PERFECT_GUARD_FAILED.remove(id);
         LAST_SHRAPNEL.remove(id);
+        GUNSLINGER_UNTIL.remove(id);
+        FLAMES.removeIf(f -> f.owner.equals(id));
         ArsenalTools.clearPlayer(id);
         ShieldCooldowns.clearPlayer(id);
     }
@@ -337,8 +376,13 @@ public final class ArsenalHandler {
                 }
             }
             if (lvl(weapon, ArcanumEnchantments.TAILWIND) > 0 && arrow.entityTags().contains(TAG_TAILWIND)) {
-                a *= 1.35F;
-                level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.6D), victim.getZ(), 8, 0.25D, 0.25D, 0.25D, 0.1D);
+                a *= 1.6F;
+                level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.6D), victim.getZ(),
+                        8, 0.25D, 0.25D, 0.25D, 0.1D);
+                level.sendParticles(ParticleTypes.SMALL_GUST, victim.getX(), victim.getY(0.6D), victim.getZ(),
+                        3, 0.2D, 0.2D, 0.2D, 0.05D);
+                level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                        SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
             }
             if ((l = lvl(weapon, ArcanumEnchantments.HEADHUNTER)) > 0
                     && arrow.getBoundingBox().getCenter().y >= victim.getEyeY() - 0.35D) {
@@ -767,6 +811,29 @@ public final class ArsenalHandler {
         crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(loaded)));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(),
                 SoundSource.PLAYERS, 1.0F, 1.3F);
+        openGunslinger(player, crossbow);
+    }
+
+    public static boolean gunslingerActive(LivingEntity entity) {
+        Long until = GUNSLINGER_UNTIL.get(entity.getUUID());
+        return until != null && entity.level().getGameTime() < until;
+    }
+
+    private static void openGunslinger(Player player, ItemStack crossbow) {
+        int quickCharge = lvl(crossbow, Enchantments.QUICK_CHARGE);
+        if (quickCharge <= 0 || lvl(crossbow, ArcanumEnchantments.REPEATER) <= 0) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        boolean fresh = !gunslingerActive(player);
+        GUNSLINGER_UNTIL.put(player.getUUID(),
+                now + GUNSLINGER_BASE_TICKS + GUNSLINGER_TICKS_PER_QUICK_CHARGE * quickCharge);
+        if (fresh && player.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY(0.9D), player.getZ(),
+                    10, 0.3D, 0.4D, 0.3D, 0.15D);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.35F, 1.8F);
+        }
     }
 
     public static void onArrowLaunch(ServerLevel level, AbstractArrow arrow) {
@@ -801,7 +868,8 @@ public final class ArsenalHandler {
         }
         int shrapnel = lvl(weapon, ArcanumEnchantments.SHRAPNEL);
         if (shrapnel > 0 && arrow instanceof Arrow && weapon.is(Items.CROSSBOW)) {
-            shrapnel(level, arrow, owner, weapon, shrapnel);
+            boolean multishot = lvl(weapon, Enchantments.MULTISHOT) > 0;
+            shrapnel(level, arrow, owner, weapon, shrapnel, multishot);
         }
     }
 
@@ -828,7 +896,8 @@ public final class ArsenalHandler {
         arrow.setDeltaMovement(new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch)).scale(speed));
     }
 
-    private static void shrapnel(ServerLevel level, AbstractArrow arrow, LivingEntity owner, ItemStack weapon, int lvl) {
+    private static void shrapnel(ServerLevel level, AbstractArrow arrow, LivingEntity owner, ItemStack weapon, int lvl,
+                                 boolean synergy) {
         Vec3 motion = arrow.getDeltaMovement();
         if (motion.lengthSqr() < 1.0E-6D) {
             return;
@@ -836,6 +905,10 @@ public final class ArsenalHandler {
         long now = level.getGameTime();
         Long last = LAST_SHRAPNEL.put(owner.getUUID(), now);
         boolean duplicate = last != null && last == now;
+        if (duplicate && synergy) {
+            arrow.discard();
+            return;
+        }
         Vec3 dir = motion.normalize();
         Vec3 side = dir.cross(new Vec3(0.0D, 1.0D, 0.0D));
         side = side.lengthSqr() < 1.0E-6D ? new Vec3(1.0D, 0.0D, 0.0D) : side.normalize();
@@ -870,6 +943,11 @@ public final class ArsenalHandler {
                 e.igniteForSeconds(2.0F + lvl);
                 away(e, owner, 0.25D + 0.1D * lvl * falloff, 0.1D);
             }
+        }
+
+        if (synergy) {
+            FLAMES.add(new FlameStream(level.dimension(), owner.getUUID(), origin, dir, side, up, range, spread, cos,
+                    1.0F + 0.5F * lvl, FLAME_STREAM_BASE_TICKS + FLAME_STREAM_TICKS_PER_LEVEL * lvl));
         }
 
         int flames = 40 + 14 * lvl;
@@ -985,6 +1063,68 @@ public final class ArsenalHandler {
             if (volley.remaining <= 0) {
                 it.remove();
             }
+        }
+    }
+
+    private static void tickFlames(MinecraftServer server) {
+        if (FLAMES.isEmpty()) {
+            return;
+        }
+        Iterator<FlameStream> it = FLAMES.iterator();
+        while (it.hasNext()) {
+            FlameStream flame = it.next();
+            ServerLevel level = server.getLevel(flame.dim);
+            if (level == null || --flame.ticksLeft <= 0) {
+                it.remove();
+                continue;
+            }
+            RandomSource random = level.getRandom();
+            for (int i = 0; i < 6; i++) {
+                double rx;
+                double ry;
+                do {
+                    rx = random.nextDouble() * 2.0D - 1.0D;
+                    ry = random.nextDouble() * 2.0D - 1.0D;
+                } while (rx * rx + ry * ry > 1.0D);
+                Vec3 d = flame.dir.add(flame.side.scale(rx * flame.spread)).add(flame.up.scale(ry * flame.spread)).normalize();
+                double speed = 0.25D + random.nextDouble() * 0.45D;
+                level.sendParticles(ParticleTypes.FLAME, flame.origin.x, flame.origin.y, flame.origin.z,
+                        0, d.x, d.y, d.z, speed);
+            }
+            if (flame.ticksLeft % 3 == 0) {
+                for (int i = 0; i < 2; i++) {
+                    double rx = (random.nextDouble() * 2.0D - 1.0D) * 0.6D;
+                    double ry = (random.nextDouble() * 2.0D - 1.0D) * 0.6D;
+                    Vec3 d = flame.dir.add(flame.side.scale(rx * flame.spread)).add(flame.up.scale(ry * flame.spread)).normalize();
+                    level.sendParticles(ParticleTypes.SMOKE, flame.origin.x, flame.origin.y, flame.origin.z,
+                            0, d.x, d.y, d.z, 0.1D + random.nextDouble() * 0.15D);
+                }
+            }
+            if (flame.ticksLeft % FLAME_STREAM_PULSE_TICKS == 0) {
+                igniteFlame(level, flame);
+            }
+        }
+    }
+
+    private static void igniteFlame(ServerLevel level, FlameStream flame) {
+        Vec3 origin = flame.origin;
+        AABB box = new AABB(origin, origin.add(flame.dir.scale(flame.range))).inflate(flame.range * flame.spread + 0.5D);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
+                t -> t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
+            Vec3 center = e.getBoundingBox().getCenter();
+            Vec3 to = center.subtract(origin);
+            double dist = to.length();
+            if (dist > flame.range + e.getBbWidth() * 0.5D) {
+                continue;
+            }
+            if (dist > 1.5D && flame.dir.dot(to.scale(1.0D / dist)) < flame.cos) {
+                continue;
+            }
+            if (level.clip(new ClipContext(origin, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                    CollisionContext.empty())).getType() != HitResult.Type.MISS) {
+                continue;
+            }
+            e.igniteForSeconds(flame.igniteSeconds);
         }
     }
 
@@ -1323,8 +1463,8 @@ public final class ArsenalHandler {
         long now = server.overworld().getGameTime();
         ArsenalTools.tickGlobal(server);
         StunHandler.tick(server);
-        ArmorEffects.tickGlobal(server);
         tickRain(server);
+        tickFlames(server);
 
         if (!REBOUNDS.isEmpty()) {
             for (Rebound r : REBOUNDS) {

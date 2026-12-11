@@ -123,8 +123,6 @@ public final class CapstoneHandler {
         if (victim.getRandom().nextFloat() >= ZEPHYR_DODGE_CHANCE) return false;
         ZephyrState.start(victim);
         if (victim.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.5D), victim.getZ(),
-                    18, 0.4D, 0.6D, 0.4D, 0.12D);
             level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
                     SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.9F);
             level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),

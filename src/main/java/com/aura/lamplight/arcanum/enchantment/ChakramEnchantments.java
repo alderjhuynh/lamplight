@@ -44,8 +44,8 @@ public final class ChakramEnchantments {
     public static final int SQUALL_COOLDOWN_TICKS = 6;
     private static final double SQUALL_WALL_OFFSET = 0.35D;
 
-    static final double TETHER_PULL_SPEED_BASE = 0.8D;
-    static final double TETHER_PULL_SPEED_PER_LEVEL = 0.3D;
+    static final double TETHER_PULL_SPEED_BASE = 1.2D;
+    static final double TETHER_PULL_SPEED_PER_LEVEL = 0.4D;
     static final double TETHER_MIN_DISTANCE = 2.0D;
     static final double TETHER_GROUND_LIFT = 0.3D;
 

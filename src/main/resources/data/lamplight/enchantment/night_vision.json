@@ -9,9 +9,9 @@
         "effect": {
           "type": "minecraft:apply_mob_effect",
           "max_amplifier": 0,
-          "max_duration": 220,
+          "max_duration": 600,
           "min_amplifier": 0,
-          "min_duration": 220,
+          "min_duration": 600,
           "to_apply": "minecraft:night_vision"
         },
         "requirements": {

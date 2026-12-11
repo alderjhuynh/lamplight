@@ -2,7 +2,6 @@
   "values": [
     "minecraft:looting",
     "lamplight:leech",
-    "lamplight:plunder",
     "lamplight:siphon",
     "lamplight:fanfare",
     "lamplight:bulwark",
@@ -18,7 +17,6 @@
     "lamplight:dread",
     "lamplight:parapet",
     "lamplight:rebound",
-    "lamplight:rebuke",
     "lamplight:repeater",
     "lamplight:stagger"
   ]

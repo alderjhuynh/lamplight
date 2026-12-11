@@ -131,7 +131,7 @@ public final class ArsenalTools {
             }
             if (lode > 0 && oreFamily(state) != null) {
                 vein(server, sp, pos, state, lode);
-            } else if (tunneler > 0) {
+            } else if (tunneler > 0 && !sp.isShiftKeyDown()) {
                 tunnel(server, sp, pos, state, tunneler);
             }
         } finally {

@@ -1,6 +1,7 @@
 package com.aura.lamplight.mixin.arcanum;
 
 import com.aura.lamplight.arcanum.server.ArsenalHandler;
+import com.aura.lamplight.arcanum.server.RebuildHandler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,18 @@ public abstract class ArsenalPlayerMixin {
             return;
         }
         ArsenalHandler.noteAttack(self, target);
+        if (!self.level().isClientSide()) {
+            RebuildHandler.noteAttackAttempt(self);
+            RebuildHandler.beginAttack(self, target);
+        }
+    }
+
+    @Inject(method = "attack", at = @At("RETURN"))
+    private void arsenal$attackEnd(Entity target, CallbackInfo ci) {
+        Player self = (Player) (Object) this;
+        if (!self.level().isClientSide()) {
+            RebuildHandler.endAttack(self);
+        }
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

@@ -3,49 +3,7 @@
   "description": {
     "translate": "enchantment.lamplight.updraft"
   },
-  "effects": {
-    "minecraft:post_attack": [
-      {
-        "enchanted": "attacker",
-        "affected": "victim",
-        "effect": {
-          "type": "minecraft:apply_mob_effect",
-          "to_apply": "minecraft:levitation",
-          "min_duration": 20,
-          "max_duration": 20,
-          "min_amplifier": 0,
-          "max_amplifier": 0
-        },
-        "requirements": {
-          "condition": "minecraft:all_of",
-          "terms": [
-            {
-              "condition": "minecraft:damage_source_properties",
-              "predicate": {
-                "tags": [
-                  {
-                    "expected": true,
-                    "id": "minecraft:is_projectile"
-                  }
-                ]
-              }
-            },
-            {
-              "condition": "minecraft:random_chance",
-              "chance": {
-                "type": "minecraft:enchantment_level",
-                "amount": {
-                  "type": "minecraft:linear",
-                  "base": 0.05,
-                  "per_level_above_first": 0.0
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
+  "effects": {},
   "max_cost": {
     "base": 11,
     "per_level_above_first": 4

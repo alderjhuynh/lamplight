@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+@SuppressWarnings("all")
 public final class CastAnimator {
     private CastAnimator() {}
 

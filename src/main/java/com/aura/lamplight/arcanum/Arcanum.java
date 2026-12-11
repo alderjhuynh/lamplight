@@ -37,6 +37,7 @@ public class Arcanum implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.ResonanceProbePayload.TYPE, ArcanumPackets.ResonanceProbePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.JetBoostPayload.TYPE, ArcanumPackets.JetBoostPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.KnockbackBlendPayload.TYPE, ArcanumPackets.KnockbackBlendPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.StunPayload.TYPE, ArcanumPackets.StunPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceSyncPayload.TYPE, ArcanumPackets.ResonanceSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.ResonanceDisplayPayload.TYPE, ArcanumPackets.ResonanceDisplayPayload.CODEC);
 
@@ -45,6 +46,8 @@ public class Arcanum implements ModInitializer {
 		DashHandler.register();
 		DoubleJumpHandler.register();
 		FlowGlideHandler.register();
+		com.aura.lamplight.arcanum.server.ZephyrState.init();
+		com.aura.lamplight.arcanum.server.StunHandler.register();
 		CapstoneHandler.register();
 		RebuildHandler.register();
 		com.aura.lamplight.arcanum.server.BorrowedTimeHandler.register();

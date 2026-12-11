@@ -1,6 +1,8 @@
 package com.aura.lamplight.almanac.client;
 
 import com.aura.lamplight.almanac.Almanac;
+import com.aura.lamplight.almanac.AlmanacGameRules;
+import com.aura.lamplight.almanac.AlmanacSeasonsPayload;
 import com.aura.lamplight.almanac.AlmanacSettings;
 import com.aura.lamplight.almanac.AlmanacSync;
 import com.aura.lamplight.almanac.client.tint.SeasonColormaps;
@@ -20,7 +22,12 @@ public class AlmanacClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(AlmanacSync.TYPE, (payload, context) ->
 				context.client().execute(() -> AlmanacSettings.useSynced(payload.settings())));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> AlmanacSettings.useLocal());
+		ClientPlayNetworking.registerGlobalReceiver(AlmanacSeasonsPayload.TYPE, (payload, context) ->
+				context.client().execute(() -> AlmanacGameRules.setClientSeasons(payload.enabled())));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			AlmanacSettings.useLocal();
+			AlmanacGameRules.setClientSeasons(true);
+		});
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Almanac.id("clock_readout"),
 				new ClockReadout());

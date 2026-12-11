@@ -1,11 +1,11 @@
 package com.aura.lamplight.client.mixin.patchwork.guimovetweak;
 
+import com.aura.lamplight.patchwork.guimovetweak.TypingDetector;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
@@ -27,8 +27,7 @@ public abstract class KeyboardInputMixin {
             return;
         }
 
-        // TODO: add basically every screen where you can type things cus this fucks it up... or migrate to serverside which would probably be easier
-        boolean earlyReturn = screen instanceof ChatScreen;
+        boolean earlyReturn = TypingDetector.isTyping(screen);
 
         Window window = client.getWindow();
         Options options = client.options;

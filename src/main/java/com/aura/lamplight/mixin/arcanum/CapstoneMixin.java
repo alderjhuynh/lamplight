@@ -23,7 +23,7 @@ public class CapstoneMixin {
     private void lamplight$capstonesOnDeath(DamageSource source, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.level() instanceof ServerLevel level) {
-            CapstoneHandler.onDeath(level, self);
+            CapstoneHandler.onDeath(level, self, source);
         }
     }
 }

@@ -2,7 +2,13 @@ package com.aura.lamplight.arcanum.server;
 
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantments;
-import com.aura.lamplight.arcanum.enchantment.FreezeHandler;
+import com.aura.lamplight.folio.effect.Frozen;
+import com.aura.lamplight.folio.effect.SchoolEffects;
+import com.aura.lamplight.folio.effect.SchoolStatus;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EntityTypeTags;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Holder;
@@ -33,7 +39,6 @@ public final class CapstoneHandler {
     private CapstoneHandler() {}
 
     private static final Map<UUID, Map<UUID, Integer>> KINDLING = new HashMap<>();
-    private static final Map<UUID, Map<UUID, Integer>> CHILL = new HashMap<>();
     private static final Map<UUID, Integer> THUNDERSTEP_CHARGE = new HashMap<>();
     private static final Map<UUID, Integer> STORMWARD_WINDOW = new HashMap<>();
     private static final Map<UUID, Integer> EMBERFORGE_CHARGE = new HashMap<>();
@@ -42,11 +47,11 @@ public final class CapstoneHandler {
 
     private static final ThreadLocal<Boolean> RETALIATING = ThreadLocal.withInitial(() -> false);
 
-    private static final int KINDLING_MAX = 3;
-    private static final float DETONATE_RADIUS = 2.5F;
-    private static final float DETONATE_DAMAGE = 5.0F;
-    private static final int DETONATE_BURN_TICKS = 40;
-    private static final int CHILL_MAX = 3;
+    private static final int KINDLING_MAX = 2;
+    private static final float DETONATE_RADIUS = 4.0F;
+    private static final float DETONATE_DAMAGE = 9.0F;
+    private static final float DETONATE_CORE_DAMAGE = 4.0F;
+    private static final int DETONATE_BURN_TICKS = 100;
     private static final int CHILL_BONUS_DAMAGE = 4;
     private static final float SHATTER_RADIUS = 2.5F;
     private static final float SHATTER_DAMAGE = 4.0F;
@@ -61,9 +66,7 @@ public final class CapstoneHandler {
     private static final float GRAVECALLER_EXECUTE_BONUS = 6.0F;
     private static final float SHROUD_LIFESTEAL = 1.5F;
     private static final float SHROUD_LOW_HEALTH_FRACTION = 0.4F;
-    private static final double SHROUD_AURA_RADIUS = 5.0D;
-    private static final int SHROUD_AURA_DARKNESS_TICKS = 80;
-    private static final float ZEPHYR_DODGE_CHANCE = 0.20F;
+    private static final float ZEPHYR_DODGE_CHANCE = 0.25F;
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(CapstoneHandler::tick);
@@ -73,7 +76,6 @@ public final class CapstoneHandler {
 
     public static void clearPlayer(UUID uuid) {
         KINDLING.remove(uuid);
-        CHILL.remove(uuid);
         THUNDERSTEP_CHARGE.remove(uuid);
         STORMWARD_WINDOW.remove(uuid);
         EMBERFORGE_CHARGE.remove(uuid);
@@ -89,6 +91,12 @@ public final class CapstoneHandler {
         if (ArcanumEnchantmentHelper.wearsEnchantment(player, ArcanumEnchantments.STORMWARD)) {
             STORMWARD_WINDOW.put(player.getUUID(), STORMWARD_WINDOW_TICKS);
             player.addEffect(new MobEffectInstance(MobEffects.SPEED, STORMWARD_WINDOW_TICKS + 20, 1, false, false, true));
+            if (player.level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(1.0D), player.getZ(),
+                        16, 0.4D, 0.7D, 0.4D, 0.3D);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.4F, 1.8F);
+            }
         }
     }
 
@@ -106,19 +114,35 @@ public final class CapstoneHandler {
 
     public static boolean tryDodge(LivingEntity victim, DamageSource source) {
         if (RETALIATING.get()) return false;
-        if (!(source.getEntity() instanceof LivingEntity)) return false;
         if (!ArcanumEnchantmentHelper.wearsEnchantment(victim, ArcanumEnchantments.ZEPHYR)) return false;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if (ZephyrState.isActive(victim)) return true;
+        if (!(source.getEntity() instanceof LivingEntity)) return false;
         boolean meleeOrProjectile = source.isDirect() || source.is(DamageTypeTags.IS_PROJECTILE);
         if (!meleeOrProjectile) return false;
-        return victim.getRandom().nextFloat() < ZEPHYR_DODGE_CHANCE;
+        if (victim.getRandom().nextFloat() >= ZEPHYR_DODGE_CHANCE) return false;
+        ZephyrState.start(victim);
+        if (victim.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.5D), victim.getZ(),
+                    18, 0.4D, 0.6D, 0.4D, 0.12D);
+            level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                    SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.9F);
+            level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                    SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
+        }
+        return true;
     }
 
-    public static void onDeath(ServerLevel level, LivingEntity dead) {
+    public static void onDeath(ServerLevel level, LivingEntity dead, DamageSource source) {
         if (RETALIATING.get()) return;
-        boolean shatter = dead.isFullyFrozen() && chillOf(null, dead.getUUID()) >= CHILL_MAX;
+        ItemStack weapon = source == null ? null : source.getWeaponItem();
+        boolean shatter = weapon != null && Frozen.is(dead)
+                && ArcanumEnchantmentHelper.hasEnchantmentOnStack(weapon, ArcanumEnchantments.WINTERS_EDGE);
         forgetTarget(dead.getUUID());
         if (!shatter) return;
 
+        level.sendParticles(ParticleTypes.SNOWFLAKE, dead.getX(), dead.getY(0.5D), dead.getZ(), 30, 0.6D, 0.6D, 0.6D, 0.2D);
+        level.playSound(null, dead.getX(), dead.getY(), dead.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
         DamageSource shatterSource = attributed(level, DamageTypes.FREEZE, null);
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class,
                 dead.getBoundingBox().inflate(SHATTER_RADIUS),
@@ -133,7 +157,6 @@ public final class CapstoneHandler {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             tickThunderstep(player);
             tickStormward(player);
-            if (tick % 40 == 0) tickShroudAura(server, player);
             if (tick % 200 == 0) tickGrovekeeper(player);
         }
 
@@ -155,6 +178,19 @@ public final class CapstoneHandler {
             SPRINT_STOP_COOLDOWN.put(id, cooldown - 1);
         }
         WAS_SPRINTING.put(id, sprinting);
+
+        Integer charge = THUNDERSTEP_CHARGE.get(id);
+        if (charge != null) {
+            if (charge <= 1) {
+                THUNDERSTEP_CHARGE.remove(id);
+            } else {
+                THUNDERSTEP_CHARGE.put(id, charge - 1);
+                if (charge % 6 == 0 && player.level() instanceof ServerLevel level) {
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(1.0D), player.getZ(),
+                            3, 0.35D, 0.6D, 0.35D, 0.1D);
+                }
+            }
+        }
     }
 
     private static void tickStormward(ServerPlayer player) {
@@ -166,19 +202,6 @@ public final class CapstoneHandler {
             } else {
                 STORMWARD_WINDOW.put(id, window - 1);
             }
-        }
-    }
-
-    private static void tickShroudAura(MinecraftServer server, ServerPlayer player) {
-        if (!player.isAlive()
-                || !ArcanumEnchantmentHelper.wearsEnchantment(player, ArcanumEnchantments.SHROUD)) {
-            return;
-        }
-        if (!(player.level() instanceof ServerLevel level)) return;
-        for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(SHROUD_AURA_RADIUS),
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
-            other.addEffect(new MobEffectInstance(MobEffects.DARKNESS, SHROUD_AURA_DARKNESS_TICKS, 0, false, false, true));
         }
     }
 
@@ -202,7 +225,6 @@ public final class CapstoneHandler {
 
     private static void pruneState() {
         clearIfEmpty(KINDLING);
-        clearIfEmpty(CHILL);
     }
 
     private static void clearIfEmpty(Map<UUID, Map<UUID, Integer>> map) {
@@ -216,7 +238,6 @@ public final class CapstoneHandler {
 
     private static void forgetTarget(UUID targetId) {
         for (Map<UUID, Integer> inner : KINDLING.values()) inner.remove(targetId);
-        for (Map<UUID, Integer> inner : CHILL.values()) inner.remove(targetId);
     }
 
     private static void handleAttackSide(ServerLevel level, LivingEntity attacker, ItemStack weapon,
@@ -239,6 +260,9 @@ public final class CapstoneHandler {
             Integer charge = THUNDERSTEP_CHARGE.get(id);
             if (charge != null && charge > 0) {
                 THUNDERSTEP_CHARGE.remove(id);
+                RebuildHandler.visualBolt(victim);
+                level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                        SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8F, 1.3F);
                 dealAbilityDamage(level, victim, attributed(level, DamageTypes.LIGHTNING_BOLT, attacker), THUNDERSTEP_BONUS);
             }
         }
@@ -260,31 +284,35 @@ public final class CapstoneHandler {
             stackFor(KINDLING, attackerId, victimId, 0);
             DamageSource fire = attributed(level, DamageTypes.IN_FIRE, attacker);
             victim.igniteForTicks(DETONATE_BURN_TICKS);
+            dealAbilityDamage(level, victim, fire, DETONATE_CORE_DAMAGE);
             for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class,
                     victim.getBoundingBox().inflate(DETONATE_RADIUS),
                     e -> e != victim && e != attacker && e.isAlive() && !e.isAlliedTo(attacker))) {
                 other.igniteForTicks(DETONATE_BURN_TICKS);
                 dealAbilityDamage(level, other, fire, DETONATE_DAMAGE);
             }
+            double x = victim.getX(), y = victim.getY(0.5D), z = victim.getZ();
+            level.sendParticles(ParticleTypes.EXPLOSION, x, y, z, 2, 0.3D, 0.3D, 0.3D, 0.0D);
+            level.sendParticles(ParticleTypes.FLAME, x, y, z, 60, 1.2D, 0.6D, 1.2D, 0.15D);
+            level.sendParticles(ParticleTypes.LAVA, x, y, z, 14, 1.0D, 0.4D, 1.0D, 0.0D);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.3D, z, 16, 0.9D, 0.4D, 0.9D, 0.04D);
+            level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 1.3F);
+            level.playSound(null, x, y, z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.8F);
         } else {
             stackFor(KINDLING, attackerId, victimId, stacks + 1);
+            level.sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY(0.6D), victim.getZ(),
+                    6 + 6 * stacks, 0.3D, 0.5D, 0.3D, 0.03D);
+            level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                    SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.0F + 0.25F * stacks);
         }
     }
 
     private static void tickChill(ServerLevel level, LivingEntity attacker, LivingEntity victim) {
-        UUID attackerId = attacker.getUUID();
-        UUID victimId = victim.getUUID();
-        int stacks = Math.min(chillOf(attacker, victimId) + 1, CHILL_MAX);
-        if (stacks >= CHILL_MAX && !victim.isFullyFrozen() && victim.canFreeze()) {
-            FreezeHandler.applyFreeze(victim, 1);
-        }
-        if (victim.isFullyFrozen()) {
+        SchoolEffects.grant(SchoolStatus.CHILL, victim, attacker, 1);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, victim.getX(), victim.getY(0.6D), victim.getZ(),
+                8, 0.3D, 0.5D, 0.3D, 0.05D);
+        if (victim.isAlive() && Frozen.is(victim)) {
             dealAbilityDamage(level, victim, attributed(level, DamageTypes.FREEZE, attacker), CHILL_BONUS_DAMAGE);
-        }
-        if (!victim.isAlive()) {
-            stackFor(CHILL, attackerId, victimId, 0);
-        } else {
-            stackFor(CHILL, attackerId, victimId, stacks);
         }
     }
 
@@ -310,13 +338,34 @@ public final class CapstoneHandler {
         if (ArcanumEnchantmentHelper.wearsEnchantment(victim, ArcanumEnchantments.STORMWARD)
                 && STORMWARD_WINDOW.containsKey(victim.getUUID())) {
             STORMWARD_WINDOW.remove(victim.getUUID());
+            RebuildHandler.visualBolt(attacker);
+            level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(),
+                    SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8F, 1.2F);
             dealAbilityDamage(level, attacker, attributed(level, DamageTypes.LIGHTNING_BOLT, victim), STORMWARD_RETALIATION);
         }
 
-        if (source.isDirect()
-                && ArcanumEnchantmentHelper.wearsEnchantment(victim, ArcanumEnchantments.UNBROKEN)) {
-            float retaliation = 1.0F + victim.getArmorValue() * 0.15F;
-            dealAbilityDamage(level, attacker, level.damageSources().thorns(victim), retaliation);
+        if (source.isDirect() && ArcanumEnchantmentHelper.wearsEnchantment(victim, ArcanumEnchantments.ICEBOUND)) {
+            iceboundRetaliate(level, victim, attacker);
+        }
+    }
+
+    private static void iceboundRetaliate(ServerLevel level, LivingEntity wearer, LivingEntity attacker) {
+        if (attacker == wearer || attacker.isAlliedTo(wearer)) return;
+        boolean immune = attacker.getType().builtInRegistryHolder().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
+        attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true), wearer);
+        if (!immune) {
+            attacker.setTicksFrozen(Math.min(attacker.getTicksRequiredToFreeze() + 20, attacker.getTicksFrozen() + 60));
+        }
+        level.sendParticles(ParticleTypes.SNOWFLAKE, attacker.getX(), attacker.getY(0.6D), attacker.getZ(),
+                16, 0.4D, 0.6D, 0.4D, 0.08D);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, wearer.getX(), wearer.getY(0.5D), wearer.getZ(),
+                10, 0.5D, 0.7D, 0.5D, 0.05D);
+        level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(),
+                SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 0.9F, 1.2F);
+        if (!immune && attacker.isFullyFrozen()) {
+            level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(),
+                    SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+            dealAbilityDamage(level, attacker, attributed(level, DamageTypes.FREEZE, wearer), 3.0F);
         }
     }
 
@@ -324,6 +373,7 @@ public final class CapstoneHandler {
         if (target == null || !target.isAlive()) return;
         RETALIATING.set(true);
         try {
+            target.invulnerableTime = 0;
             target.hurtServer(level, source, amount);
         } finally {
             RETALIATING.set(false);
@@ -354,18 +404,6 @@ public final class CapstoneHandler {
 
     private static int kindlingOf(LivingEntity attacker, UUID victimId) {
         Map<UUID, Integer> inner = KINDLING.get(attacker.getUUID());
-        return inner == null ? 0 : inner.getOrDefault(victimId, 0);
-    }
-
-    private static int chillOf(LivingEntity attacker, UUID victimId) {
-        if (attacker == null) {
-            int best = 0;
-            for (Map<UUID, Integer> inner : CHILL.values()) {
-                best = Math.max(best, inner.getOrDefault(victimId, 0));
-            }
-            return best;
-        }
-        Map<UUID, Integer> inner = CHILL.get(attacker.getUUID());
         return inner == null ? 0 : inner.getOrDefault(victimId, 0);
     }
 

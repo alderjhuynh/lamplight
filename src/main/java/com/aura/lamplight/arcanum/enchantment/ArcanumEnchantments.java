@@ -92,7 +92,6 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> MOMENTUM = key("momentum");
     public static final ResourceKey<Enchantment> PHALANX = key("phalanx");
     public static final ResourceKey<Enchantment> PILGRIM = key("pilgrim");
-    public static final ResourceKey<Enchantment> PLUNDER = key("plunder");
     public static final ResourceKey<Enchantment> PROSPECTOR = key("prospector");
     public static final ResourceKey<Enchantment> RAMPART = key("rampart");
     public static final ResourceKey<Enchantment> REAP = key("reap");
@@ -101,10 +100,8 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> RHYTHM = key("rhythm");
     public static final ResourceKey<Enchantment> RICOCHET = key("ricochet");
     public static final ResourceKey<Enchantment> RIPOSTE = key("riposte");
-    public static final ResourceKey<Enchantment> SCAVENGER = key("scavenger");
     public static final ResourceKey<Enchantment> SCENT_OF_BLOOD = key("scent_of_blood");
     public static final ResourceKey<Enchantment> SCHOLAR = key("scholar");
-    public static final ResourceKey<Enchantment> SEVERING = key("severing");
     public static final ResourceKey<Enchantment> SINGE = key("singe");
     public static final ResourceKey<Enchantment> SIPHON = key("siphon");
     public static final ResourceKey<Enchantment> SMOKE_VEIL = key("smoke_veil");
@@ -165,7 +162,6 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> QUAKE = key("quake");
     public static final ResourceKey<Enchantment> QUICKDRAW = key("quickdraw");
     public static final ResourceKey<Enchantment> REBOUND = key("rebound");
-    public static final ResourceKey<Enchantment> REBUKE = key("rebuke");
     public static final ResourceKey<Enchantment> REPEATER = key("repeater");
     public static final ResourceKey<Enchantment> SECOND_WIND = key("second_wind");
     public static final ResourceKey<Enchantment> SHRAPNEL = key("shrapnel");

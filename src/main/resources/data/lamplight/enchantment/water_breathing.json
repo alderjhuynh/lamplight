@@ -9,16 +9,16 @@
         "effect": {
           "type": "minecraft:apply_mob_effect",
           "max_amplifier": 0,
-          "max_duration": 220,
+          "max_duration": 200,
           "min_amplifier": 0,
-          "min_duration": 220,
+          "min_duration": 200,
           "to_apply": "minecraft:water_breathing"
         },
         "requirements": {
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "minecraft:periodic_tick": 200
+            "minecraft:periodic_tick": 100
           }
         }
       }

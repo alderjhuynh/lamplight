@@ -104,6 +104,17 @@ public final class ArcanumPackets {
         }
     }
 
+    public record StunPayload(int ticks) implements CustomPacketPayload {
+        public static final Type<StunPayload> TYPE = new Type<>(Arcanum.id("stun"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, StunPayload> CODEC =
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, StunPayload::ticks, StunPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record ResonanceProbePayload(BlockPos pos) implements CustomPacketPayload {
         public static final Type<ResonanceProbePayload> TYPE = new Type<>(Arcanum.id("resonance_probe"));
         public static final StreamCodec<RegistryFriendlyByteBuf, ResonanceProbePayload> CODEC = StreamCodec.of(

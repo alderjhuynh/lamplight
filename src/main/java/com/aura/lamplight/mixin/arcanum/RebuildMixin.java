@@ -7,13 +7,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Feeds the §5–§7 rebuild enchantments into RebuildHandler. */
 @Mixin(LivingEntity.class)
 public abstract class RebuildMixin {
 
@@ -46,20 +44,6 @@ public abstract class RebuildMixin {
             RebuildHandler.onDeath(level, self, source);
         }
     }
-
-    // --- plunder: re-run the vanilla loot table for an extra set of drops ---
-
-    @Shadow
-    protected abstract void dropFromLootTable(ServerLevel level, DamageSource source, boolean hitByExplosion);
-
-    @Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
-    private void lamplight$plunderExtraLoot(ServerLevel level, DamageSource source, CallbackInfo ci) {
-        if (RebuildHandler.consumePlunder(((LivingEntity) (Object) this).getUUID())) {
-            this.dropFromLootTable(level, source, false);
-        }
-    }
-
-    // --- tuition: +15/30% experience ---
 
     @Inject(method = "getExperienceReward", at = @At("RETURN"), cancellable = true)
     private void lamplight$tuitionXp(ServerLevel level, Entity killer, CallbackInfoReturnable<Integer> cir) {

@@ -3,6 +3,7 @@ package com.aura.lamplight.almanac.crop;
 import com.aura.lamplight.almanac.AlmanacCalendar;
 import com.aura.lamplight.almanac.AlmanacConfig;
 import com.aura.lamplight.almanac.AlmanacDate;
+import com.aura.lamplight.almanac.AlmanacGameRules;
 import com.aura.lamplight.almanac.Season;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -71,7 +72,7 @@ public final class CropSeasons {
 			return true;
 		}
 		final AlmanacConfig config = AlmanacConfig.get();
-		if (!config.enabled || !config.seasonalCrops) {
+		if (!config.enabled || !config.seasonalCrops || !AlmanacGameRules.seasonsEnabled(level)) {
 			return true;
 		}
 		final DimensionType dimension = level.dimensionType();

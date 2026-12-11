@@ -15,25 +15,6 @@
         "id": "minecraft:enchantment.dragonheart",
         "operation": "add_value"
       }
-    ],
-    "minecraft:tick": [
-      {
-        "effect": {
-          "type": "minecraft:apply_mob_effect",
-          "max_amplifier": 0,
-          "max_duration": 60,
-          "min_amplifier": 0,
-          "min_duration": 60,
-          "to_apply": "minecraft:regeneration"
-        },
-        "requirements": {
-          "condition": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:periodic_tick": 120
-          }
-        }
-      }
     ]
   },
   "max_cost": {

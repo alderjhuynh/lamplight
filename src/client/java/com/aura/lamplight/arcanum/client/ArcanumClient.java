@@ -12,6 +12,7 @@ public class ArcanumClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 
+		ClientTickEvents.START_CLIENT_TICK.register(StunClient::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Aerodynamics::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Dash::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Sidestep::tick);
@@ -38,6 +39,12 @@ public class ArcanumClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(ArcanumPackets.KnockbackBlendPayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> KnockbackBlend.apply(context.client().player, payload.pushX(), payload.pushZ()));
 		});
+
+		ClientPlayNetworking.registerGlobalReceiver(ArcanumPackets.StunPayload.TYPE, (payload, context) ->
+				context.client().execute(() -> StunClient.accept(payload.ticks())));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> StunClient.clear());
+
+		FirstBloodClient.register();
 
 		ResonanceWorldDisplay.register();
 

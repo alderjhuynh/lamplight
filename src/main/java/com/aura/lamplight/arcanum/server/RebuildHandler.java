@@ -45,6 +45,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
+import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -64,12 +65,12 @@ public final class RebuildHandler {
         ServerTickEvents.END_SERVER_TICK.register(RebuildHandler::tick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             clearPlayer(handler.getPlayer().getUUID());
+            StunHandler.release(handler.getPlayer());
             LamplightGlow.remove(server, handler.getPlayer().getUUID());
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(LamplightGlow::removeAll);
     }
 
-    private static final Set<UUID> PENDING_PLUNDER = new HashSet<>();
     private static final Map<UUID, Integer> PENDING_TUITION = new HashMap<>();
 
     public static void clearPlayer(UUID uuid) {
@@ -103,7 +104,8 @@ public final class RebuildHandler {
         STORM_COIL_CHARGES.remove(uuid);
         RAMPART_STILL.remove(uuid);
         RAMPART_POS.remove(uuid);
-        SPLINTER_FREEZE.remove(uuid);
+        ArmorEffects.clearPlayer(uuid);
+        WHIRL_SWEEP.remove(uuid);
         ADRENALINE_COOLDOWN.remove(uuid);
         ADRENALINE_TRIPPED.remove(uuid);
         JOCKEY_LAST_MOUNT.remove(uuid);
@@ -156,11 +158,6 @@ public final class RebuildHandler {
             reduced *= 0.75F;
         }
 
-        int severingLvl = lvl(source.getWeaponItem(), ArcanumEnchantments.SEVERING);
-        if (severingLvl > 0 && source.isDirect() && victim.getArmorValue() > 0
-                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) {
-            reduced = severingAmount(victim, source, reduced, severingLvl);
-        }
         if (victim instanceof Player player) {
 
             int rampartLvl = armorLvl(player, ArcanumEnchantments.RAMPART);
@@ -168,9 +165,8 @@ public final class RebuildHandler {
                 reduced *= 1.0F - 0.08F * rampartLvl;
             }
 
-            if (armorLvl(player, ArcanumEnchantments.LAST_STAND) > 0
-                    && player.getHealth() < player.getMaxHealth() * 0.4F) {
-                reduced *= 0.85F;
+            if (ArmorEffects.lastStandActive(player)) {
+                reduced *= 0.80F;
             }
 
             if (armorLvl(player, ArcanumEnchantments.STICKY_LANDING) > 0
@@ -179,30 +175,6 @@ public final class RebuildHandler {
             }
         }
         return ArsenalHandler.modifyDamage(level, victim, source, reduced);
-    }
-
-    private static float severingAmount(LivingEntity victim, DamageSource source, float amount, int lvl) {
-        float armor = victim.getArmorValue();
-        if (armor <= 0.0F) return amount;
-        float reducedArmor = Math.max(0.0F, armor * (1.0F - 0.10F * lvl));
-        float target = postArmorDamage(victim, source, amount, reducedArmor);
-        if (target <= postArmorDamage(victim, source, amount, armor)) return amount;
-        float lo = 0.0F;
-        float hi = amount * 2.5F;
-        for (int i = 0; i < 24; i++) {
-            float mid = (lo + hi) * 0.5F;
-            if (postArmorDamage(victim, source, mid, armor) < target) {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-        }
-        return (lo + hi) * 0.5F;
-    }
-
-    private static float postArmorDamage(LivingEntity victim, DamageSource source, float damage, float armor) {
-        float toughness = (float) victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-        return CombatRules.getDamageAfterAbsorb(victim, damage, source, armor, toughness);
     }
 
     public static int lvl(ItemStack stack, ResourceKey<Enchantment> key) {
@@ -320,13 +292,7 @@ public final class RebuildHandler {
     }
 
     private static void undertow(LivingEntity attacker, LivingEntity victim) {
-        if (victim.isPassenger() || victim.getBbWidth() > 1.0F) return;
-        double dx = attacker.getX() - victim.getX();
-        double dz = attacker.getZ() - victim.getZ();
-        double len = Math.sqrt(dx * dx + dz * dz);
-        if (len < 0.01D) return;
-        victim.push(dx / len * 0.7D, 0.0D, dz / len * 0.7D);
-        victim.hurtMarked = true;
+        com.aura.lamplight.armory.ScytheItem.dragHitEntity(victim, attacker, com.aura.lamplight.armory.ScytheItem.CRIT_DRAG_FORCE);
     }
 
     private static void spite(ServerLevel level, LivingEntity attacker, LivingEntity victim, int lvl) {
@@ -376,40 +342,15 @@ public final class RebuildHandler {
                 1, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
-    private static final Map<UUID, Integer> SPLINTER_FREEZE = new HashMap<>();
-
     private static void splinter(ServerLevel level, LivingEntity attacker, LivingEntity victim) {
         if (!(victim instanceof Player blocker)) return;
         if (!blocker.isBlocking() || !(blocker.getUseItem().getItem() instanceof net.minecraft.world.item.ShieldItem)) return;
         ItemStack shield = blocker.getUseItem();
         blocker.stopUsingItem();
         ShieldCooldowns.extend(blocker, shield, 20);
-        blocker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 5, true, false, true));
-        AttributeInstance move = blocker.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (move != null) {
-            Identifier freezeId = com.aura.lamplight.arcanum.Arcanum.id("splinter_freeze");
-            move.addOrUpdateTransientModifier(new AttributeModifier(freezeId, -1.0D,
-                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            SPLINTER_FREEZE.put(blocker.getUUID(), blocker.tickCount + 10);
-        }
+        StunHandler.stun(blocker, 30);
         level.playSound(null, blocker.getX(), blocker.getY(), blocker.getZ(),
                 SoundEvents.SHIELD_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
-    }
-
-    private static void splinterFreezeTick(ServerPlayer player) {
-        Integer expiry = SPLINTER_FREEZE.get(player.getUUID());
-        if (expiry == null) return;
-        if (player.tickCount < expiry) {
-            player.setDeltaMovement(0.0D, 0.0D, 0.0D);
-            player.hurtMarked = true;
-            player.setNoGravity(true);
-            return;
-        }
-        SPLINTER_FREEZE.remove(player.getUUID());
-        player.setNoGravity(false);
-        AttributeInstance move = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        Identifier freezeId = com.aura.lamplight.arcanum.Arcanum.id("splinter_freeze");
-        if (move != null && move.hasModifier(freezeId)) move.removeModifier(freezeId);
     }
 
     private static boolean stormbrandDamp(ServerLevel level, LivingEntity attacker, LivingEntity victim) {
@@ -417,7 +358,8 @@ public final class RebuildHandler {
         return level.isRainingAt(attacker.blockPosition()) || level.isRainingAt(victim.blockPosition());
     }
 
-    private static final Set<UUID> RIPTIDE_AIR = new HashSet<>();
+    private static final Map<UUID, Integer> RIPTIDE_AIR = new HashMap<>();
+    private static final double COMETFALL_RADIUS = 7.0D;
 
     private static void cometfallTick(ServerLevel level, ServerPlayer player) {
         int cometLvl = lvl(player.getMainHandItem(), ArcanumEnchantments.COMETFALL);
@@ -426,33 +368,61 @@ public final class RebuildHandler {
             RIPTIDE_AIR.remove(id);
             return;
         }
-        boolean spinning = player.isAutoSpinAttack();
-        if (spinning && !player.onGround()) {
-            RIPTIDE_AIR.add(id);
+        Integer air = RIPTIDE_AIR.get(id);
+        if (player.isAutoSpinAttack() && air == null) {
+            air = 0;
+            RIPTIDE_AIR.put(id, 0);
+        }
+        if (air == null) {
             return;
         }
-        if (RIPTIDE_AIR.remove(id)) {
-            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-                    player.getBoundingBox().inflate(2.5D),
-                    e -> e != player && e.isAlive())) {
-                double dx = target.getX() - player.getX();
-                double dz = target.getZ() - player.getZ();
-                double len = Math.sqrt(dx * dx + dz * dz);
-                if (len > 0.01D) {
-                    target.push(dx / len * 0.8D, 0.3D, dz / len * 0.8D);
-                    target.hurtMarked = true;
-                }
-                bonusDamage(level, target, player, 4.0F);
-            }
-            slamParticles(level, player.getX(), player.getY(), player.getZ(), 4.0D, 1.6D, 1.0D);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.MACE_SMASH_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.1F);
+        if (player.isInWater() || air > 200) {
+            RIPTIDE_AIR.remove(id);
+            return;
         }
+        if (!player.onGround()) {
+            RIPTIDE_AIR.put(id, air + 1);
+            return;
+        }
+        RIPTIDE_AIR.remove(id);
+        if (air < 5) {
+            return;
+        }
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(COMETFALL_RADIUS, 2.0D, COMETFALL_RADIUS),
+                e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+            double dx = target.getX() - player.getX();
+            double dz = target.getZ() - player.getZ();
+            double len = Math.sqrt(dx * dx + dz * dz);
+            if (len > COMETFALL_RADIUS) {
+                continue;
+            }
+            if (len > 0.01D) {
+                target.push(dx / len * 1.0D, 0.4D, dz / len * 1.0D);
+                target.hurtMarked = true;
+            }
+            bonusDamage(level, target, player, 5.0F);
+        }
+        slamParticles(level, player.getX(), player.getY(), player.getZ(), 4.0D, 1.6D, 1.0D);
+        for (double r = 2.0D; r <= COMETFALL_RADIUS; r += 1.75D) {
+            int points = (int) (r * 6);
+            for (int i = 0; i < points; i++) {
+                double a = i * (Math.PI * 2.0D / points);
+                level.sendParticles(ParticleTypes.POOF, player.getX() + Math.cos(a) * r, player.getY() + 0.2D,
+                        player.getZ() + Math.sin(a) * r, 1, 0.0, 0.05, 0.0, 0.02);
+            }
+        }
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.MACE_SMASH_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.9F);
     }
 
     private static final Map<UUID, Integer> LAST_MELEE_HIT = new HashMap<>();
     private static final Map<UUID, Integer> FEINT_ARMED = new HashMap<>();
     private static final Set<UUID> DIGGING = new HashSet<>();
+
+    public static void noteAttackAttempt(Player player) {
+        LAST_MELEE_HIT.put(player.getUUID(), player.tickCount);
+    }
 
     public static void onSwing(Player player, net.minecraft.world.InteractionHand hand) {
         if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return;
@@ -460,7 +430,17 @@ public final class RebuildHandler {
         Integer lastHit = LAST_MELEE_HIT.get(id);
         if (lastHit != null && lastHit == player.tickCount) return;
         if (DIGGING.contains(id)) return;
+        if (lvl(player.getMainHandItem(), ArcanumEnchantments.FEINT) <= 0) {
+            FEINT_ARMED.remove(id);
+            return;
+        }
         FEINT_ARMED.put(id, player.tickCount);
+        if (player.level() instanceof ServerLevel level) {
+            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
+                    SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 0.45F, 1.9F);
+            level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getEyeY() - 0.3D, player.getZ(),
+                    6, 0.35D, 0.2D, 0.35D, 0.3D);
+        }
     }
 
     public static void onPlayerAction(Player player, ServerboundPlayerActionPacket.Action action) {
@@ -472,22 +452,19 @@ public final class RebuildHandler {
 
     private static void feint(ServerLevel level, LivingEntity attacker, LivingEntity victim, float amount, int lvl) {
         UUID id = attacker.getUUID();
-        Integer armed = FEINT_ARMED.get(id);
-        int now = attacker.tickCount;
-        if (armed == null || now - armed > 40) {
-            if (armed != null) FEINT_ARMED.remove(id);
+        Integer armed = FEINT_ARMED.remove(id);
+        if (armed == null || attacker.tickCount - armed > 40) {
             return;
         }
-        if (armed >= now) {
-            FEINT_ARMED.remove(id);
-            return;
-        }
-        FEINT_ARMED.remove(id);
-        bonusDamage(level, victim, attacker, amount * 0.40F);
+        bonusDamage(level, victim, attacker, amount * 0.60F);
+        level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(1.0D), victim.getZ(),
+                14, 0.3D, 0.3D, 0.3D, 0.35D);
         level.sendParticles(ParticleTypes.ENCHANTED_HIT, victim.getX(), victim.getY(1.0D), victim.getZ(),
                 10, 0.3D, 0.3D, 0.3D, 0.2D);
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
-                SoundEvents.NOTE_BLOCK_HAT.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.4F);
+                SoundEvents.PLAYER_ATTACK_CRIT, net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.3F);
+        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.6F);
     }
 
     private static double heavyFallBonus(double fall) {
@@ -582,17 +559,6 @@ public final class RebuildHandler {
         bonusDamage(level, victim, attacker, 3.0F * lvl);
     }
 
-    private static void firstBloodGlowPass(ServerLevel level, Player player) {
-        int lvl = lvl(player.getMainHandItem(), ArcanumEnchantments.FIRST_BLOOD);
-        if (lvl <= 0) return;
-        Set<UUID> hit = FIRST_BLOOD_HIT.computeIfAbsent(player.getUUID(), k -> new HashSet<>());
-        for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(8.0D),
-                e -> e != player && e.isAlive() && !hit.contains(e.getUUID()))) {
-            other.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20, 0, true, false, true));
-        }
-    }
-
     private static void momentum(LivingEntity attacker, LivingEntity victim, int lvl) {
         if (victim.isPassenger()) return;
         double dx = victim.getX() - attacker.getX();
@@ -616,6 +582,13 @@ public final class RebuildHandler {
     private static final Map<UUID, UUID> STATIC_LAST_VICTIM = new HashMap<>();
     private static final Map<UUID, Integer> STATIC_STREAK = new HashMap<>();
 
+    public static void visualBolt(LivingEntity target) {
+        LightningBolt bolt = new LightningBolt(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, target.level());
+        bolt.setVisualOnly(true);
+        bolt.snapTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), 0.0F);
+        target.level().addFreshEntity(bolt);
+    }
+
     private static void staticCharge(ServerLevel level, LivingEntity attacker, LivingEntity victim, float amount, int lvl) {
         UUID attackerId = attacker.getUUID();
         UUID victimId = victim.getUUID();
@@ -627,10 +600,7 @@ public final class RebuildHandler {
         if (streak < 3) return;
         STATIC_STREAK.put(attackerId, 0);
 
-        LightningBolt bolt = new LightningBolt(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, victim.level());
-        bolt.setVisualOnly(true);
-        bolt.snapTo(victim.getX(), victim.getY(), victim.getZ(), victim.getYRot(), 0.0F);
-        victim.level().addFreshEntity(bolt);
+        visualBolt(victim);
 
         bonusDamageLightning(level, victim, attacker, 2.0F + 2.0F * lvl);
     }
@@ -646,17 +616,49 @@ public final class RebuildHandler {
         }
     }
 
-    public static void onSweep(Player attacker, Entity target, DamageSource source) {
-        int whirlLvl = lvl(source.getWeaponItem(), ArcanumEnchantments.WHIRLWIND);
-        if (whirlLvl <= 0 || !(attacker.level() instanceof ServerLevel level)) return;
-        for (LivingEntity swept : level.getEntitiesOfClass(LivingEntity.class,
-                target.getBoundingBox().inflate(0.75D),
-                e -> e != target && e != attacker && e.isAlive())) {
-            whirlwindSweep(level, attacker, swept, whirlLvl);
+    private static final Set<UUID> WHIRL_SWEEP = new HashSet<>();
+
+    public static void beginAttack(Player player, Entity target) {
+        UUID id = player.getUUID();
+        WHIRL_SWEEP.remove(id);
+        if (player.level().isClientSide() || !(target instanceof LivingEntity)
+                || lvl(player.getMainHandItem(), ArcanumEnchantments.WHIRLWIND) <= 0) {
+            return;
+        }
+        double maxSpeed = player.getSpeed() * 2.5D;
+        boolean sweeping = player.getAttackStrengthScale(0.5F) > 0.9F
+                && player.onGround() && !player.isSprinting()
+                && player.getDeltaMovement().horizontalDistanceSqr() < maxSpeed * maxSpeed;
+        if (sweeping) {
+            WHIRL_SWEEP.add(id);
         }
     }
 
-    private static void handleAttackSide(ServerLevel level, LivingEntity attacker, ItemStack weapon,                                         LivingEntity victim, DamageSource source, float amount) {
+    public static void endAttack(Player player) {
+        WHIRL_SWEEP.remove(player.getUUID());
+    }
+
+    private static void whirlwind(ServerLevel level, Player attacker, LivingEntity victim, int lvl) {
+        Vec3 away = victim.position().subtract(attacker.position());
+        double len = Math.sqrt(away.x * away.x + away.z * away.z);
+        if (len > 0.01D) {
+            victim.push(away.x / len * 0.5D * lvl, 0.15D, away.z / len * 0.5D * lvl);
+            victim.hurtMarked = true;
+        }
+        for (LivingEntity swept : level.getEntitiesOfClass(LivingEntity.class,
+                victim.getBoundingBox().inflate(2.0D, 0.5D, 2.0D),
+                e -> e != victim && e != attacker && e.isAlive() && !e.isAlliedTo(attacker)
+                        && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+            whirlwindSweep(level, attacker, swept, lvl);
+        }
+        double yaw = Math.toRadians(attacker.getYRot());
+        level.sendParticles(ParticleTypes.SWEEP_ATTACK, attacker.getX() - Math.sin(yaw) * 1.2D, attacker.getY(0.5D),
+                attacker.getZ() + Math.cos(yaw) * 1.2D, 1, 0.0, 0.0, 0.0, 0.0);
+        level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(),
+                SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.8F);
+    }
+
+    private static void handleAttackSide(ServerLevel level, LivingEntity attacker, ItemStack weapon, LivingEntity victim, DamageSource source, float amount) {
         if (!source.isDirect()) {
             if (source.getDirectEntity() instanceof AbstractArrow arrow
                     && source.getEntity() instanceof LivingEntity shooter && shooter != victim) {
@@ -666,6 +668,10 @@ public final class RebuildHandler {
             return;
         }
         if (attacker instanceof Player) LAST_MELEE_HIT.put(attacker.getUUID(), attacker.tickCount);
+        if (attacker instanceof Player whirlAttacker && WHIRL_SWEEP.remove(whirlAttacker.getUUID())) {
+            int whirlLvl = lvl(weapon, ArcanumEnchantments.WHIRLWIND);
+            if (whirlLvl > 0) whirlwind(level, whirlAttacker, victim, whirlLvl);
+        }
         if (attacker instanceof Player coilAttacker) stormCoilSpend(level, coilAttacker, victim);
         int feintLvl = lvl(weapon, ArcanumEnchantments.FEINT);
         if (feintLvl > 0) feint(level, attacker, victim, amount, feintLvl);
@@ -730,10 +736,7 @@ public final class RebuildHandler {
         STORM_COIL_CHARGES.put(id, 0);
         bonusDamage(level, victim, attacker, 1.5F * charges);
 
-        LightningBolt bolt = new LightningBolt(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, victim.level());
-        bolt.setVisualOnly(true);
-        bolt.snapTo(victim.getX(), victim.getY(), victim.getZ(), victim.getYRot(), 0.0F);
-        victim.level().addFreshEntity(bolt);
+        visualBolt(victim);
         level.sendParticles(COIL_DUST, victim.getX(), victim.getY(1.0D), victim.getZ(),
                 10 + charges * 4, 0.3D, 0.3D, 0.3D, 0.05D);
         victim.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, 0.8F);
@@ -784,12 +787,34 @@ public final class RebuildHandler {
         }
     }
 
+    private static double launchSpeedFor(double height) {
+        double lo = 0.0D, hi = 4.0D;
+        for (int i = 0; i < 24; i++) {
+            double mid = (lo + hi) * 0.5D;
+            double y = 0.0D, v = mid;
+            while (v > 0.0D) {
+                y += v;
+                v = (v - 0.08D) * 0.98D;
+            }
+            if (y < height) lo = mid; else hi = mid;
+        }
+        return hi;
+    }
+
     public static void onFallLanded(LivingEntity self, float fallDistance) {
         if (RECURSING.get() || !(self instanceof ServerPlayer player)) return;
         if (armorLvl(player, ArcanumEnchantments.STICKY_LANDING) <= 0) return;
-        if (fallDistance <= 1.0F) return;
-        player.push(0.0D, 0.35D, 0.0D);
+        if (fallDistance <= 1.5F || player.isShiftKeyDown() || player.isInWater()) return;
+        double height = Math.min(fallDistance * 0.5D, 24.0D);
+        Vec3 v = player.getDeltaMovement();
+        player.setDeltaMovement(v.x, launchSpeedFor(height), v.z);
         player.hurtMarked = true;
+        if (player.level() instanceof ServerLevel level) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.SLIME_JUMP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
+            level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1D, player.getZ(),
+                    8, 0.3D, 0.05D, 0.3D, 0.05D);
+        }
     }
 
     private static void magnetismTick(ServerLevel level, ServerPlayer player) {
@@ -804,20 +829,6 @@ public final class RebuildHandler {
             double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (len < 0.3D) continue;
             item.push(dx / len * 0.08D, dy / len * 0.05D, dz / len * 0.08D);
-        }
-    }
-
-    private static void whirlwindReachTick(ServerPlayer player) {
-        AttributeInstance reach = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
-        if (reach == null) return;
-        Identifier modId = com.aura.lamplight.arcanum.Arcanum.id("whirlwind_reach");
-        if (lvl(player.getMainHandItem(), ArcanumEnchantments.WHIRLWIND) > 0) {
-            if (!reach.hasModifier(modId)) {
-                reach.addOrUpdateTransientModifier(new AttributeModifier(modId, 0.3D,
-                        AttributeModifier.Operation.ADD_VALUE));
-            }
-        } else if (reach.hasModifier(modId)) {
-            reach.removeModifier(modId);
         }
     }
 
@@ -848,13 +859,50 @@ public final class RebuildHandler {
         }
     }
 
+    private static final ThreadLocal<Boolean> TRENCHING = ThreadLocal.withInitial(() -> false);
+
+    private static void trench(ServerLevel level, ServerPlayer player, BlockPos origin, BlockState broken) {
+        if (!broken.is(BlockTags.MINEABLE_WITH_SHOVEL)) return;
+        Vec3 look = player.getLookAngle();
+        net.minecraft.core.Direction.Axis axis =
+                net.minecraft.core.Direction.getApproximateNearest(look.x, look.y, look.z).getAxis();
+        List<BlockPos> targets = new ArrayList<>();
+        if (axis == net.minecraft.core.Direction.Axis.Y) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dz != 0) targets.add(origin.offset(dx, 0, dz));
+                }
+            }
+        } else {
+            net.minecraft.core.Direction side = player.getDirection().getClockWise();
+            targets.add(origin.relative(side));
+            targets.add(origin.relative(side.getOpposite()));
+        }
+        float baseHardness = broken.getDestroySpeed(level, origin);
+        TRENCHING.set(true);
+        try {
+            for (BlockPos target : targets) {
+                if (!level.hasChunkAt(target)) continue;
+                BlockState state = level.getBlockState(target);
+                float hardness = state.getDestroySpeed(level, target);
+                if (state.isAir() || !state.is(BlockTags.MINEABLE_WITH_SHOVEL) || hardness < 0.0F
+                        || hardness > baseHardness + 1.5F || !player.hasCorrectToolForDrops(state)) continue;
+                if (player.getMainHandItem().isEmpty()) return;
+                player.gameMode.destroyBlock(target);
+            }
+        } finally {
+            TRENCHING.set(false);
+        }
+    }
+
     public static void afterBlockBreak(ServerPlayer player, BlockPos pos, boolean destroyed) {
         BlockState broken = LAMPLIGHT_BREAK_STATE.get();
         LAMPLIGHT_BREAK_STATE.remove();
+        if (TRENCHING.get()) return;
         if (!destroyed || broken == null || !(player.level() instanceof ServerLevel level)) return;
         ItemStack tool = player.getMainHandItem();
 
-        if (lvl(tool, ArcanumEnchantments.FELLER) > 0 && broken.is(BlockTags.LOGS)) {
+        if (lvl(tool, ArcanumEnchantments.FELLER) > 0 && !player.isShiftKeyDown() && broken.is(BlockTags.LOGS)) {
             BlockPos above = pos.above();
             for (int i = 0; i < 24; i++) {
                 if (!level.getBlockState(above).is(broken.getBlock())) break;
@@ -863,17 +911,8 @@ public final class RebuildHandler {
             }
         }
 
-        if (lvl(tool, ArcanumEnchantments.TRENCHER) > 0 && player.isShiftKeyDown()
-                && (broken.is(BlockTags.DIRT) || broken.is(BlockTags.SAND))) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dz == 0) continue;
-                    BlockPos np = pos.offset(dx, 0, dz);
-                    if (level.getBlockState(np).is(broken.getBlock())) {
-                        level.destroyBlock(np, true, player, 2);
-                    }
-                }
-            }
+        if (lvl(tool, ArcanumEnchantments.TRENCHER) > 0 && !player.isShiftKeyDown()) {
+            trench(level, player, pos, broken);
         }
 
         if (lvl(tool, ArcanumEnchantments.REPLANTER) > 0
@@ -958,24 +997,6 @@ public final class RebuildHandler {
         }
     }
 
-    private static final ThreadLocal<Integer> BONE_MEAL_COUNT = new ThreadLocal<>();
-    private static final ThreadLocal<Boolean> BONE_MEAL_SAVE = new ThreadLocal<>();
-
-    public static void boneMealHead(ItemStack stack) {
-        BONE_MEAL_COUNT.set(stack.getCount());
-        BONE_MEAL_SAVE.set(lvl(stack, ArcanumEnchantments.TILLER) > 0
-                && java.util.concurrent.ThreadLocalRandom.current().nextFloat() < 0.20F);
-    }
-
-    public static void boneMealTail(ItemStack stack) {
-        Integer before = BONE_MEAL_COUNT.get();
-        Boolean save = BONE_MEAL_SAVE.get();
-        BONE_MEAL_COUNT.remove();
-        BONE_MEAL_SAVE.remove();
-        if (before == null || save == null || !save) return;
-        if (stack.getCount() == before - 1) stack.grow(1);
-    }
-
     private static void handleVictimSide(ServerLevel level, LivingEntity victim, DamageSource source, float amount, boolean dealt) {
 
         if (victim instanceof Player) RIPOSTE_WINDOW.put(victim.getUUID(), victim.tickCount);
@@ -997,22 +1018,29 @@ public final class RebuildHandler {
             if (siphonLvl > 0) killer.heal(1.0F * siphonLvl);
 
             if (lvl(weapon, ArcanumEnchantments.FANFARE) > 0) {
-                killer.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 0, true, false, true));
+                killer.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 2, true, true, true));
+                killer.addEffect(new MobEffectInstance(MobEffects.HASTE, 200, 1, true, true, true));
+                level.sendParticles(ParticleTypes.NOTE, killer.getX(), killer.getY(1.0D), killer.getZ(),
+                        8, 0.5D, 0.6D, 0.5D, 1.0D);
+                level.playSound(null, killer.getX(), killer.getY(), killer.getZ(),
+                        SoundEvents.NOTE_BLOCK_BELL.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.5F);
+                level.playSound(null, killer.getX(), killer.getY(), killer.getZ(),
+                        SoundEvents.NOTE_BLOCK_FLUTE.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.2F);
             }
 
             if (lvl(weapon, ArcanumEnchantments.BULWARK) > 0) {
-                killer.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, true, false, true));
+                killer.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 160, 1, true, true, true));
+                killer.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 1, true, true, true));
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, killer.getX(), killer.getY(1.0D), killer.getZ(),
+                        10, 0.5D, 0.6D, 0.5D, 0.2D);
+                level.playSound(null, killer.getX(), killer.getY(), killer.getZ(),
+                        SoundEvents.SHIELD_BLOCK.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
             }
 
             if (lvl(weapon, ArcanumEnchantments.FINALE) > 0) finale(level, dead);
 
             if (lvl(weapon, ArcanumEnchantments.GRAVEDIGGER) > 0
                     && killer.getRandom().nextFloat() < 0.10F) gravedigger(level, dead);
-
-            int plunderLvl = lvl(weapon, ArcanumEnchantments.PLUNDER);
-            if (plunderLvl > 0 && killer.getRandom().nextFloat() < 0.25F * plunderLvl) {
-                PENDING_PLUNDER.add(dead.getUUID());
-            }
 
             int tuitionLvl = lvl(weapon, ArcanumEnchantments.TUITION);
             if (tuitionLvl > 0) PENDING_TUITION.put(dead.getUUID(), tuitionLvl);
@@ -1040,10 +1068,10 @@ public final class RebuildHandler {
         if (snapshot == null) return;
         if (lvl(stack, ArcanumEnchantments.CHAIN_LOAD) <= 0 || CrossbowItem.isCharged(stack)) return;
         int shots = CHAIN_LOAD_SHOTS.getOrDefault(player.getUUID(), 0);
-        if (shots == 0) {
+        if (shots < lvl(stack, ArcanumEnchantments.CHAIN_LOAD)) {
             stack.set(DataComponents.CHARGED_PROJECTILES,
                     (net.minecraft.world.item.component.ChargedProjectiles) snapshot);
-            CHAIN_LOAD_SHOTS.put(player.getUUID(), 1);
+            CHAIN_LOAD_SHOTS.put(player.getUUID(), shots + 1);
             if (player.level() instanceof ServerLevel sLevel) {
                 sLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.CROSSBOW_LOADING_END.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.2F);
@@ -1093,12 +1121,6 @@ public final class RebuildHandler {
         if (shooter == null) return;
         ItemStack weapon = arrow.getWeaponItem();
 
-        int scavengerLvl = lvl(weapon, ArcanumEnchantments.SCAVENGER);
-        if (scavengerLvl > 0 && shooter.getRandom().nextFloat() < 0.20F * scavengerLvl) {
-            level.addFreshEntity(new ItemEntity(level, arrow.getX(), arrow.getY(), arrow.getZ(),
-                    new ItemStack(net.minecraft.world.item.Items.ARROW)));
-        }
-
         if (lvl(weapon, ArcanumEnchantments.SMOKE_VEIL) > 0) smokeVeil(level, shooter, arrow);
 
         if (lvl(weapon, ArcanumEnchantments.SINGE) > 0) singe(level, arrow, pos);
@@ -1109,9 +1131,13 @@ public final class RebuildHandler {
         if (RECURSING.get() || !victim.isAlive()) return;
         ItemStack weapon = arrow.getWeaponItem();
 
-        int tailwindLvl = lvl(weapon, ArcanumEnchantments.TAILWIND);
-        if (tailwindLvl > 0 && (!shooter.onGround() || shooter.fallDistance > 0.0F)) {
-            bonusDamage(level, victim, shooter, amount * 0.15F);
+        if (lvl(weapon, ArcanumEnchantments.UPDRAFT) > 0 && shooter.getRandom().nextFloat() < 0.25F) {
+            updraft(level, victim);
+        }
+
+        if (lvl(weapon, ArcanumEnchantments.REPEATER) > 0 && shooter instanceof Player repeaterShooter
+                && shooter.getRandom().nextFloat() < 0.5F) {
+            ArsenalHandler.repeat(repeaterShooter);
         }
 
         int heavyDrawLvl = lvl(weapon, ArcanumEnchantments.HEAVY_DRAW);
@@ -1150,6 +1176,19 @@ public final class RebuildHandler {
                 victim.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 0.7F);
             }
         }
+    }
+
+    private static void updraft(ServerLevel level, LivingEntity victim) {
+        Vec3 v = victim.getDeltaMovement();
+        victim.setDeltaMovement(v.x * 0.3D, Math.max(v.y, 0.0D) + 1.0D, v.z * 0.3D);
+        victim.hurtMarked = true;
+        level.sendParticles(ParticleTypes.GUST, victim.getX(), victim.getY() + 0.1D, victim.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + 0.1D, victim.getZ(),
+                14, 0.35D, 0.05D, 0.35D, 0.12D);
+        level.sendParticles(ParticleTypes.SMALL_GUST, victim.getX(), victim.getY() + 0.5D, victim.getZ(),
+                6, 0.3D, 0.3D, 0.3D, 0.05D);
+        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
+                SoundEvents.WIND_CHARGE_BURST.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.1F);
     }
 
     private static void ricochet(ServerLevel level, LivingEntity shooter, LivingEntity victim, float amount) {
@@ -1246,9 +1285,7 @@ public final class RebuildHandler {
         int lvl = armorLvl(player, ArcanumEnchantments.DEEP_GAZE);
         boolean submerged = player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
         if (lvl > 0 && submerged) {
-            if (!player.hasEffect(MobEffects.NIGHT_VISION)) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, true, false, true));
-            }
+            ArmorEffects.nightVision(player);
         }
     }
 
@@ -1264,33 +1301,19 @@ public final class RebuildHandler {
             ADRENALINE_TRIPPED.put(id, true);
             int cooldownUntil = ADRENALINE_COOLDOWN.getOrDefault(id, 0);
             if (player.tickCount >= cooldownUntil) {
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, true, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 3, true, true, true));
+                player.addEffect(new MobEffectInstance(com.aura.lamplight.panacea.registry.ModEffects.VULNERABILITY,
+                        200, 2, true, true, true));
                 ADRENALINE_COOLDOWN.put(id, player.tickCount + 600);
                 if (player.level() instanceof ServerLevel pLevel) {
                     pLevel.sendParticles(ParticleTypes.ENCHANT,
                             player.getX(), player.getY(1.1D), player.getZ(), 10, 0.3D, 0.3D, 0.3D, 0.4D);
+                    pLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.6F);
                 }
             }
         } else if (!below && tripped) {
             ADRENALINE_TRIPPED.put(id, false);
-        }
-    }
-
-    private static void pilgrimTick(ServerPlayer player) {
-        UUID id = player.getUUID();
-        AttributeInstance move = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (move == null) return;
-        Identifier modId = com.aura.lamplight.arcanum.Arcanum.id("pilgrim_path");
-        boolean onPath = player.onGround()
-                && player.level().getBlockState(player.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.DIRT_PATH);
-        int pilgrimLvl = armorLvl(player, ArcanumEnchantments.PILGRIM);
-        if (pilgrimLvl > 0 && onPath) {
-            if (!move.hasModifier(modId)) {
-                move.addOrUpdateTransientModifier(new AttributeModifier(modId, 0.15D,
-                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
-        } else if (move.hasModifier(modId)) {
-            move.removeModifier(modId);
         }
     }
 
@@ -1359,9 +1382,9 @@ public final class RebuildHandler {
     private static void finale(ServerLevel level, LivingEntity dead) {
         double x = dead.getX(), y = dead.getY(0.5D), z = dead.getZ();
         for (LivingEntity neighbor : level.getEntitiesOfClass(LivingEntity.class,
-                dead.getBoundingBox().inflate(2.0D),
+                dead.getBoundingBox().inflate(3.0D),
                 e -> e != dead && e.isAlive())) {
-            neighbor.igniteForSeconds(2.0F);
+            neighbor.igniteForSeconds(8.0F);
         }
         FINALE_RINGS.add(new FlameRing(level, x, y, z, 0));
     }
@@ -1375,8 +1398,8 @@ public final class RebuildHandler {
             if (age > FINALE_RING_TICKS) continue;
             next.add(new FlameRing(ring.level(), ring.x(), ring.y(), ring.z(), age));
 
-            double radius = 0.4D + 2.0D * (age / (double) FINALE_RING_TICKS);
-            int points = 14;
+            double radius = 0.4D + 2.6D * Math.min(1.0D, age / 12.0D);
+            int points = 20;
             for (int i = 0; i < points; i++) {
                 double angle = (i / (double) points) * Math.PI * 2.0D + age * 0.2D;
                 ring.level().sendParticles(ParticleTypes.FLAME,
@@ -1415,10 +1438,6 @@ public final class RebuildHandler {
         if (head != null) dead.spawnAtLocation(level, head);
     }
 
-    public static boolean consumePlunder(UUID deadId) {
-        return PENDING_PLUNDER.remove(deadId);
-    }
-
     public static int consumeTuition(UUID deadId) {
         Integer lvl = PENDING_TUITION.remove(deadId);
         return lvl == null ? 0 : lvl;
@@ -1435,19 +1454,15 @@ public final class RebuildHandler {
 
         flurryTick(level, player);
 
-        firstBloodGlowPass(level, player);
-
         cometfallTick(level, player);
 
         kitingTick(player);
-
-        whirlwindReachTick(player);
 
         sureFootedTick(player);
 
         kilnTick(player);
         rampartTick(player);
-        splinterFreezeTick(player);
+        ArmorEffects.tick(level, player);
 
         int coilCharges = STORM_COIL_CHARGES.getOrDefault(player.getUUID(), 0);
         if (coilCharges > 0 && player.tickCount % 10 == 0) {
@@ -1458,7 +1473,6 @@ public final class RebuildHandler {
         lamplightTick(player);
         deepGazeTick(player);
         adrenalineTick(player);
-        pilgrimTick(player);
         jockeyTick(player);
         verdantPulseTick(level, player);
 

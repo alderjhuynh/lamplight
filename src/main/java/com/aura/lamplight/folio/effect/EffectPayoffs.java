@@ -5,7 +5,6 @@ import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
 import com.aura.lamplight.folio.fx.HullFx;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;

@@ -38,6 +38,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,6 +68,10 @@ public final class ArsenalHandler {
     private ArsenalHandler() {}
 
     private static final String TAG_RAIN = "lamplight_arrow_rain";
+    public static final String TAG_MULTISHOT = "lamplight_multishot";
+    private static final String TAG_TAILWIND = "lamplight_tailwind";
+    private static final Map<UUID, long[]> MULTISHOT_VOLLEY = new HashMap<>();
+    private static final int DRAWCUT_MAX_LEVEL = 2;
     private static final Identifier ABLATIVE_CAP_ID = Identifier.fromNamespaceAndPath("lamplight", "ablative_cap");
     private static final Identifier OVERDRAW_SLOW_ID = Identifier.fromNamespaceAndPath("lamplight", "overdraw_slow");
     private static final Identifier STAGGER_JUMP_ID = Identifier.fromNamespaceAndPath("lamplight", "stagger_jump");
@@ -129,7 +134,6 @@ public final class ArsenalHandler {
     private static final Map<UUID, Long> QUICKDRAW_CD = new HashMap<>();
     private static final Map<UUID, Integer> LAST_SELECTED_SLOT = new HashMap<>();
     private static final Map<UUID, Stored> STORED_BLOW = new HashMap<>();
-    private static final Map<UUID, Integer> REBUKE_ARMED = new HashMap<>();
     private static final Map<UUID, Exposed> EXPOSED = new HashMap<>();
     private static final Set<UUID> SPLITTER_PENDING = new HashSet<>();
     private static final Map<UUID, Timed> STAGGERED = new HashMap<>();
@@ -146,7 +150,7 @@ public final class ArsenalHandler {
     private static final List<RainVolley> RAINS = new ArrayList<>();
     private static int clientQuickdrawSlot = -1;
     private static long clientQuickdrawCooldown = 0L;
-    private static boolean clientDrawcutPending = false;
+    private static float clientDrawcutFraction = 0.0F;
     private static final Map<UUID, Float> ATTACK_REFUNDS = new HashMap<>();
     private static final Map<UUID, Integer> BOW_DRAW = new HashMap<>();
     private static final Map<UUID, Integer> HEADSHOT_BLIND = new HashMap<>();
@@ -172,7 +176,6 @@ public final class ArsenalHandler {
         QUICKDRAW_CD.remove(id);
         LAST_SELECTED_SLOT.remove(id);
         STORED_BLOW.remove(id);
-        REBUKE_ARMED.remove(id);
         SKEWER.remove(id);
         SWEEP_COUNT.remove(id);
         CROSS_CUT.remove(id);
@@ -307,7 +310,7 @@ public final class ArsenalHandler {
                 level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6D), victim.getZ(), 6, 0.2D, 0.2D, 0.2D, 0.25D);
             }
             if ((l = lvl(weapon, ArcanumEnchantments.SWATH)) > 0) {
-                a *= 1.0F + Math.min(0.12F * l, 0.04F * l * sweepCount(level, attacker, victim, now));
+                a *= 1.0F + Math.min(0.30F * l, 0.12F * l * sweepCount(level, attacker, victim, now));
             }
             if (lvl(weapon, ArcanumEnchantments.STORED_BLOW) > 0) {
                 a += consumeStored(attacker, now);
@@ -332,6 +335,10 @@ public final class ArsenalHandler {
                                 SoundSource.PLAYERS, 0.6F, 1.4F);
                     }
                 }
+            }
+            if (lvl(weapon, ArcanumEnchantments.TAILWIND) > 0 && arrow.entityTags().contains(TAG_TAILWIND)) {
+                a *= 1.35F;
+                level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.6D), victim.getZ(), 8, 0.25D, 0.25D, 0.25D, 0.1D);
             }
             if ((l = lvl(weapon, ArcanumEnchantments.HEADHUNTER)) > 0
                     && arrow.getBoundingBox().getCenter().y >= victim.getEyeY() - 0.35D) {
@@ -408,10 +415,6 @@ public final class ArsenalHandler {
                         float base = prev != null && prev.until() >= now ? prev.amount() : 0.0F;
                         float banked = preParapetBlocked * (1.0F + STORED_BLOW_PARAPET_BONUS * parapet);
                         STORED_BLOW.put(victim.getUUID(), new Stored(Math.min(4.0F * storedBlow, base + banked), now + 240L));
-                    }
-                    int rebuke = lvl(blocking, ArcanumEnchantments.REBUKE);
-                    if (rebuke > 0) {
-                        REBUKE_ARMED.put(victim.getUUID(), rebuke);
                     }
                 }
             }
@@ -536,6 +539,9 @@ public final class ArsenalHandler {
             return false;
         }
         REBOUNDS.add(new Rebound(level.dimension(), projectile.getUUID(), shooter.getUUID(), victim.getUUID(), lvl));
+        if (victim instanceof Player reboundPlayer) {
+            reboundPlayer.getCooldowns().addCooldown(blocking, 20);
+        }
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.SHIELD_BLOCK.value(),
                 SoundSource.PLAYERS, 1.0F, 1.4F);
         return true;
@@ -550,6 +556,11 @@ public final class ArsenalHandler {
 
         if (victim instanceof Player) {
             LAST_COMBAT.put(victim.getUUID(), now);
+        }
+        if (victim instanceof ServerPlayer ablativePlayer && ABLATIVE_ACTIVE.contains(ablativePlayer.getUUID())
+                && armor(ablativePlayer, ArcanumEnchantments.ABLATIVE) <= 0) {
+            ablativePlayer.setAbsorptionAmount(0.0F);
+            dropAblative(ablativePlayer);
         }
         if (attacker instanceof Player) {
             LAST_COMBAT.put(attacker.getUUID(), now);
@@ -610,7 +621,7 @@ public final class ArsenalHandler {
 
         if (lvl(weapon, ArcanumEnchantments.DRAWCUT) > 0 && attacker instanceof Player player
                 && DRAWCUT_PENDING.remove(player.getUUID())) {
-            ATTACK_REFUNDS.put(player.getUUID(), 1.0F);
+            ATTACK_REFUNDS.put(player.getUUID(), 0.5F * Math.min(lvl(weapon, ArcanumEnchantments.DRAWCUT), DRAWCUT_MAX_LEVEL) / DRAWCUT_MAX_LEVEL);
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY(1.0D), player.getZ(), 8, 0.3D, 0.3D, 0.3D, 0.2D);
         }
     }
@@ -635,17 +646,9 @@ public final class ArsenalHandler {
     }
 
     private static void stagger(ServerLevel level, LivingEntity victim, int lvl, float fall, long now) {
-        int ticks = (int) (30.0F * lvl + Mth.clamp(fall, 0.0F, 20.0F) * 6.0F * lvl);
-        victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1 + lvl, false, true));
+        int ticks = Math.min(80, (int) (20.0F * lvl + Mth.clamp(fall, 0.0F, 20.0F) * 2.0F * lvl));
         victim.setSprinting(false);
-        AttributeInstance jump = victim.getAttribute(Attributes.JUMP_STRENGTH);
-        if (jump != null) {
-            jump.addOrUpdateTransientModifier(new AttributeModifier(STAGGER_JUMP_ID, -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            STAGGERED.put(victim.getUUID(), new Timed(level.dimension(), now + ticks));
-        }
-        if (victim instanceof Mob mob) {
-            mob.getNavigation().stop();
-        }
+        StunHandler.stun(victim, ticks);
     }
 
     private static void crossCut(ServerLevel level, LivingEntity attacker, ItemStack weapon, LivingEntity victim, int lvl, long now) {
@@ -663,6 +666,9 @@ public final class ArsenalHandler {
     }
 
     public static boolean attackLocked(Player player) {
+        if (StunHandler.isStunned(player)) {
+            return true;
+        }
         ItemStack held = player.getMainHandItem();
         return !held.isEmpty() && lvl(held, ArcanumEnchantments.PILE_DRIVER) > 0 && player.getCooldowns().isOnCooldown(held);
     }
@@ -679,7 +685,7 @@ public final class ArsenalHandler {
             return;
         }
         if (player.level().isClientSide()) {
-            clientDrawcutPending = true;
+            clientDrawcutFraction = 0.5F * Math.min(lvl(held, ArcanumEnchantments.DRAWCUT), DRAWCUT_MAX_LEVEL) / DRAWCUT_MAX_LEVEL;
         } else {
             DRAWCUT_PENDING.add(player.getUUID());
         }
@@ -690,9 +696,10 @@ public final class ArsenalHandler {
             return;
         }
         PlayerAttackStrengthAccessor acc = (PlayerAttackStrengthAccessor) (Object) player;
-        if (clientDrawcutPending) {
-            clientDrawcutPending = false;
-            acc.arsenal$setAttackStrengthTicker((int) Math.ceil(player.getCurrentItemAttackStrengthDelay()) + 1);
+        if (clientDrawcutFraction > 0.0F) {
+            int wanted = (int) (player.getCurrentItemAttackStrengthDelay() * clientDrawcutFraction);
+            clientDrawcutFraction = 0.0F;
+            acc.arsenal$setAttackStrengthTicker(Math.max(acc.arsenal$getAttackStrengthTicker(), wanted));
         }
         int slot = player.getInventory().getSelectedSlot();
         int last = clientQuickdrawSlot;
@@ -737,7 +744,7 @@ public final class ArsenalHandler {
         }
     }
 
-    private static void repeat(Player player) {
+    public static void repeat(Player player) {
         ItemStack crossbow = ItemStack.EMPTY;
         for (ItemStack held : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
             if (held.is(Items.CROSSBOW) && lvl(held, ArcanumEnchantments.REPEATER) > 0) {
@@ -785,10 +792,40 @@ public final class ArsenalHandler {
                 }
             }
         }
+        if (lvl(weapon, ArcanumEnchantments.TAILWIND) > 0 && !owner.onGround() && !owner.isInWater()
+                && !owner.isPassenger()) {
+            arrow.addTag(TAG_TAILWIND);
+        }
+        if (lvl(weapon, Enchantments.MULTISHOT) > 0 && weapon.is(Items.CROSSBOW)) {
+            multishotArrow(level, arrow, owner);
+        }
         int shrapnel = lvl(weapon, ArcanumEnchantments.SHRAPNEL);
         if (shrapnel > 0 && arrow instanceof Arrow && weapon.is(Items.CROSSBOW)) {
             shrapnel(level, arrow, owner, weapon, shrapnel);
         }
+    }
+
+    private static void multishotArrow(ServerLevel level, AbstractArrow arrow, LivingEntity owner) {
+        arrow.addTag(TAG_MULTISHOT);
+        long now = level.getGameTime();
+        long[] volley = MULTISHOT_VOLLEY.computeIfAbsent(owner.getUUID(), k -> new long[] {-1L, 0L});
+        if (volley[0] != now) {
+            volley[0] = now;
+            volley[1] = 0L;
+            return;
+        }
+        long index = ++volley[1];
+        double degrees = (index % 2 == 1 ? 1.0D : -1.0D) * 3.0D * ((index + 1) / 2);
+        Vec3 motion = arrow.getDeltaMovement();
+        double speed = motion.length();
+        if (speed < 1.0E-6D) {
+            return;
+        }
+        Vec3 n = motion.scale(1.0D / speed);
+        double pitch = Math.atan2(n.y, Math.sqrt(n.x * n.x + n.z * n.z)) + Math.toRadians(degrees);
+        pitch = Mth.clamp(pitch, -1.5D, 1.5D);
+        double yaw = Math.atan2(n.z, n.x);
+        arrow.setDeltaMovement(new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch)).scale(speed));
     }
 
     private static void shrapnel(ServerLevel level, AbstractArrow arrow, LivingEntity owner, ItemStack weapon, int lvl) {
@@ -811,7 +848,7 @@ public final class ArsenalHandler {
         double cos = Math.cos(halfAngle);
 
         if (!duplicate) {
-            float damage = (float) (baseDamage(arrow) * (3.0D + lvl));
+            float damage = (float) (baseDamage(arrow) * (5.0D + 2.0D * lvl));
             AABB box = new AABB(origin, origin.add(dir.scale(range))).inflate(range * spread + 0.5D);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
                     t -> t != owner && t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
@@ -1081,7 +1118,6 @@ public final class ArsenalHandler {
         }
 
         bash(level, player, now);
-        rebuke(level, player);
         overdraw(level, player);
         quickdraw(player, now);
 
@@ -1110,13 +1146,21 @@ public final class ArsenalHandler {
         ArsenalTools.tickPlayer(level, player, now);
     }
 
+    private static void dropAblative(ServerPlayer player) {
+        ABLATIVE_ACTIVE.remove(player.getUUID());
+        AttributeInstance maxAbsorption = player.getAttribute(Attributes.MAX_ABSORPTION);
+        if (maxAbsorption != null && maxAbsorption.hasModifier(ABLATIVE_CAP_ID)) {
+            maxAbsorption.removeModifier(ABLATIVE_CAP_ID);
+        }
+    }
+
     private static void ablative(ServerPlayer player, long now) {
         int l = armor(player, ArcanumEnchantments.ABLATIVE);
         UUID id = player.getUUID();
         AttributeInstance maxAbsorption = player.getAttribute(Attributes.MAX_ABSORPTION);
         if (l <= 0) {
-            if (ABLATIVE_ACTIVE.remove(id) && maxAbsorption != null && maxAbsorption.hasModifier(ABLATIVE_CAP_ID)) {
-                maxAbsorption.removeModifier(ABLATIVE_CAP_ID);
+            if (ABLATIVE_ACTIVE.contains(id) && player.getAbsorptionAmount() <= 0.0F) {
+                dropAblative(player);
             }
             return;
         }
@@ -1175,32 +1219,6 @@ public final class ArsenalHandler {
             player.stopUsingItem();
             break;
         }
-    }
-
-    private static void rebuke(ServerLevel level, ServerPlayer player) {
-        Integer armed = REBUKE_ARMED.get(player.getUUID());
-        if (armed == null || player.getItemBlockingWith() != null) {
-            return;
-        }
-        REBUKE_ARMED.remove(player.getUUID());
-        Vec3 look = player.getLookAngle();
-        Vec3 flat = new Vec3(look.x, 0.0D, look.z);
-        if (flat.lengthSqr() < 1.0E-6D) {
-            return;
-        }
-        flat = flat.normalize();
-        double reach = 3.0D + armed;
-        AABB box = player.getBoundingBox().inflate(1.0D).move(flat.x * reach * 0.5D, 0.0D, flat.z * reach * 0.5D)
-                .inflate(reach * 0.5D, 0.5D, reach * 0.5D);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
-                t -> t != player && t.isAlive() && !isAlly(t) && !(t instanceof ArmorStand))) {
-            Vec3 to = new Vec3(e.getX() - player.getX(), 0.0D, e.getZ() - player.getZ());
-            if (to.lengthSqr() < 1.0E-6D || flat.dot(to.normalize()) < 0.3D) continue;
-            away(e, player, 0.7D + 0.3D * armed, 0.2D);
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40 * armed, 1, false, true));
-        }
-        level.sendParticles(ParticleTypes.POOF, player.getX() + flat.x, player.getY(0.6D), player.getZ() + flat.z, 14, 0.4D, 0.3D, 0.4D, 0.1D);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
     }
 
     private static void overdraw(ServerLevel level, ServerPlayer player) {
@@ -1304,6 +1322,8 @@ public final class ArsenalHandler {
     public static void tickGlobal(MinecraftServer server) {
         long now = server.overworld().getGameTime();
         ArsenalTools.tickGlobal(server);
+        StunHandler.tick(server);
+        ArmorEffects.tickGlobal(server);
         tickRain(server);
 
         if (!REBOUNDS.isEmpty()) {

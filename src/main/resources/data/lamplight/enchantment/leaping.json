@@ -13,20 +13,20 @@
             "base": 0,
             "per_level_above_first": 1
           },
-          "max_duration": 220,
+          "max_duration": 200,
           "min_amplifier": {
             "type": "minecraft:linear",
             "base": 0,
             "per_level_above_first": 1
           },
-          "min_duration": 220,
+          "min_duration": 200,
           "to_apply": "minecraft:jump_boost"
         },
         "requirements": {
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "minecraft:periodic_tick": 200
+            "minecraft:periodic_tick": 100
           }
         }
       }

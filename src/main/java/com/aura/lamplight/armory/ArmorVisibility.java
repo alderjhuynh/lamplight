@@ -12,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 
 import com.mojang.serialization.Codec;
 
-@SuppressWarnings ("deprecation")
 public final class ArmorVisibility {
 	public static final int HEAD = 1;
 	public static final int CHEST = 2;
@@ -26,6 +25,7 @@ public final class ArmorVisibility {
 	public static final AttachmentType<Integer> VISIBILITY = AttachmentRegistry.<Integer>builder()
 			.persistent(Codec.INT)
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.INT, AttachmentSyncPredicate.all())
+			.copyOnDeath()
 			.initializer(() -> ALL)
 			.buildAndRegister(Armory.id("armor_visibility"));
 

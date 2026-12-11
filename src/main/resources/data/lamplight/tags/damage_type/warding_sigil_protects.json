@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:magic",
+    "minecraft:indirect_magic",
+    "lamplight:folio_arcane",
+    "lamplight:folio_bleed",
+    "lamplight:folio_blood",
+    "lamplight:folio_burn",
+    "lamplight:folio_burn_explosion",
+    "lamplight:folio_flame",
+    "lamplight:folio_holy",
+    "lamplight:folio_ice",
+    "lamplight:folio_lightning",
+    "lamplight:folio_nature",
+    "lamplight:folio_retribution",
+    "lamplight:folio_rupture",
+    "lamplight:folio_shock_chain",
+    "lamplight:folio_wind"
+  ]
+}

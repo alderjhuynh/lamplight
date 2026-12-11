@@ -3,35 +3,7 @@
   "description": {
     "translate": "enchantment.lamplight.regrowth"
   },
-  "effects": {
-    "minecraft:tick": [
-      {
-        "effect": {
-          "type": "minecraft:apply_mob_effect",
-          "max_amplifier": {
-            "type": "minecraft:linear",
-            "base": 0,
-            "per_level_above_first": 1
-          },
-          "max_duration": 60,
-          "min_amplifier": {
-            "type": "minecraft:linear",
-            "base": 0,
-            "per_level_above_first": 1
-          },
-          "min_duration": 60,
-          "to_apply": "minecraft:regeneration"
-        },
-        "requirements": {
-          "condition": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:periodic_tick": 80
-          }
-        }
-      }
-    ]
-  },
+  "effects": {},
   "max_cost": {
     "base": 40,
     "per_level_above_first": 10

@@ -35,6 +35,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+@SuppressWarnings("all")
 public final class WindSpells {
     private WindSpells() {}
 

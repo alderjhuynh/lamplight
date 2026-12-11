@@ -1,7 +1,6 @@
 package com.aura.lamplight.folio.spell;
 
 import com.aura.lamplight.folio.Folio;
-import com.aura.lamplight.folio.effect.DamageEffectHooks;
 import com.aura.lamplight.folio.effect.FolioDamageTypes;
 import com.aura.lamplight.folio.effect.RetributionHooks;
 import com.aura.lamplight.folio.effect.SchoolEffects;

@@ -2,6 +2,7 @@ package com.aura.lamplight.almanac.climate;
 
 import com.aura.lamplight.almanac.AlmanacCalendar;
 import com.aura.lamplight.almanac.AlmanacDate;
+import com.aura.lamplight.almanac.AlmanacGameRules;
 import com.aura.lamplight.almanac.AlmanacSettings;
 import com.aura.lamplight.mixin.almanac.BiomeAccessor;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ public final class SeasonalClimate {
     }
 
     public static boolean isActive(final Level level) {
-        if (!AlmanacSettings.current().seasonalWeather()) {
+        if (!AlmanacSettings.current().seasonalWeather() || !AlmanacGameRules.seasonsEnabled(level)) {
             return false;
         }
         final DimensionType dimension = level.dimensionType();

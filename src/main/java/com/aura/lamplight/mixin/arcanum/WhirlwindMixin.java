@@ -15,15 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings ("all")
 public class WhirlwindMixin {
 
-    @Inject(method = "doSweepAttack", at = @At("TAIL"))
-    private void lamplight$whirlwindSweep(Entity target, float amount, DamageSource source, float knockback,
-                                          CallbackInfo ci) {
-        Player self = (Player) (Object) this;
-        if (self.level() instanceof ServerLevel level) {
-            RebuildHandler.onSweep(self, target, source);
-        }
-    }
-
     @Inject(method = "baseDamageScaleFactor", at = @At("RETURN"))
     private void lamplight$swingScale(CallbackInfoReturnable<Float> cir) {
         RebuildHandler.onSwingScale((Player) (Object) this, cir.getReturnValue());

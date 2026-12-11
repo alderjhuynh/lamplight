@@ -1,6 +1,7 @@
 package com.aura.lamplight.almanac.client.tint;
 
 import com.aura.lamplight.almanac.AlmanacCalendar;
+import com.aura.lamplight.almanac.AlmanacGameRules;
 import com.aura.lamplight.almanac.AlmanacConfig;
 import com.aura.lamplight.almanac.AlmanacDate;
 import com.aura.lamplight.almanac.Season;
@@ -59,7 +60,7 @@ public final class SeasonalTint {
 	private static @Nullable SeasonBlend wantedBlend(final Minecraft minecraft) {
 		final ClientLevel level = minecraft.level;
 		if (level == null || !AlmanacConfig.get().enabled || !AlmanacConfig.get().seasonalTint
-				|| !SeasonColormaps.isLoaded()) {
+				|| !AlmanacGameRules.seasonsEnabled(level) || !SeasonColormaps.isLoaded()) {
 			return null;
 		}
 		final DimensionType dimension = level.dimensionType();

@@ -20,7 +20,7 @@
             "tags": [
               {
                 "expected": true,
-                "id": "minecraft:magic"
+                "id": "lamplight:warding_sigil_protects"
               }
             ]
           }

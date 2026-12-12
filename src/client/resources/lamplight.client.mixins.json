@@ -94,6 +94,7 @@
     "journeyman.ItemCombinerScreenAccessor",
     "journeyman.SlotPositionAccessor",
     "folio.DragonbladeAttackMixin",
+    "folio.EnchantmentScreenSpellwritingMixin",
     "folio.FlameStrikeAttackMixin",
     "folio.DragonbladeRenderStateMixin",
     "folio.DragonbladeExtractMixin",

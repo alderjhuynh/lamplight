@@ -49,6 +49,7 @@ public class Folio implements ModInitializer {
 		SpellCooldownPayload.initialize();
 		MulticastBarPayload.initialize();
 		FlameStrikeSwingPayload.initialize();
+		com.aura.lamplight.folio.spellwriting.SpellwritingModePayload.initialize();
 		ModParticles.register();
 		FolioAttributes.initialize();
 		ModEntityTypes.initialize();

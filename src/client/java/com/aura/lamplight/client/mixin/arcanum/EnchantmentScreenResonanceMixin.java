@@ -2,6 +2,7 @@ package com.aura.lamplight.client.mixin.arcanum;
 
 import com.aura.lamplight.arcanum.client.ResonanceClientState;
 import com.aura.lamplight.arcanum.network.ArcanumPackets.ResonanceSyncPayload;
+import com.aura.lamplight.folio.spellwriting.SpellwritingMenu;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.ChatFormatting;
@@ -34,7 +35,8 @@ public abstract class EnchantmentScreenResonanceMixin extends AbstractContainerS
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setComponentTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"))
     private void arcanum$resonanceLine(GuiGraphicsExtractor graphics, Font font, List<Component> texts, int mx, int my,
                                        Operation<Void> original) {
-        ResonanceSyncPayload sync = ResonanceClientState.forMenu(this.menu.containerId, this.menu.getEnchantmentSeed());
+        ResonanceSyncPayload sync = arcanum$spellwriting() ? null
+                : ResonanceClientState.forMenu(this.menu.containerId, this.menu.getEnchantmentSeed());
         if (sync != null) {
             for (int i = 0; i < 3 && i < sync.options().size(); i++) {
                 if (!this.isHovering(60, 14 + 19 * i, 108, 17, mx, my)) continue;
@@ -51,12 +53,17 @@ public abstract class EnchantmentScreenResonanceMixin extends AbstractContainerS
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void arcanum$tableLine(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        ResonanceSyncPayload sync = ResonanceClientState.forMenu(this.menu.containerId, this.menu.getEnchantmentSeed());
+        ResonanceSyncPayload sync = arcanum$spellwriting() ? null
+                : ResonanceClientState.forMenu(this.menu.containerId, this.menu.getEnchantmentSeed());
         if (sync == null || sync.disciplineShelves() + sync.capstoneShelves() == 0) return;
         if (!this.isHovering(14, 14, 38, 31, mouseX, mouseY)) return;
         graphics.setComponentTooltipForNextFrame(this.font, List.of(
                 Component.translatable("lamplight.resonance.table", sync.disciplineShelves(), sync.capstoneShelves())
                         .withStyle(ChatFormatting.DARK_GRAY)), mouseX, mouseY);
+    }
+
+    private boolean arcanum$spellwriting() {
+        return this.menu instanceof SpellwritingMenu table && table.lamplight$isSpellwriting();
     }
 
     private Component arcanum$line(ResonanceSyncPayload.OptionMeta meta, int slot) {

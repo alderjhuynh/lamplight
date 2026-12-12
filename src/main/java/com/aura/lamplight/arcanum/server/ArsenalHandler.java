@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -48,6 +49,7 @@ import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -814,7 +816,14 @@ public final class ArsenalHandler {
             return;
         }
         ItemStack loaded = ammo.copyWithCount(1);
-        if (!player.getAbilities().instabuild) {
+        // Ask vanilla how much ammo this shot costs (Infinity sets it to 0 for plain arrows).
+        // When it is free, the inventory arrow is only checked for, never consumed, and the
+        // loaded bolt is intangible so it cannot be picked back up (matches vanilla Infinity).
+        boolean freeShot = player.level() instanceof ServerLevel serverLevel
+                && EnchantmentHelper.processAmmoUse(serverLevel, crossbow, ammo, 1) <= 0;
+        if (freeShot) {
+            loaded.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
+        } else if (!player.getAbilities().instabuild) {
             ammo.shrink(1);
         }
         crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(loaded)));

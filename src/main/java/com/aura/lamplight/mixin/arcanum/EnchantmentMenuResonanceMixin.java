@@ -3,6 +3,7 @@ package com.aura.lamplight.mixin.arcanum;
 import com.aura.lamplight.arcanum.enchantment.OverlevelPermit;
 import com.aura.lamplight.arcanum.enchantment.ResonanceRoller;
 import com.aura.lamplight.arcanum.network.ArcanumPackets;
+import com.aura.lamplight.folio.spellwriting.SpellwritingMenu;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -57,6 +58,7 @@ public abstract class EnchantmentMenuResonanceMixin extends AbstractContainerMen
 
     @Inject(method = "slotsChanged", at = @At("HEAD"), cancellable = true)
     private void arcanum$resonantRefresh(Container container, CallbackInfo ci) {
+        if (this instanceof SpellwritingMenu table && table.lamplight$isSpellwriting()) return;
         ci.cancel();
         if (container != this.enchantSlots) return;
 
@@ -99,6 +101,9 @@ public abstract class EnchantmentMenuResonanceMixin extends AbstractContainerMen
 
     @WrapMethod(method = "clickMenuButton")
     private boolean arcanum$permitOverlevel(Player player, int buttonId, Operation<Boolean> original) {
+        if (this instanceof SpellwritingMenu table && table.lamplight$isSpellwriting()) {
+            return original.call(player, buttonId);
+        }
         if (this.arcanum$result != null && buttonId >= 0 && buttonId < this.arcanum$result.options().length) {
             this.arcanum$result.options()[buttonId].overlevel()
                     .ifPresent(inst -> OverlevelPermit.grant(inst.enchantment(), inst.level()));

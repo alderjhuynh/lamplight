@@ -100,6 +100,7 @@
     "folio.AbstractVillagerTradeInvoker",
     "folio.DragonbladeCritMixin",
     "folio.EffectDamageMixin",
+    "folio.EnchantmentMenuSpellwritingMixin",
     "folio.FrozenCreeperMixin",
     "folio.FrozenEnderManMixin",
     "folio.FrozenGameModeMixin",

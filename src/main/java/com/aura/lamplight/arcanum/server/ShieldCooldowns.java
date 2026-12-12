@@ -15,6 +15,8 @@ public final class ShieldCooldowns {
     public static final int MIN_TICKS = 6;
     public static final int MAX_TICKS = 60;
 
+    public static volatile java.util.function.ToDoubleFunction<Player> cooldownScale = player -> 1.0D;
+
     private static final Map<UUID, long[]> LAST_HIT = new HashMap<>();
 
     private ShieldCooldowns() {}
@@ -37,7 +39,7 @@ public final class ShieldCooldowns {
     }
 
     public static void onBlocked(Player player, ItemStack shield, float blockedDamage) {
-        int ticks = ticksFor(blockedDamage);
+        int ticks = Math.max(1, (int) Math.round(ticksFor(blockedDamage) * cooldownScale.applyAsDouble(player)));
         LAST_HIT.put(player.getUUID(), new long[] {player.level().getGameTime(), ticks});
         extend(player, shield, ticks);
     }

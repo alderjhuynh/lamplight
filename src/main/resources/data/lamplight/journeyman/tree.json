@@ -1,0 +1,2154 @@
+{
+ "nodes": [
+  {
+   "id": "core.vigor",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 0.0,
+   "y": 31.5,
+   "stats": {
+    "max_health_flat": 2
+   },
+   "icon": "minecraft:apple"
+  },
+  {
+   "id": "core.might",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 0.0,
+   "y": 32.5,
+   "stats": {
+    "melee_damage_pct": 0.03
+   },
+   "icon": "minecraft:iron_sword"
+  },
+  {
+   "id": "core.focus",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 0.0,
+   "y": 29.5,
+   "stats": {
+    "max_mana_flat": 10
+   },
+   "icon": "minecraft:lapis_lazuli"
+  },
+  {
+   "id": "core.stride",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 0.0,
+   "y": 30.5,
+   "stats": {
+    "move_speed_pct": 0.02
+   },
+   "icon": "minecraft:leather_boots"
+  },
+  {
+   "id": "core.resolve",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 31.5,
+   "parents": [
+    "core.vigor"
+   ],
+   "stats": {
+    "status_resist_pct": 0.08
+   },
+   "icon": "minecraft:honey_bottle"
+  },
+  {
+   "id": "core.reserves",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 29.5,
+   "parents": [
+    "core.focus"
+   ],
+   "stats": {
+    "mana_regen_pct": 0.1
+   },
+   "icon": "minecraft:amethyst_shard"
+  },
+  {
+   "id": "core.kinetic_flow",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 30.5,
+   "parents": [
+    "core.stride"
+   ],
+   "stats": {
+    "mana_on_sprint": 0.15
+   },
+   "icon": "minecraft:feather"
+  },
+  {
+   "id": "core.combo_siphon",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 32.5,
+   "parents": [
+    "core.might",
+    "core.stride"
+   ],
+   "any": true,
+   "stats": {
+    "mana_on_combo": 4
+   },
+   "icon": "minecraft:blaze_powder"
+  },
+  {
+   "id": "core.soul_siphon",
+   "branch": "core",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 33.5,
+   "parents": [
+    "core.might"
+   ],
+   "stats": {
+    "mana_on_kill": 2.5
+   },
+   "icon": "minecraft:ghast_tear"
+  },
+  {
+   "id": "mining.apprentice",
+   "branch": "mining",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 46.5,
+   "parents": [
+    "core.might",
+    "core.vigor"
+   ],
+   "any": true,
+   "stats": {
+    "mining_speed_pct": 0.05
+   },
+   "icon": "minecraft:iron_pickaxe"
+  },
+  {
+   "id": "mining.prospector",
+   "branch": "mining",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 46.5,
+   "parents": [
+    "mining.apprentice"
+   ],
+   "stats": {
+    "mining_extra_drop": 0.06
+   },
+   "icon": "minecraft:raw_iron"
+  },
+  {
+   "id": "mining.rock_breaker",
+   "branch": "mining",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 49.5,
+   "parents": [
+    "mining.apprentice"
+   ],
+   "stats": {
+    "mining_speed_pct": 0.07
+   },
+   "icon": "minecraft:stone"
+  },
+  {
+   "id": "mining.lucky_strike",
+   "branch": "mining",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 46.5,
+   "parents": [
+    "mining.prospector"
+   ],
+   "stats": {
+    "mining_rare_find": 0.04
+   },
+   "icon": "minecraft:diamond"
+  },
+  {
+   "id": "mining.fortitude",
+   "branch": "mining",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 49.5,
+   "parents": [
+    "mining.rock_breaker"
+   ],
+   "stats": {
+    "tool_durability_save": 0.1
+   },
+   "icon": "minecraft:obsidian"
+  },
+  {
+   "id": "mining.tunnel_vision",
+   "branch": "mining",
+   "type": "keystone",
+   "cost": 2,
+   "x": 3.0,
+   "y": 52.5,
+   "parents": [
+    "mining.apprentice"
+   ],
+   "minBranchPoints": 2,
+   "stats": {
+    "mining_speed_pct": 0.18,
+    "move_speed_pct": -0.04
+   },
+   "icon": "minecraft:spyglass"
+  },
+  {
+   "id": "mining.speed_mining",
+   "branch": "mining",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 50.5,
+   "parents": [
+    "mining.rock_breaker"
+   ],
+   "minBranchPoints": 3,
+   "ability": "speed_mining",
+   "icon": "minecraft:golden_pickaxe"
+  },
+  {
+   "id": "mining.speed_mining_endurance",
+   "branch": "mining",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 50.5,
+   "parents": [
+    "mining.speed_mining"
+   ],
+   "modifies": "speed_mining",
+   "mod": "duration",
+   "icon": "minecraft:clock"
+  },
+  {
+   "id": "mining.speed_mining_potency",
+   "branch": "mining",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 51.5,
+   "parents": [
+    "mining.speed_mining"
+   ],
+   "modifies": "speed_mining",
+   "mod": "potency",
+   "icon": "minecraft:sugar"
+  },
+  {
+   "id": "mining.veinmining",
+   "branch": "mining",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 47.5,
+   "parents": [
+    "mining.prospector"
+   ],
+   "minBranchPoints": 4,
+   "ability": "veinmining",
+   "icon": "minecraft:raw_gold"
+  },
+  {
+   "id": "mining.vein_reach",
+   "branch": "mining",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 47.5,
+   "parents": [
+    "mining.veinmining"
+   ],
+   "modifies": "veinmining",
+   "mod": "reach",
+   "icon": "minecraft:spyglass"
+  },
+  {
+   "id": "mining.vein_yield",
+   "branch": "mining",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 48.5,
+   "parents": [
+    "mining.veinmining"
+   ],
+   "modifies": "veinmining",
+   "mod": "yield",
+   "icon": "minecraft:raw_copper"
+  },
+  {
+   "id": "mining.motherlode",
+   "branch": "mining",
+   "type": "passive",
+   "cost": 2,
+   "x": 7.5,
+   "y": 46.5,
+   "parents": [
+    "mining.lucky_strike",
+    "mining.vein_yield"
+   ],
+   "stats": {
+    "mining_extra_drop": 0.1,
+    "mining_rare_find": 0.05
+   },
+   "icon": "minecraft:diamond_pickaxe"
+  },
+  {
+   "id": "wood.lumberjack",
+   "branch": "woodcutting",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 38.5,
+   "parents": [
+    "core.might",
+    "core.vigor"
+   ],
+   "any": true,
+   "stats": {
+    "chopping_speed_pct": 0.05
+   },
+   "icon": "minecraft:iron_axe"
+  },
+  {
+   "id": "wood.timber_yield",
+   "branch": "woodcutting",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 38.5,
+   "parents": [
+    "wood.lumberjack"
+   ],
+   "stats": {
+    "wood_extra_drop": 0.06
+   },
+   "icon": "minecraft:oak_log"
+  },
+  {
+   "id": "wood.sharp_edge",
+   "branch": "woodcutting",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 40.5,
+   "parents": [
+    "wood.lumberjack"
+   ],
+   "stats": {
+    "chopping_speed_pct": 0.06,
+    "tool_durability_save": 0.08
+   },
+   "icon": "minecraft:flint"
+  },
+  {
+   "id": "wood.sapling_sower",
+   "branch": "woodcutting",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 38.5,
+   "parents": [
+    "wood.timber_yield"
+   ],
+   "stats": {
+    "sapling_bonus": 0.12
+   },
+   "icon": "minecraft:oak_sapling"
+  },
+  {
+   "id": "wood.leaf_blower",
+   "branch": "woodcutting",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 39.5,
+   "parents": [
+    "wood.timber_yield"
+   ],
+   "stats": {
+    "leaf_clear_radius": 2
+   },
+   "icon": "minecraft:oak_leaves"
+  },
+  {
+   "id": "wood.treecapitator",
+   "branch": "woodcutting",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 40.5,
+   "parents": [
+    "wood.sharp_edge"
+   ],
+   "minBranchPoints": 3,
+   "ability": "treecapitator",
+   "icon": "minecraft:diamond_axe"
+  },
+  {
+   "id": "wood.replanter",
+   "branch": "woodcutting",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 40.5,
+   "parents": [
+    "wood.treecapitator"
+   ],
+   "modifies": "treecapitator",
+   "mod": "replant",
+   "icon": "minecraft:wheat_seeds"
+  },
+  {
+   "id": "wood.heartwood",
+   "branch": "woodcutting",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 41.5,
+   "parents": [
+    "wood.treecapitator"
+   ],
+   "modifies": "treecapitator",
+   "mod": "reach",
+   "icon": "minecraft:dark_oak_log"
+  },
+  {
+   "id": "wood.forest_bounty",
+   "branch": "woodcutting",
+   "type": "passive",
+   "cost": 2,
+   "x": 7.5,
+   "y": 38.5,
+   "parents": [
+    "wood.sapling_sower",
+    "wood.replanter"
+   ],
+   "stats": {
+    "wood_extra_drop": 0.1,
+    "sapling_bonus": 0.1
+   },
+   "icon": "minecraft:azalea"
+  },
+  {
+   "id": "dig.groundbreaker",
+   "branch": "shoveling",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 35.0,
+   "parents": [
+    "core.might",
+    "core.vigor"
+   ],
+   "any": true,
+   "stats": {
+    "digging_speed_pct": 0.06
+   },
+   "icon": "minecraft:iron_shovel"
+  },
+  {
+   "id": "dig.deep_pockets",
+   "branch": "shoveling",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 35.0,
+   "parents": [
+    "dig.groundbreaker"
+   ],
+   "stats": {
+    "digging_extra_drop": 0.06
+   },
+   "icon": "minecraft:flint"
+  },
+  {
+   "id": "dig.treasure_hunter",
+   "branch": "shoveling",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 35.0,
+   "parents": [
+    "dig.deep_pockets"
+   ],
+   "stats": {
+    "digging_treasure_chance": 0.02
+   },
+   "icon": "minecraft:gold_nugget"
+  },
+  {
+   "id": "dig.sure_spade",
+   "branch": "shoveling",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 36.0,
+   "parents": [
+    "dig.groundbreaker"
+   ],
+   "stats": {
+    "digging_speed_pct": 0.08
+   },
+   "icon": "minecraft:sand"
+  },
+  {
+   "id": "dig.excavate",
+   "branch": "shoveling",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 36.0,
+   "parents": [
+    "dig.sure_spade"
+   ],
+   "minBranchPoints": 3,
+   "ability": "excavate",
+   "icon": "minecraft:diamond_shovel"
+  },
+  {
+   "id": "dig.excavate_depth",
+   "branch": "shoveling",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 36.0,
+   "parents": [
+    "dig.excavate"
+   ],
+   "modifies": "excavate",
+   "mod": "depth",
+   "icon": "minecraft:dirt"
+  },
+  {
+   "id": "dig.excavate_wide",
+   "branch": "shoveling",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 37.0,
+   "parents": [
+    "dig.excavate"
+   ],
+   "modifies": "excavate",
+   "mod": "wide",
+   "icon": "minecraft:coarse_dirt"
+  },
+  {
+   "id": "dig.archaeologist",
+   "branch": "shoveling",
+   "type": "passive",
+   "cost": 2,
+   "x": 7.5,
+   "y": 35.0,
+   "parents": [
+    "dig.treasure_hunter",
+    "dig.excavate_depth"
+   ],
+   "stats": {
+    "digging_treasure_chance": 0.03,
+    "digging_extra_drop": 0.06
+   },
+   "icon": "minecraft:brush"
+  },
+  {
+   "id": "farm.green_thumb",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 14.5,
+   "parents": [
+    "core.vigor",
+    "core.focus"
+   ],
+   "any": true,
+   "stats": {
+    "crop_extra_drop": 0.08
+   },
+   "icon": "minecraft:wheat"
+  },
+  {
+   "id": "farm.fertile_aura",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 14.5,
+   "parents": [
+    "farm.green_thumb"
+   ],
+   "stats": {
+    "crop_growth_aura": 1
+   },
+   "icon": "minecraft:bone_meal"
+  },
+  {
+   "id": "farm.nourishing",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 15.5,
+   "parents": [
+    "farm.green_thumb"
+   ],
+   "stats": {
+    "plant_food_nutrition_pct": 0.25
+   },
+   "icon": "minecraft:bread"
+  },
+  {
+   "id": "farm.auto_replant",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 16.5,
+   "parents": [
+    "farm.green_thumb"
+   ],
+   "stats": {
+    "auto_replant": 1
+   },
+   "icon": "minecraft:wheat_seeds"
+  },
+  {
+   "id": "farm.bounty",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 14.5,
+   "parents": [
+    "farm.fertile_aura"
+   ],
+   "stats": {
+    "crop_extra_drop": 0.08
+   },
+   "icon": "minecraft:hay_block"
+  },
+  {
+   "id": "farm.rich_soil",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 15.5,
+   "parents": [
+    "farm.nourishing"
+   ],
+   "stats": {
+    "crop_growth_aura": 1
+   },
+   "icon": "minecraft:melon_slice"
+  },
+  {
+   "id": "farm.sweeping_harvest",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 2,
+   "x": 4.5,
+   "y": 16.5,
+   "parents": [
+    "farm.auto_replant"
+   ],
+   "stats": {
+    "harvest_radius": 1
+   },
+   "icon": "minecraft:diamond_hoe"
+  },
+  {
+   "id": "farm.harvest_festival",
+   "branch": "farming",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 14.5,
+   "parents": [
+    "farm.bounty",
+    "farm.sweeping_harvest"
+   ],
+   "stats": {
+    "crop_extra_drop": 0.1,
+    "plant_food_nutrition_pct": 0.25
+   },
+   "icon": "minecraft:golden_carrot"
+  },
+  {
+   "id": "fish.patience",
+   "branch": "fishing",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 26.0,
+   "parents": [
+    "core.stride",
+    "core.focus"
+   ],
+   "any": true,
+   "stats": {
+    "fishing_speed_pct": 0.1
+   },
+   "icon": "minecraft:fishing_rod"
+  },
+  {
+   "id": "fish.treasure_sense",
+   "branch": "fishing",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 26.0,
+   "parents": [
+    "fish.patience"
+   ],
+   "stats": {
+    "fishing_treasure_chance": 0.03
+   },
+   "icon": "minecraft:nautilus_shell"
+  },
+  {
+   "id": "fish.quick_hands",
+   "branch": "fishing",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 28.0,
+   "parents": [
+    "fish.patience"
+   ],
+   "stats": {
+    "fishing_speed_pct": 0.12
+   },
+   "icon": "minecraft:cod"
+  },
+  {
+   "id": "fish.custom_haul",
+   "branch": "fishing",
+   "type": "unlock",
+   "cost": 2,
+   "x": 4.5,
+   "y": 26.0,
+   "parents": [
+    "fish.treasure_sense"
+   ],
+   "stats": {
+    "fishing_haul": 1
+   },
+   "icon": "minecraft:chest"
+  },
+  {
+   "id": "fish.deep_water",
+   "branch": "fishing",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 28.0,
+   "parents": [
+    "fish.quick_hands"
+   ],
+   "stats": {
+    "fishing_speed_pct": 0.08
+   },
+   "icon": "minecraft:prismarine_shard"
+  },
+  {
+   "id": "fish.master_angler",
+   "branch": "fishing",
+   "type": "passive",
+   "cost": 2,
+   "x": 4.5,
+   "y": 27.0,
+   "parents": [
+    "fish.treasure_sense",
+    "fish.quick_hands"
+   ],
+   "stats": {
+    "fishing_treasure_chance": 0.04,
+    "fishing_speed_pct": 0.1
+   },
+   "icon": "minecraft:heart_of_the_sea"
+  },
+  {
+   "id": "light.quick_hands",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 54.0,
+   "parents": [
+    "core.stride",
+    "core.might"
+   ],
+   "any": true,
+   "stats": {
+    "light_attack_speed_pct": 0.05
+   },
+   "icon": "minecraft:iron_sword"
+  },
+  {
+   "id": "light.keen_edge",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 54.0,
+   "parents": [
+    "light.quick_hands"
+   ],
+   "stats": {
+    "light_crit_chance": 0.04
+   },
+   "icon": "minecraft:iron_nugget"
+  },
+  {
+   "id": "light.combo_training",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 57.0,
+   "parents": [
+    "light.quick_hands"
+   ],
+   "stats": {
+    "combo_damage_per_hit": 0.03
+   },
+   "icon": "minecraft:clock"
+  },
+  {
+   "id": "light.lightning_reflexes",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 54.0,
+   "parents": [
+    "light.keen_edge"
+   ],
+   "stats": {
+    "light_attack_speed_pct": 0.05
+   },
+   "icon": "minecraft:sugar"
+  },
+  {
+   "id": "light.duelist",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 57.0,
+   "parents": [
+    "light.combo_training"
+   ],
+   "stats": {
+    "duelist_damage_pct": 0.12
+   },
+   "icon": "minecraft:golden_sword"
+  },
+  {
+   "id": "light.riposte",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 2,
+   "x": 3.0,
+   "y": 60.0,
+   "parents": [
+    "light.quick_hands"
+   ],
+   "exclusive": [
+    "light.evasion_master"
+   ],
+   "stats": {
+    "parry_window_ticks": 5
+   },
+   "icon": "minecraft:shield"
+  },
+  {
+   "id": "light.evasion_master",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 54.0,
+   "parents": [
+    "light.lightning_reflexes"
+   ],
+   "exclusive": [
+    "light.riposte"
+   ],
+   "stats": {
+    "dodge_chance": 0.05
+   },
+   "icon": "minecraft:feather"
+  },
+  {
+   "id": "light.glass_cannon",
+   "branch": "light_weapons",
+   "type": "keystone",
+   "cost": 2,
+   "x": 4.5,
+   "y": 55.0,
+   "parents": [
+    "light.keen_edge"
+   ],
+   "minBranchPoints": 2,
+   "stats": {
+    "light_damage_pct": 0.18,
+    "max_health_flat": -4
+   },
+   "icon": "minecraft:tnt"
+  },
+  {
+   "id": "light.flurry",
+   "branch": "light_weapons",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 58.0,
+   "parents": [
+    "light.combo_training"
+   ],
+   "minBranchPoints": 3,
+   "ability": "flurry",
+   "icon": "minecraft:diamond_sword"
+  },
+  {
+   "id": "light.flurry_extended",
+   "branch": "light_weapons",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 58.0,
+   "parents": [
+    "light.flurry"
+   ],
+   "modifies": "flurry",
+   "mod": "duration",
+   "icon": "minecraft:clock"
+  },
+  {
+   "id": "light.flurry_siphon",
+   "branch": "light_weapons",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 59.0,
+   "parents": [
+    "light.flurry"
+   ],
+   "modifies": "flurry",
+   "mod": "siphon",
+   "icon": "minecraft:amethyst_shard"
+  },
+  {
+   "id": "light.assassin",
+   "branch": "light_weapons",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 56.0,
+   "parents": [
+    "light.keen_edge",
+    "light.duelist"
+   ],
+   "stats": {
+    "light_crit_chance": 0.06,
+    "crit_damage_pct": 0.25
+   },
+   "icon": "minecraft:netherite_sword"
+  },
+  {
+   "id": "heavy.brawn",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 66.0,
+   "parents": [
+    "core.might"
+   ],
+   "stats": {
+    "heavy_damage_pct": 0.06
+   },
+   "icon": "minecraft:iron_axe"
+  },
+  {
+   "id": "heavy.crushing_blows",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 66.0,
+   "parents": [
+    "heavy.brawn"
+   ],
+   "stats": {
+    "armor_pen_pct": 0.08
+   },
+   "icon": "minecraft:anvil"
+  },
+  {
+   "id": "heavy.momentum",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 67.0,
+   "parents": [
+    "heavy.brawn"
+   ],
+   "stats": {
+    "heavy_damage_pct": 0.06
+   },
+   "icon": "minecraft:iron_block"
+  },
+  {
+   "id": "heavy.disarm",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 70.0,
+   "parents": [
+    "heavy.brawn"
+   ],
+   "stats": {
+    "heavy_shield_break": 1
+   },
+   "icon": "minecraft:crossbow"
+  },
+  {
+   "id": "heavy.stagger",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 66.0,
+   "parents": [
+    "heavy.crushing_blows"
+   ],
+   "stats": {
+    "stagger_chance": 0.15
+   },
+   "icon": "minecraft:slime_ball"
+  },
+  {
+   "id": "heavy.bulwark_stance",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 2,
+   "x": 4.5,
+   "y": 70.0,
+   "parents": [
+    "heavy.disarm"
+   ],
+   "exclusive": [
+    "armor.light.phantom_step"
+   ],
+   "stats": {
+    "shield_cooldown_pct": 0.25
+   },
+   "icon": "minecraft:iron_ingot"
+  },
+  {
+   "id": "heavy.executioner",
+   "branch": "heavy_weapons",
+   "type": "keystone",
+   "cost": 2,
+   "x": 6.0,
+   "y": 66.0,
+   "parents": [
+    "heavy.stagger"
+   ],
+   "minBranchPoints": 2,
+   "stats": {
+    "execute_damage_pct": 0.2,
+    "attack_speed_pct": -0.08
+   },
+   "icon": "minecraft:wither_skeleton_skull"
+  },
+  {
+   "id": "heavy.earthshaker",
+   "branch": "heavy_weapons",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 67.0,
+   "parents": [
+    "heavy.momentum"
+   ],
+   "minBranchPoints": 3,
+   "ability": "earthshaker",
+   "icon": "minecraft:mace"
+  },
+  {
+   "id": "heavy.shockwave",
+   "branch": "heavy_weapons",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 67.0,
+   "parents": [
+    "heavy.earthshaker"
+   ],
+   "modifies": "earthshaker",
+   "mod": "radius",
+   "icon": "minecraft:tnt"
+  },
+  {
+   "id": "heavy.concussive",
+   "branch": "heavy_weapons",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 68.0,
+   "parents": [
+    "heavy.earthshaker"
+   ],
+   "modifies": "earthshaker",
+   "mod": "stagger",
+   "icon": "minecraft:cobweb"
+  },
+  {
+   "id": "heavy.warlord",
+   "branch": "heavy_weapons",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 69.0,
+   "parents": [
+    "heavy.momentum",
+    "heavy.stagger"
+   ],
+   "stats": {
+    "heavy_damage_pct": 0.1,
+    "armor_pen_pct": 0.07,
+    "stagger_chance": 0.1
+   },
+   "icon": "minecraft:netherite_axe"
+  },
+  {
+   "id": "ranged.steady_aim",
+   "branch": "ranged",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 21.5,
+   "parents": [
+    "core.stride",
+    "core.focus"
+   ],
+   "any": true,
+   "stats": {
+    "ranged_damage_pct": 0.05
+   },
+   "icon": "minecraft:bow"
+  },
+  {
+   "id": "ranged.quick_draw",
+   "branch": "ranged",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 21.5,
+   "parents": [
+    "ranged.steady_aim"
+   ],
+   "stats": {
+    "draw_speed_pct": 0.1
+   },
+   "icon": "minecraft:string"
+  },
+  {
+   "id": "ranged.fleet_arrow",
+   "branch": "ranged",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 24.5,
+   "parents": [
+    "ranged.steady_aim"
+   ],
+   "stats": {
+    "projectile_speed_pct": 0.12
+   },
+   "icon": "minecraft:feather"
+  },
+  {
+   "id": "ranged.scavenger",
+   "branch": "ranged",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 21.5,
+   "parents": [
+    "ranged.quick_draw"
+   ],
+   "stats": {
+    "arrow_recovery_chance": 0.2
+   },
+   "icon": "minecraft:arrow"
+  },
+  {
+   "id": "ranged.piercing_shots",
+   "branch": "ranged",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 24.5,
+   "parents": [
+    "ranged.fleet_arrow"
+   ],
+   "stats": {
+    "pierce_level": 1
+   },
+   "icon": "minecraft:spectral_arrow"
+  },
+  {
+   "id": "ranged.charged_shot",
+   "branch": "ranged",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 22.5,
+   "parents": [
+    "ranged.quick_draw"
+   ],
+   "minBranchPoints": 3,
+   "ability": "charged_shot",
+   "icon": "minecraft:crossbow"
+  },
+  {
+   "id": "ranged.charged_pierce",
+   "branch": "ranged",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 22.5,
+   "parents": [
+    "ranged.charged_shot"
+   ],
+   "modifies": "charged_shot",
+   "mod": "pierce",
+   "icon": "minecraft:spectral_arrow"
+  },
+  {
+   "id": "ranged.charged_impact",
+   "branch": "ranged",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 23.5,
+   "parents": [
+    "ranged.charged_shot"
+   ],
+   "modifies": "charged_shot",
+   "mod": "impact",
+   "icon": "minecraft:tnt"
+  },
+  {
+   "id": "ranged.marksman",
+   "branch": "ranged",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 24.5,
+   "parents": [
+    "ranged.piercing_shots",
+    "ranged.charged_shot"
+   ],
+   "stats": {
+    "ranged_damage_pct": 0.1,
+    "draw_speed_pct": 0.08
+   },
+   "icon": "minecraft:target"
+  },
+  {
+   "id": "armor.light.lithe",
+   "branch": "light_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 11.0,
+   "parents": [
+    "core.stride"
+   ],
+   "stats": {
+    "lightarmor_move_pct": 0.03
+   },
+   "icon": "minecraft:leather_boots"
+  },
+  {
+   "id": "armor.light.attunement",
+   "branch": "light_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 11.0,
+   "parents": [
+    "armor.light.lithe"
+   ],
+   "stats": {
+    "lightarmor_mana_regen_pct": 0.12
+   },
+   "icon": "minecraft:amethyst_shard"
+  },
+  {
+   "id": "armor.light.evasive",
+   "branch": "light_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 12.0,
+   "parents": [
+    "armor.light.lithe"
+   ],
+   "stats": {
+    "lightarmor_dodge": 0.03
+   },
+   "icon": "minecraft:phantom_membrane"
+  },
+  {
+   "id": "armor.light.light_packer",
+   "branch": "light_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 11.0,
+   "parents": [
+    "armor.light.attunement"
+   ],
+   "stats": {
+    "light_load_capacity": 3,
+    "load_penalty_reduction": 0.1
+   },
+   "icon": "minecraft:leather"
+  },
+  {
+   "id": "armor.light.evasion",
+   "branch": "light_armor",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 12.0,
+   "parents": [
+    "armor.light.evasive"
+   ],
+   "minBranchPoints": 3,
+   "ability": "evasion",
+   "icon": "minecraft:ender_pearl"
+  },
+  {
+   "id": "armor.light.afterimage",
+   "branch": "light_armor",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 12.0,
+   "parents": [
+    "armor.light.evasion"
+   ],
+   "modifies": "evasion",
+   "mod": "afterimage",
+   "icon": "minecraft:glow_ink_sac"
+  },
+  {
+   "id": "armor.light.phantom_step",
+   "branch": "light_armor",
+   "type": "passive",
+   "cost": 2,
+   "x": 4.5,
+   "y": 13.0,
+   "parents": [
+    "armor.light.evasive"
+   ],
+   "exclusive": [
+    "heavy.bulwark_stance"
+   ],
+   "stats": {
+    "lightarmor_dodge": 0.06
+   },
+   "icon": "minecraft:echo_shard"
+  },
+  {
+   "id": "armor.light.featherweight",
+   "branch": "light_armor",
+   "type": "keystone",
+   "cost": 2,
+   "x": 6.0,
+   "y": 11.0,
+   "parents": [
+    "armor.light.light_packer"
+   ],
+   "minBranchPoints": 2,
+   "exclusive": [
+    "armor.heavy.juggernaut"
+   ],
+   "stats": {
+    "lightarmor_dodge": 0.08,
+    "lightarmor_move_pct": 0.06,
+    "max_health_flat": -4
+   },
+   "icon": "minecraft:elytra"
+  },
+  {
+   "id": "armor.heavy.plating",
+   "branch": "heavy_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 1.0,
+   "parents": [
+    "core.vigor"
+   ],
+   "stats": {
+    "heavyarmor_resist_pct": 0.03
+   },
+   "icon": "minecraft:iron_chestplate"
+  },
+  {
+   "id": "armor.heavy.immovable",
+   "branch": "heavy_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 1.0,
+   "parents": [
+    "armor.heavy.plating"
+   ],
+   "stats": {
+    "heavyarmor_knockback_resist": 0.15
+   },
+   "icon": "minecraft:iron_block"
+  },
+  {
+   "id": "armor.heavy.crit_guard",
+   "branch": "heavy_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 2.0,
+   "parents": [
+    "armor.heavy.plating"
+   ],
+   "stats": {
+    "crit_resist": 0.25
+   },
+   "icon": "minecraft:shield"
+  },
+  {
+   "id": "armor.heavy.load_bearer",
+   "branch": "heavy_armor",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 2.0,
+   "parents": [
+    "armor.heavy.crit_guard"
+   ],
+   "stats": {
+    "heavy_load_capacity": 5,
+    "load_penalty_reduction": 0.1
+   },
+   "icon": "minecraft:chest"
+  },
+  {
+   "id": "armor.heavy.aegis",
+   "branch": "heavy_armor",
+   "type": "ability",
+   "cost": 2,
+   "x": 4.5,
+   "y": 1.0,
+   "parents": [
+    "armor.heavy.immovable"
+   ],
+   "minBranchPoints": 3,
+   "ability": "aegis",
+   "icon": "minecraft:netherite_chestplate"
+  },
+  {
+   "id": "armor.heavy.aegis_enduring",
+   "branch": "heavy_armor",
+   "type": "ability_modification",
+   "cost": 1,
+   "x": 6.0,
+   "y": 1.0,
+   "parents": [
+    "armor.heavy.aegis"
+   ],
+   "modifies": "aegis",
+   "mod": "duration",
+   "icon": "minecraft:clock"
+  },
+  {
+   "id": "armor.heavy.juggernaut",
+   "branch": "heavy_armor",
+   "type": "keystone",
+   "cost": 2,
+   "x": 3.0,
+   "y": 3.0,
+   "parents": [
+    "armor.heavy.plating"
+   ],
+   "minBranchPoints": 2,
+   "exclusive": [
+    "armor.light.featherweight"
+   ],
+   "stats": {
+    "heavyarmor_resist_pct": 0.08,
+    "heavyarmor_mana_regen_pct": -0.35
+   },
+   "icon": "minecraft:netherite_helmet"
+  },
+  {
+   "id": "armor.heavy.stalwart",
+   "branch": "heavy_armor",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 2.0,
+   "parents": [
+    "armor.heavy.load_bearer",
+    "armor.heavy.immovable"
+   ],
+   "stats": {
+    "heavyarmor_resist_pct": 0.04,
+    "max_health_flat": 4
+   },
+   "icon": "minecraft:golden_apple"
+  },
+  {
+   "id": "sorcery.apprentice",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 4.5,
+   "parents": [
+    "core.focus"
+   ],
+   "stats": {
+    "spell_damage_pct": 0.04
+   },
+   "icon": "minecraft:enchanted_book"
+  },
+  {
+   "id": "sorcery.arcane_surge",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 4.5,
+   "parents": [
+    "sorcery.apprentice"
+   ],
+   "stats": {
+    "spell_damage_pct": 0.06
+   },
+   "icon": "minecraft:amethyst_cluster"
+  },
+  {
+   "id": "sorcery.efficiency",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 6.5,
+   "parents": [
+    "sorcery.apprentice"
+   ],
+   "stats": {
+    "mana_efficiency_pct": 0.05
+   },
+   "icon": "minecraft:lapis_lazuli"
+  },
+  {
+   "id": "sorcery.quickcast",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 9.5,
+   "parents": [
+    "sorcery.apprentice"
+   ],
+   "stats": {
+    "spell_cooldown_pct": 0.06
+   },
+   "icon": "minecraft:clock"
+  },
+  {
+   "id": "sorcery.deep_well",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 6.5,
+   "parents": [
+    "sorcery.efficiency"
+   ],
+   "stats": {
+    "max_mana_flat": 15
+   },
+   "icon": "minecraft:experience_bottle"
+  },
+  {
+   "id": "sorcery.fountain",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 7.5,
+   "parents": [
+    "sorcery.efficiency"
+   ],
+   "stats": {
+    "mana_regen_pct": 0.12
+   },
+   "icon": "minecraft:heart_of_the_sea"
+  },
+  {
+   "id": "sorcery.lingering",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 9.5,
+   "parents": [
+    "sorcery.quickcast"
+   ],
+   "stats": {
+    "status_duration_pct": 0.1
+   },
+   "icon": "minecraft:glowstone_dust"
+  },
+  {
+   "id": "sorcery.channeler",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 1,
+   "x": 6.0,
+   "y": 6.5,
+   "parents": [
+    "sorcery.deep_well"
+   ],
+   "stats": {
+    "combat_mana_regen_pct": 0.5
+   },
+   "icon": "minecraft:soul_lantern"
+  },
+  {
+   "id": "sorcery.overchannel",
+   "branch": "sorcery",
+   "type": "keystone",
+   "cost": 2,
+   "x": 4.5,
+   "y": 4.5,
+   "parents": [
+    "sorcery.arcane_surge"
+   ],
+   "minBranchPoints": 2,
+   "exclusive": [
+    "sorcery.efficient_caster"
+   ],
+   "stats": {
+    "spell_damage_pct": 0.25,
+    "mana_cost_pct": 0.35
+   },
+   "icon": "minecraft:fire_charge"
+  },
+  {
+   "id": "sorcery.efficient_caster",
+   "branch": "sorcery",
+   "type": "keystone",
+   "cost": 2,
+   "x": 4.5,
+   "y": 8.5,
+   "parents": [
+    "sorcery.efficiency"
+   ],
+   "minBranchPoints": 2,
+   "exclusive": [
+    "sorcery.overchannel"
+   ],
+   "stats": {
+    "mana_efficiency_pct": 0.25,
+    "spell_damage_pct": -0.1
+   },
+   "icon": "minecraft:glass_bottle"
+  },
+  {
+   "id": "sorcery.archmage",
+   "branch": "sorcery",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 5.5,
+   "parents": [
+    "sorcery.arcane_surge",
+    "sorcery.lingering"
+   ],
+   "stats": {
+    "spell_damage_pct": 0.08,
+    "spell_cooldown_pct": 0.08,
+    "status_duration_pct": 0.1
+   },
+   "icon": "minecraft:nether_star"
+  },
+  {
+   "id": "alchemy.novice_brewer",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 18.0,
+   "parents": [
+    "core.focus"
+   ],
+   "stats": {
+    "potion_duration_pct": 0.1
+   },
+   "icon": "minecraft:brewing_stand"
+  },
+  {
+   "id": "alchemy.distiller",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 18.0,
+   "parents": [
+    "alchemy.novice_brewer"
+   ],
+   "stats": {
+    "potion_duration_pct": 0.15
+   },
+   "icon": "minecraft:glass_bottle"
+  },
+  {
+   "id": "alchemy.potent_brews",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 19.0,
+   "parents": [
+    "alchemy.novice_brewer"
+   ],
+   "stats": {
+    "potion_potency_chance": 0.15
+   },
+   "icon": "minecraft:glowstone_dust"
+  },
+  {
+   "id": "alchemy.thrifty_brewer",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 20.0,
+   "parents": [
+    "alchemy.novice_brewer"
+   ],
+   "stats": {
+    "brew_save_ingredient": 0.15
+   },
+   "icon": "minecraft:nether_wart"
+  },
+  {
+   "id": "alchemy.alchemists_focus",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 19.0,
+   "parents": [
+    "alchemy.potent_brews"
+   ],
+   "stats": {
+    "potion_potency_chance": 0.15
+   },
+   "icon": "minecraft:dragon_breath"
+  },
+  {
+   "id": "alchemy.swift_brewing",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 20.0,
+   "parents": [
+    "alchemy.thrifty_brewer"
+   ],
+   "stats": {
+    "brew_speed_pct": 0.25
+   },
+   "icon": "minecraft:blaze_powder"
+  },
+  {
+   "id": "alchemy.master_alchemist",
+   "branch": "alchemy",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 19.0,
+   "parents": [
+    "alchemy.alchemists_focus",
+    "alchemy.swift_brewing"
+   ],
+   "stats": {
+    "brew_save_ingredient": 0.15,
+    "brew_speed_pct": 0.25,
+    "potion_potency_chance": 0.1
+   },
+   "icon": "minecraft:ender_eye"
+  },
+  {
+   "id": "enchanting.scribe",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 1,
+   "x": 1.5,
+   "y": 43.0,
+   "parents": [
+    "core.focus"
+   ],
+   "stats": {
+    "enchant_cost_reduction": 0.1
+   },
+   "icon": "minecraft:enchanting_table"
+  },
+  {
+   "id": "enchanting.disenchanter",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 43.0,
+   "parents": [
+    "enchanting.scribe"
+   ],
+   "stats": {
+    "disenchant_refund_pct": 0.4
+   },
+   "icon": "minecraft:grindstone"
+  },
+  {
+   "id": "enchanting.frugal_scholar",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 44.0,
+   "parents": [
+    "enchanting.scribe"
+   ],
+   "stats": {
+    "enchant_cost_reduction": 0.15
+   },
+   "icon": "minecraft:emerald"
+  },
+  {
+   "id": "enchanting.lore_keeper",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 45.0,
+   "parents": [
+    "enchanting.scribe"
+   ],
+   "stats": {
+    "skill_to_vanilla_xp_pct": 0.15
+   },
+   "icon": "minecraft:book"
+  },
+  {
+   "id": "enchanting.arcane_polish",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 44.0,
+   "parents": [
+    "enchanting.frugal_scholar"
+   ],
+   "stats": {
+    "enchant_quality_chance": 0.15
+   },
+   "icon": "minecraft:amethyst_shard"
+  },
+  {
+   "id": "enchanting.bonus_orbs",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 45.0,
+   "parents": [
+    "enchanting.lore_keeper"
+   ],
+   "stats": {
+    "mob_xp_bonus_pct": 0.15
+   },
+   "icon": "minecraft:experience_bottle"
+  },
+  {
+   "id": "enchanting.arcane_scholar",
+   "branch": "enchanting",
+   "type": "passive",
+   "cost": 2,
+   "x": 6.0,
+   "y": 44.0,
+   "parents": [
+    "enchanting.arcane_polish",
+    "enchanting.bonus_orbs"
+   ],
+   "stats": {
+    "enchant_quality_chance": 0.15,
+    "mob_xp_bonus_pct": 0.1
+   },
+   "icon": "minecraft:ender_eye"
+  },
+  {
+   "id": "smithing.fine_work",
+   "branch": "smithing",
+   "type": "unlock",
+   "cost": 1,
+   "x": 1.5,
+   "y": 61.5,
+   "parents": [
+    "core.might"
+   ],
+   "unlock": "quality:fine",
+   "icon": "minecraft:iron_ingot"
+  },
+  {
+   "id": "smithing.superior_work",
+   "branch": "smithing",
+   "type": "unlock",
+   "cost": 2,
+   "x": 3.0,
+   "y": 61.5,
+   "parents": [
+    "smithing.fine_work"
+   ],
+   "minBranchPoints": 2,
+   "unlock": "quality:superior",
+   "icon": "minecraft:gold_ingot"
+  },
+  {
+   "id": "smithing.masterwork",
+   "branch": "smithing",
+   "type": "unlock",
+   "cost": 3,
+   "x": 4.5,
+   "y": 61.5,
+   "parents": [
+    "smithing.superior_work"
+   ],
+   "minBranchPoints": 5,
+   "unlock": "quality:masterwork",
+   "icon": "minecraft:netherite_ingot"
+  },
+  {
+   "id": "smithing.refiner",
+   "branch": "smithing",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 63.5,
+   "parents": [
+    "smithing.fine_work"
+   ],
+   "stats": {
+    "refine_cost_reduction": 0.25
+   },
+   "icon": "minecraft:smithing_table"
+  },
+  {
+   "id": "smithing.fuel_efficiency",
+   "branch": "smithing",
+   "type": "passive",
+   "cost": 1,
+   "x": 3.0,
+   "y": 64.5,
+   "parents": [
+    "smithing.fine_work"
+   ],
+   "stats": {
+    "fuel_efficiency_pct": 0.15
+   },
+   "icon": "minecraft:coal"
+  },
+  {
+   "id": "smithing.heat_treating",
+   "branch": "smithing",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 64.5,
+   "parents": [
+    "smithing.fuel_efficiency"
+   ],
+   "stats": {
+    "fuel_efficiency_pct": 0.2
+   },
+   "icon": "minecraft:blast_furnace"
+  },
+  {
+   "id": "smithing.salvager",
+   "branch": "smithing",
+   "type": "unlock",
+   "cost": 2,
+   "x": 4.5,
+   "y": 63.5,
+   "parents": [
+    "smithing.refiner"
+   ],
+   "stats": {
+    "salvage_unlock": 1
+   },
+   "icon": "minecraft:iron_nugget"
+  },
+  {
+   "id": "smithing.salvage_yield",
+   "branch": "smithing",
+   "type": "passive",
+   "cost": 1,
+   "x": 6.0,
+   "y": 63.5,
+   "parents": [
+    "smithing.salvager"
+   ],
+   "stats": {
+    "salvage_yield_pct": 0.25
+   },
+   "icon": "minecraft:copper_ingot"
+  },
+  {
+   "id": "smithing.hardened_steel",
+   "branch": "smithing",
+   "type": "passive",
+   "cost": 1,
+   "x": 4.5,
+   "y": 62.5,
+   "parents": [
+    "smithing.superior_work"
+   ],
+   "stats": {
+    "maker_durability_pct": 0.08
+   },
+   "icon": "minecraft:anvil"
+  },
+  {
+   "id": "bridge.spellrunner",
+   "branch": "bridge",
+   "type": "bridge",
+   "cost": 2,
+   "x": 4.5,
+   "y": 3.0,
+   "parents": [
+    "armor.light.attunement",
+    "sorcery.quickcast"
+   ],
+   "stats": {
+    "lightarmor_spell_cooldown_pct": 0.12
+   },
+   "icon": "minecraft:ender_eye"
+  },
+  {
+   "id": "bridge.battlemage",
+   "branch": "bridge",
+   "type": "bridge",
+   "cost": 2,
+   "x": 4.5,
+   "y": 0.0,
+   "parents": [
+    "armor.heavy.crit_guard",
+    "sorcery.arcane_surge"
+   ],
+   "stats": {
+    "heavyarmor_spell_damage_pct": 0.1
+   },
+   "icon": "minecraft:magma_cream"
+  },
+  {
+   "id": "bridge.forgemaster",
+   "branch": "bridge",
+   "type": "bridge",
+   "cost": 2,
+   "x": 4.5,
+   "y": 60.0,
+   "parents": [
+    "smithing.superior_work",
+    "heavy.brawn"
+   ],
+   "stats": {
+    "maker_damage_pct": 0.08
+   },
+   "icon": "minecraft:flint_and_steel"
+  },
+  {
+   "id": "bridge.herbalist",
+   "branch": "bridge",
+   "type": "bridge",
+   "cost": 2,
+   "x": 4.5,
+   "y": 18.0,
+   "parents": [
+    "farm.nourishing",
+    "alchemy.distiller"
+   ],
+   "stats": {
+    "potion_duration_pct": 0.12,
+    "crop_extra_drop": 0.05
+   },
+   "icon": "minecraft:fern"
+  },
+  {
+   "id": "bridge.gemcutter",
+   "branch": "bridge",
+   "type": "bridge",
+   "cost": 2,
+   "x": 6.0,
+   "y": 45.0,
+   "parents": [
+    "mining.lucky_strike",
+    "enchanting.scribe"
+   ],
+   "stats": {
+    "ore_xp_orb": 0.25
+   },
+   "icon": "minecraft:amethyst_shard"
+  }
+ ]
+}

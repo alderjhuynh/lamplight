@@ -12,6 +12,7 @@ import com.aura.lamplight.gloaming.Gloaming;
 import com.aura.lamplight.arcanum.Arcanum;
 import com.aura.lamplight.armory.Armory;
 import com.aura.lamplight.folio.Folio;
+import com.aura.lamplight.journeyman.JourneymanInit;
 import com.aura.lamplight.wayfarer.Wayfarer;
 import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.picturesque.Picturesque;
@@ -46,6 +47,7 @@ public class Lamplight implements ModInitializer {
 		new Picturesque().onInitialize();
 		new Apostasy().onInitialize();
 		GlowInkGuard.init();
+		JourneymanInit.initialize();
 
 		LOGGER.info("Lamplight initialized");
 	}

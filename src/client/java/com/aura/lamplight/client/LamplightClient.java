@@ -15,6 +15,7 @@ import com.aura.lamplight.gloaming.client.GloamingClient;
 import com.aura.lamplight.arcanum.client.ArcanumClient;
 import com.aura.lamplight.armory.client.ArmoryClient;
 import com.aura.lamplight.folio.client.FolioClient;
+import com.aura.lamplight.journeyman.client.JourneymanClient;
 import com.aura.lamplight.wayfarer.client.WayfarerClient;
 import com.aura.lamplight.puppeteer.client.PuppeteerClient;
 import com.aura.lamplight.picturesque.client.PicturesqueClient;
@@ -36,6 +37,7 @@ public class LamplightClient implements ClientModInitializer {
 		new ArcanumClient().onInitializeClient();
 		new ArmoryClient().onInitializeClient();
 		new FolioClient().onInitializeClient();
+		new JourneymanClient().onInitializeClient();
 		new WayfarerClient().onInitializeClient();
 		new com.aura.lamplight.wayfarer.atlas.AtlasClient().onInitializeClient();
 		new PuppeteerClient().onInitializeClient();

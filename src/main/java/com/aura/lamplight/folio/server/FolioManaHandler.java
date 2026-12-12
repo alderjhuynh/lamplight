@@ -55,16 +55,44 @@ public final class FolioManaHandler {
     }
 
     public static boolean hasMana(final Player player, final double amount) {
-        return mana(player) + 1.0E-6D >= amount;
+        return mana(player) + 1.0E-6D >= scaledCost(player, amount);
     }
 
-    public static boolean spend(final Player player, final double amount) {
+    public static double scaledCost(final Player player, final double amount) {
+        return Math.max(0.0D, amount * FolioHooks.mana().costScale(player));
+    }
+
+    public static double restore(final Player player, final double amount) {
+        AttributeInstance instance = player.getAttribute(MANA);
+        if (instance == null || amount <= 0.0D) {
+            return 0.0D;
+        }
+        double before = instance.getValue();
+        double after = Math.min(maxMana(player), before + amount);
+        if (after > before) {
+            instance.setBaseValue(after);
+        }
+        return Math.max(0.0D, after - before);
+    }
+
+    public static boolean spend(final Player player, final double rawAmount) {
+        double amount = scaledCost(player, rawAmount);
         AttributeInstance instance = player.getAttribute(MANA);
         if (instance == null || instance.getValue() + 1.0E-6D < amount) {
             return false;
         }
         instance.setBaseValue(Math.max(0.0D, instance.getValue() - amount));
         return true;
+    }
+
+    public static double drain(final Player player, final double amount) {
+        AttributeInstance instance = player.getAttribute(MANA);
+        if (instance == null || amount <= 0.0D) {
+            return 0.0D;
+        }
+        double drained = Math.min(instance.getValue(), amount);
+        instance.setBaseValue(Math.max(0.0D, instance.getValue() - drained));
+        return drained;
     }
 
     public static void refill(final Player player) {
@@ -111,7 +139,8 @@ public final class FolioManaHandler {
             long now = player.level().getGameTime();
             Long last = LAST_COMBAT.get(player.getUUID());
             boolean inCombat = last != null && now - last < COMBAT_MEMORY_TICKS;
-            double rate = inCombat ? IN_COMBAT_REGEN : OUT_OF_COMBAT_REGEN;
+            double rate = FolioHooks.mana().regenRate(player, inCombat,
+                inCombat ? IN_COMBAT_REGEN : OUT_OF_COMBAT_REGEN, OUT_OF_COMBAT_REGEN);
             if (mana.getValue() < maxValue) {
                 UUID id = player.getUUID();
                 double accumulated = REGEN_ACCUMULATOR.getOrDefault(id, 0.0D) + rate;

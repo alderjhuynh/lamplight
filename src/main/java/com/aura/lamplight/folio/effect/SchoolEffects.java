@@ -1,6 +1,7 @@
 package com.aura.lamplight.folio.effect;
 
 import net.minecraft.server.level.ServerLevel;
+import com.aura.lamplight.folio.server.FolioHooks;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -41,13 +42,13 @@ public final class SchoolEffects {
         StackRules.Result result = StackRules.apply(
             current == null ? 0 : StackRules.stacksFromAmplifier(current.getAmplifier()),
             current == null ? 0 : current.getDuration(),
-            stacks);
+            stacks + FolioHooks.spell().bonusStacks(source));
 
         boolean cannotFreeze = status == SchoolStatus.CHILL && recipient.is(FolioEffectTags.FREEZE_IMMUNE);
         int newStacks = cannotFreeze ? Math.min(result.stacks(), StackRules.MAX_STACKS - 1) : result.stacks();
 
         MobEffectInstance next = new MobEffectInstance(
-            status.effect(), result.duration(), newStacks - 1, false, true, true);
+            status.effect(), (int) Math.round(result.duration() * FolioHooks.spell().statusDurationScale(source)), newStacks - 1, false, true, true);
         if (!recipient.canBeAffected(next)) {
             return false;
         }

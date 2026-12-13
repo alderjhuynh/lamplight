@@ -22,6 +22,7 @@ public class Armory implements ModInitializer {
 		Object ignored = BackSlotAttachments.BACK_STACK;
 		Object ignored2 = ArmorVisibility.VISIBILITY;
 		Object ignored3 = ArmorVisibility.LAST_HURT;
+		Object ignored4 = ArmorLoadouts.DATA;
 
 		ModDataComponents.initialize();
 		ArmorySounds.initialize();
@@ -31,6 +32,7 @@ public class Armory implements ModInitializer {
 		DualWielded.register();
 		ModItems.register();
 		RapierCombat.register();
+		ArmorLoadoutsCommand.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(DrawSheathPayload.TYPE, DrawSheathPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(DrawSheathPayload.TYPE, (payload, context) -> {
 			context.server().execute(() -> {
@@ -52,6 +54,17 @@ public class Armory implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(BackSlotSwapPayload.TYPE, BackSlotSwapPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(BackSlotSwapPayload.TYPE, (payload, context) -> {
 			context.server().execute(() -> BackSlotSwap.handle(context.player(), payload.containerId(), payload.slotIndex()));
+		});
+
+		PayloadTypeRegistry.serverboundPlay().register(LoadoutSwitchPayload.TYPE, LoadoutSwitchPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(LoadoutSwitchPayload.TYPE, (payload, context) -> {
+			context.server().execute(() -> {
+				ServerPlayer player = context.player();
+				if (player.isSpectator()) {
+					return;
+				}
+				ArmorLoadouts.activate(player, payload.index());
+			});
 		});
 
 		PayloadTypeRegistry.serverboundPlay().register(ArmorVisibilityTogglePayload.TYPE, ArmorVisibilityTogglePayload.CODEC);

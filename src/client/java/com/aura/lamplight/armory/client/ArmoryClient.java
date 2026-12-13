@@ -22,6 +22,7 @@ public class ArmoryClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		new ArmorLoadoutClient().onInitializeClient();
 		BackSlotTransform.load();
 		EntityRenderers.register(ArmoryEntityTypes.THROWN_CHAKRAM, ThrownChakramRenderer::new);
 

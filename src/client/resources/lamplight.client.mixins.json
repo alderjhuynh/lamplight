@@ -43,6 +43,7 @@
     "armory.CreativeModeInventoryScreenMixin",
     "armory.HudMixin",
     "armory.MinecraftHotbarSheatheMixin",
+    "armory.KeyMappingLoadoutModifierMixin",
     "armory.AbstractContainerScreenBackSwapMixin",
     "armory.HumanoidModelScythePoseMixin",
     "armory.LocalPlayerDualWieldMixin",

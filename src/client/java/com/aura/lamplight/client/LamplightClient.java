@@ -12,6 +12,7 @@ import com.aura.lamplight.panacea.client.PanaceaClient;
 import com.aura.lamplight.tinkerer.client.TinkererClient;
 import com.aura.lamplight.menagerie.client.MenagerieClient;
 import com.aura.lamplight.gloaming.client.GloamingClient;
+import com.aura.lamplight.harbinger.client.HarbingerClient;
 import com.aura.lamplight.arcanum.client.ArcanumClient;
 import com.aura.lamplight.armory.client.ArmoryClient;
 import com.aura.lamplight.folio.client.FolioClient;
@@ -34,6 +35,7 @@ public class LamplightClient implements ClientModInitializer {
 		new TinkererClient().onInitializeClient();
 		new MenagerieClient().onInitializeClient();
 		new GloamingClient().onInitializeClient();
+		new HarbingerClient().onInitializeClient();
 		new ArcanumClient().onInitializeClient();
 		new ArmoryClient().onInitializeClient();
 		new FolioClient().onInitializeClient();

@@ -9,6 +9,7 @@ import com.aura.lamplight.panacea.Panacea;
 import com.aura.lamplight.tinkerer.Tinkerer;
 import com.aura.lamplight.menagerie.Menagerie;
 import com.aura.lamplight.gloaming.Gloaming;
+import com.aura.lamplight.harbinger.Harbinger;
 import com.aura.lamplight.arcanum.Arcanum;
 import com.aura.lamplight.armory.Armory;
 import com.aura.lamplight.folio.Folio;
@@ -39,6 +40,7 @@ public class Lamplight implements ModInitializer {
 		new Tinkerer().onInitialize();
 		new Menagerie().onInitialize();
 		new Gloaming().onInitialize();
+		new Harbinger().onInitialize();
 		new Arcanum().onInitialize();
 		new Armory().onInitialize();
 		new Folio().onInitialize();

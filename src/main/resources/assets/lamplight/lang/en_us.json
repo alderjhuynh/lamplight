@@ -2001,5 +2001,10 @@
   "journeyman.reforge.status.maxed": "Already at the highest tier",
   "journeyman.reforge.status.needs_mastery": "Requires more Smithing mastery",
   "journeyman.reforge.status.needs_material": "More material required",
-  "journeyman.reforge.status.wrong_material": "Wrong material for this item"
+  "journeyman.reforge.status.wrong_material": "Wrong material for this item",
+  "effect.lamplight.boss_omen": "Boss Omen",
+  "entity.lamplight.sandworm": "Sandworm",
+  "item.lamplight.sandworm_spawn_egg": "Sandworm Spawn Egg",
+  "message.lamplight.boss_omen.gated": "Something ancient is already stirring nearby...",
+  "message.lamplight.boss_omen.faded": "The omen fades into the sand."
 }

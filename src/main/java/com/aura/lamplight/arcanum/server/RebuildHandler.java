@@ -604,6 +604,29 @@ public final class RebuildHandler {
         bonusDamageLightning(level, victim, attacker, 2.0F + 2.0F * lvl);
     }
 
+    public static void dotDamage(ServerLevel level, LivingEntity target, LivingEntity attacker, float amount) {
+        if (RECURSING.get() || target == null || !target.isAlive() || amount <= 0.0F) return;
+        com.aura.lamplight.mixin.folio.LivingEntityLastHurtAccessor acc =
+                (com.aura.lamplight.mixin.folio.LivingEntityLastHurtAccessor) (Object) target;
+        int prevInvulnerable = target.invulnerableTime;
+        float prevLastHurt = acc.folio$getLastHurt();
+        Vec3 prevVelocity = target.getDeltaMovement();
+        boolean prevMarked = target.hurtMarked;
+        RECURSING.set(true);
+        try {
+            target.invulnerableTime = 0;
+            target.hurtServer(level, level.damageSources().indirectMagic(attacker, attacker), amount);
+        } finally {
+            if (target.isAlive()) {
+                target.invulnerableTime = prevInvulnerable;
+                acc.folio$setLastHurt(prevLastHurt);
+                target.setDeltaMovement(prevVelocity);
+                target.hurtMarked = prevMarked;
+            }
+            RECURSING.set(false);
+        }
+    }
+
     private static void bonusDamageLightning(ServerLevel level, LivingEntity target, LivingEntity attacker, float dmg) {
         if (RECURSING.get() || target == null || !target.isAlive()) return;
         RECURSING.set(true);

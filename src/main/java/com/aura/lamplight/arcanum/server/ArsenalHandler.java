@@ -160,6 +160,33 @@ public final class ArsenalHandler {
         }
     }
 
+    private static final long AMBUSH_PLAYER_GRACE_TICKS = 3L * 60L * 20L;
+    private static final float AMBUSH_BONUS = 0.5F;
+    private static final double AMBUSH_VISIBILITY = 0.02D;
+
+    private static final Map<UUID, Map<UUID, Long>> PLAYER_HITS = new HashMap<>();
+
+    private static final int BELLOWS_DOT_INTERVAL_TICKS = 2;
+
+    private static final class BellowsDot {
+        final ResourceKey<Level> dim;
+        final UUID owner;
+        final UUID target;
+        float perPulse;
+        int pulsesLeft;
+        int tick;
+
+        BellowsDot(ResourceKey<Level> dim, UUID owner, UUID target, float perPulse, int pulsesLeft) {
+            this.dim = dim;
+            this.owner = owner;
+            this.target = target;
+            this.perPulse = perPulse;
+            this.pulsesLeft = pulsesLeft;
+        }
+    }
+
+    private static final List<BellowsDot> BELLOWS_DOTS = new ArrayList<>();
+
     private static final Map<UUID, Long> LAST_COMBAT = new HashMap<>();
     private static final Set<UUID> ABLATIVE_ACTIVE = new HashSet<>();
     private static final Map<UUID, Long> PERFECT_GUARD_CD = new HashMap<>();
@@ -229,6 +256,9 @@ public final class ArsenalHandler {
         LAST_SHRAPNEL.remove(id);
         GUNSLINGER_UNTIL.remove(id);
         FLAMES.removeIf(f -> f.owner.equals(id));
+        BELLOWS_DOTS.removeIf(d -> d.owner.equals(id));
+        PLAYER_HITS.remove(id);
+        PLAYER_HITS.values().forEach(m -> m.remove(id));
         ArsenalTools.clearPlayer(id);
         ShieldCooldowns.clearPlayer(id);
     }
@@ -269,6 +299,28 @@ public final class ArsenalHandler {
         }
         Vec3 facing = Vec3.directionFromRotation(0.0F, victim.getYHeadRot());
         return facing.dot(to.normalize()) > 0.0D;
+    }
+
+    public static boolean ambushActive(LivingEntity entity) {
+        return entity != null
+                && armor(entity, ArcanumEnchantments.STALKER) > 0
+                && lvl(entity.getMainHandItem(), ArcanumEnchantments.BACKSTAB) > 0;
+    }
+
+    public static double ambushVisibility(LivingEntity entity, double original) {
+        if (entity instanceof Player && entity.isDiscrete() && ambushActive(entity)) {
+            return Math.min(original, AMBUSH_VISIBILITY);
+        }
+        return original;
+    }
+
+    private static boolean ambushOpening(LivingEntity attacker, LivingEntity victim, long now) {
+        if (victim instanceof Player) {
+            Map<UUID, Long> theirHits = PLAYER_HITS.get(victim.getUUID());
+            Long last = theirHits == null ? null : theirHits.get(attacker.getUUID());
+            return last == null || now - last >= AMBUSH_PLAYER_GRACE_TICKS;
+        }
+        return victim instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() != attacker;
     }
 
     private static boolean behind(LivingEntity attacker, LivingEntity victim) {
@@ -324,6 +376,12 @@ public final class ArsenalHandler {
         if (source.isDirect()) {
             if ((l = lvl(weapon, ArcanumEnchantments.BACKSTAB)) > 0 && behind(attacker, victim)) {
                 a *= 1.0F + 0.20F * l;
+            }
+            if (lvl(weapon, ArcanumEnchantments.BACKSTAB) > 0 && armor(attacker, ArcanumEnchantments.STALKER) > 0
+                    && ambushOpening(attacker, victim, now)) {
+                a *= 1.0F + AMBUSH_BONUS;
+                level.sendParticles(ParticleTypes.SMOKE, victim.getX(), victim.getY(0.6D), victim.getZ(), 8, 0.25D, 0.35D, 0.25D, 0.02D);
+                level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6D), victim.getZ(), 6, 0.2D, 0.2D, 0.2D, 0.25D);
             }
             if ((l = lvl(weapon, ArcanumEnchantments.DISMOUNT)) > 0 && victim.isPassenger()) {
                 a *= 1.0F + 0.25F * l;
@@ -614,6 +672,9 @@ public final class ArsenalHandler {
         }
         if (attacker instanceof Player) {
             LAST_COMBAT.put(attacker.getUUID(), now);
+            if (victim instanceof Player && attacker != victim) {
+                PLAYER_HITS.computeIfAbsent(attacker.getUUID(), k -> new HashMap<>()).put(victim.getUUID(), now);
+            }
         }
 
         if (SPLITTER_PENDING.remove(victim.getUUID()) && attacker != null) {
@@ -816,9 +877,6 @@ public final class ArsenalHandler {
             return;
         }
         ItemStack loaded = ammo.copyWithCount(1);
-        // Ask vanilla how much ammo this shot costs (Infinity sets it to 0 for plain arrows).
-        // When it is free, the inventory arrow is only checked for, never consumed, and the
-        // loaded bolt is intangible so it cannot be picked back up (matches vanilla Infinity).
         boolean freeShot = player.level() instanceof ServerLevel serverLevel
                 && EnchantmentHelper.processAmmoUse(serverLevel, crossbow, ammo, 1) <= 0;
         if (freeShot) {
@@ -938,6 +996,7 @@ public final class ArsenalHandler {
         double spread = Math.tan(halfAngle);
         double cos = Math.cos(halfAngle);
 
+        int streamTicks = FLAME_STREAM_BASE_TICKS + FLAME_STREAM_TICKS_PER_LEVEL * lvl;
         if (!duplicate) {
             float damage = (float) (baseDamage(arrow) * (5.0D + 2.0D * lvl));
             AABB box = new AABB(origin, origin.add(dir.scale(range))).inflate(range * spread + 0.5D);
@@ -958,6 +1017,9 @@ public final class ArsenalHandler {
                 }
                 float falloff = 1.0F - 0.55F * (float) Math.min(1.0D, dist / range);
                 RebuildHandler.bonusDamage(level, e, owner, damage * falloff);
+                if (synergy) {
+                    addBellowsDot(level, owner, e, damage * falloff, streamTicks);
+                }
                 e.igniteForSeconds(2.0F + lvl);
                 away(e, owner, 0.25D + 0.1D * lvl * falloff, 0.1D);
             }
@@ -965,7 +1027,7 @@ public final class ArsenalHandler {
 
         if (synergy) {
             FLAMES.add(new FlameStream(level.dimension(), owner.getUUID(), origin, dir, side, up, range, spread, cos,
-                    1.0F + 0.5F * lvl, FLAME_STREAM_BASE_TICKS + FLAME_STREAM_TICKS_PER_LEVEL * lvl));
+                    1.0F + 0.5F * lvl, streamTicks));
         }
 
         int flames = 40 + 14 * lvl;
@@ -1079,6 +1141,44 @@ public final class ArsenalHandler {
             }
             volley.delay = random.nextInt(3);
             if (volley.remaining <= 0) {
+                it.remove();
+            }
+        }
+    }
+
+    private static void addBellowsDot(ServerLevel level, LivingEntity owner, LivingEntity target, float totalDamage,
+                                      int durationTicks) {
+        int pulses = Math.max(1, durationTicks / BELLOWS_DOT_INTERVAL_TICKS);
+        for (BellowsDot dot : BELLOWS_DOTS) {
+            if (dot.owner.equals(owner.getUUID()) && dot.target.equals(target.getUUID())) {
+                float remaining = dot.perPulse * dot.pulsesLeft;
+                dot.perPulse = (remaining + totalDamage) / pulses;
+                dot.pulsesLeft = pulses;
+                return;
+            }
+        }
+        BELLOWS_DOTS.add(new BellowsDot(level.dimension(), owner.getUUID(), target.getUUID(), totalDamage / pulses, pulses));
+    }
+
+    private static void tickBellowsDots(MinecraftServer server) {
+        if (BELLOWS_DOTS.isEmpty()) {
+            return;
+        }
+        Iterator<BellowsDot> it = BELLOWS_DOTS.iterator();
+        while (it.hasNext()) {
+            BellowsDot dot = it.next();
+            ServerLevel level = server.getLevel(dot.dim);
+            if (level == null || !(level.getEntity(dot.target) instanceof LivingEntity target) || !target.isAlive()) {
+                it.remove();
+                continue;
+            }
+            if (++dot.tick % BELLOWS_DOT_INTERVAL_TICKS != 0) {
+                continue;
+            }
+            LivingEntity owner = level.getEntity(dot.owner) instanceof LivingEntity living ? living : null;
+            RebuildHandler.dotDamage(level, target, owner, dot.perPulse);
+            level.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY(0.5D), target.getZ(), 1, 0.2D, 0.3D, 0.2D, 0.01D);
+            if (--dot.pulsesLeft <= 0) {
                 it.remove();
             }
         }
@@ -1558,6 +1658,7 @@ public final class ArsenalHandler {
         StunHandler.tick(server);
         tickRain(server);
         tickFlames(server);
+        tickBellowsDots(server);
 
         if (!REBOUNDS.isEmpty()) {
             for (Rebound r : REBOUNDS) {

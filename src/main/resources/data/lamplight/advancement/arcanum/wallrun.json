@@ -1,0 +1,78 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:chainmail_leggings"
+    },
+    "title": {
+      "translate": "advancements.lamplight.arcanum.wallrun.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.arcanum.wallrun.description"
+    },
+    "frame": "goal"
+  },
+  "parent": "lamplight:arcanum/stride",
+  "criteria": {
+    "wallrun": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:alternative",
+            "terms": [
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "equipment": {
+                    "legs": {
+                      "predicates": {
+                        "minecraft:enchantments": [
+                          {
+                            "enchantments": "lamplight:dash"
+                          },
+                          {
+                            "enchantments": "lamplight:wall_kick"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "equipment": {
+                    "legs": {
+                      "predicates": {
+                        "minecraft:enchantments": [
+                          {
+                            "enchantments": "lamplight:dash"
+                          }
+                        ]
+                      }
+                    },
+                    "feet": {
+                      "predicates": {
+                        "minecraft:enchantments": [
+                          {
+                            "enchantments": "lamplight:wall_kick"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

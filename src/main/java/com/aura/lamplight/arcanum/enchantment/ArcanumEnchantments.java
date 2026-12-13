@@ -78,7 +78,7 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> GRIP_SPIKES = key("grip_spikes");
     public static final ResourceKey<Enchantment> HEAVY = key("heavy");
     public static final ResourceKey<Enchantment> HEAVY_DRAW = key("heavy_draw");
-    public static final ResourceKey<Enchantment> HOLLOW_STEPS = key("hollow_steps");
+    public static final ResourceKey<Enchantment> STALKER = key("stalker");
     public static final ResourceKey<Enchantment> JOCKEY = key("jockey");
     public static final ResourceKey<Enchantment> KILN = key("kiln");
     public static final ResourceKey<Enchantment> KILN_HANDS = key("kiln_hands");

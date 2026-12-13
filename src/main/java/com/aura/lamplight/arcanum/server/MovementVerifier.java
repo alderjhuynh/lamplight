@@ -65,6 +65,34 @@ public final class MovementVerifier {
         return true;
     }
 
+    public static boolean verifyWallRunStart(ServerPlayer player) {
+        if (!ArcanumEnchantmentHelper.hasWallrunPrereqs(player)) return false;
+        if (player.onGround() || player.isFallFlying() || FlowGlideHandler.isGliding(player)) return false;
+        if (player.isInWater() || player.isInLava()) return false;
+
+        State s = state(player);
+        int minSpacing = MovementTuning.DASH_COOLDOWN_TICKS - MovementTuning.LATENCY_TOLERANCE_TICKS;
+        if (now - s.lastDashTick < minSpacing) return false;
+
+        s.lastDashTick = now;
+        s.dashFresh = false;
+        player.applyPostImpulseGraceTime(MovementTuning.WALLRUN_GRACE_TICKS);
+        return true;
+    }
+
+    public static boolean verifySkimCharge(ServerPlayer player) {
+        if (!ArcanumEnchantmentHelper.hasSkimPrereqs(player)) return false;
+
+        State s = state(player);
+        long elapsed = Math.max(0L, now - s.budgetTick);
+        s.budget = (int) Math.min(MovementTuning.DOUBLE_JUMP_MAX_BUDGET, s.budget + elapsed);
+        s.budgetTick = now;
+
+        if (s.budget < MovementTuning.DOUBLE_JUMP_COST - MovementTuning.LATENCY_TOLERANCE_TICKS) return false;
+        s.budget = Math.max(0, s.budget - MovementTuning.DOUBLE_JUMP_COST);
+        return true;
+    }
+
     public static boolean verifyBoostClaim(ServerPlayer player, boolean claimed) {
         State s = state(player);
         if (!claimed || !ArcanumEnchantmentHelper.hasWavedashPrereqs(player)) {

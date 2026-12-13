@@ -4,6 +4,8 @@ import com.aura.lamplight.arcanum.server.ArsenalHandler;
 import com.aura.lamplight.arcanum.server.FlowGlideHandler;
 import com.aura.lamplight.arcanum.server.JetServerHandler;
 import com.aura.lamplight.arcanum.server.RebuildHandler;
+import com.aura.lamplight.arcanum.server.SkimHandler;
+import com.aura.lamplight.arcanum.server.WallRunHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +21,8 @@ public class LivingEntityFallMixin {
     private void arcanum$cancelFallDamageWhileGliding(double fallDistance, float damageMultiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self instanceof ServerPlayer sp) {
-            if (JetServerHandler.isGliding(sp) || FlowGlideHandler.isGliding(sp)) {
+            if (JetServerHandler.isGliding(sp) || FlowGlideHandler.isGliding(sp)
+                    || WallRunHandler.isRunning(sp) || SkimHandler.isActive(sp)) {
                 cir.setReturnValue(false);
             }
         }

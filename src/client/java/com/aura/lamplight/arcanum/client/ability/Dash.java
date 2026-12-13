@@ -21,6 +21,9 @@ public final class Dash {
     public static int getTicksSinceLastDash() { return ticksSinceLastDash; }
     public static int getCooldownTimer() { return cooldownTimer; }
     public static int getCooldownTicks() { return COOLDOWN_TICKS; }
+    public static boolean isReady() { return cooldownTimer <= 0; }
+
+    public static void consumeCooldown() { cooldownTimer = COOLDOWN_TICKS; }
 
     public static void tick(Minecraft client) {
         LocalPlayer player = client.player;
@@ -52,7 +55,7 @@ public final class Dash {
         boolean isAirborne = !player.onGround();
         boolean sneakPressed = client.options.keyShift.isDown();
 
-        if (player.isFallFlying() || FlowGlide.isGliding) {
+        if (player.isFallFlying() || FlowGlide.isGliding || WallRun.isActive() || Skim.isActive()) {
             wasAirborne = false;
             wasSneaking = false;
             return;

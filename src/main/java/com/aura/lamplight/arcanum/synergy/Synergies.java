@@ -20,7 +20,7 @@ public final class Synergies {
             List.of(
                     Part.onItem(Enchantments.MULTISHOT),
                     Part.onItem(ArcanumEnchantments.SHRAPNEL)),
-            null, 2, 3);
+            null, 2, 4);
 
     public static final Synergy BLACKOUT = new Synergy("blackout",
             List.of(
@@ -49,6 +49,24 @@ public final class Synergies {
     public static final Synergy FLOWSTATE = new Synergy("flowstate",
             List.of(Part.worn(ArcanumEnchantments.DOUBLE_JUMP, EquipmentSlot.FEET)),
             WAVEDASH, 3, 4);
+
+    public static final Synergy WALLRUN = new Synergy("wallrun",
+            List.of(
+                    Part.worn(ArcanumEnchantments.DASH, EquipmentSlot.LEGS),
+                    Part.wornAny(ArcanumEnchantments.WALL_KICK, EquipmentSlot.LEGS, EquipmentSlot.FEET)),
+            null, 3, 4);
+
+    public static final Synergy SKIM = new Synergy("skim",
+            List.of(
+                    Part.worn(ArcanumEnchantments.DOUBLE_JUMP, EquipmentSlot.FEET),
+                    Part.wornAny(ArcanumEnchantments.CURRENT, EquipmentSlot.FEET, EquipmentSlot.LEGS)),
+            null, 3, 4);
+
+    public static final Synergy AMBUSH = new Synergy("ambush",
+            List.of(
+                    Part.worn(ArcanumEnchantments.BACKSTAB, EquipmentSlot.MAINHAND),
+                    Part.wornAny(ArcanumEnchantments.STALKER, EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.FEET)),
+            null, 2, 4);
 
     public static final Synergy GRUDGE = new Synergy("grudge",
             List.of(
@@ -81,5 +99,5 @@ public final class Synergies {
             null, 2, 2);
 
     public static final List<Synergy> ALL = List.of(BACKDRAFT, BELLOWS, BLACKOUT, FLICKER,
-            GUNSLINGER, WAVEDASH, FLOWSTATE, GRUDGE, FOUNDRY, LONG_LINE, RIPCORD, THROUGH_GUARD);
+            GUNSLINGER, WAVEDASH, FLOWSTATE, WALLRUN, SKIM, AMBUSH, GRUDGE, FOUNDRY, LONG_LINE, RIPCORD, THROUGH_GUARD);
 }

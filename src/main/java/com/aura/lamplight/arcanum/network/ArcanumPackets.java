@@ -90,6 +90,44 @@ public final class ArcanumPackets {
         }
     }
 
+    public record WallRunPayload(int phase, int wallDir) implements CustomPacketPayload {
+        public static final int START = 0;
+        public static final int KEEP = 1;
+        public static final int END = 2;
+
+        public static final Type<WallRunPayload> TYPE = new Type<>(Arcanum.id("wall_run"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, WallRunPayload> CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.VAR_INT, WallRunPayload::phase,
+                        ByteBufCodecs.VAR_INT, WallRunPayload::wallDir,
+                        WallRunPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SkimPayload(int phase, int mode) implements CustomPacketPayload {
+        public static final int START = 0;
+        public static final int KEEP = 1;
+        public static final int END = 2;
+
+        public static final int MODE_SKIM = 0;
+
+        public static final Type<SkimPayload> TYPE = new Type<>(Arcanum.id("skim"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SkimPayload> CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.VAR_INT, SkimPayload::phase,
+                        ByteBufCodecs.VAR_INT, SkimPayload::mode,
+                        SkimPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record KnockbackBlendPayload(double pushX, double pushZ) implements CustomPacketPayload {
         public static final Type<KnockbackBlendPayload> TYPE = new Type<>(Arcanum.id("knockback_blend"));
         public static final StreamCodec<RegistryFriendlyByteBuf, KnockbackBlendPayload> CODEC =

@@ -67,6 +67,7 @@
     "patchwork.guimovetweak.KeyboardInputMixin",
     "patchwork.guimovetweak.KeyMappingAccessor",
     "patchwork.guimovetweak.RecipeBookSearchAccessor",
+    "arcanum.StalkerNameTagMixin",
     "arcanum.StunInputMixin",
     "arcanum.StunActionsMixin",
     "arcanum.ZephyrCullMixin",

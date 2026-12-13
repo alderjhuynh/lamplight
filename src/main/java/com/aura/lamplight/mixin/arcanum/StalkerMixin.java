@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerLevel.class)
-public class HollowStepsMixin {
+public class StalkerMixin {
 
     @Inject(method = "gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
             at = @At("HEAD"), cancellable = true)
-    private void lamplight$hollowSteps(Holder<GameEvent> event, Vec3 pos, GameEvent.Context context, CallbackInfo ci) {
+    private void lamplight$stalker(Holder<GameEvent> event, Vec3 pos, GameEvent.Context context, CallbackInfo ci) {
         if (context.sourceEntity() instanceof Player player && event.is(GameEventTags.VIBRATIONS)
-                && RebuildHandler.armorLvl(player, ArcanumEnchantments.HOLLOW_STEPS) > 0) {
+                && RebuildHandler.armorLvl(player, ArcanumEnchantments.STALKER) > 0) {
             ci.cancel();
         }
     }

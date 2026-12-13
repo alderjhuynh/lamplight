@@ -15,9 +15,17 @@ import java.util.List;
 
 public final class Synergy {
 
-    public record Part(ResourceKey<Enchantment> enchant, @Nullable EquipmentSlot slot) {
+    public record Part(ResourceKey<Enchantment> enchant, @Nullable EquipmentSlot slot, List<EquipmentSlot> altSlots) {
+        public Part(ResourceKey<Enchantment> enchant, @Nullable EquipmentSlot slot) {
+            this(enchant, slot, List.of());
+        }
+
         public static Part worn(ResourceKey<Enchantment> enchant, EquipmentSlot slot) {
             return new Part(enchant, slot);
+        }
+
+        public static Part wornAny(ResourceKey<Enchantment> enchant, EquipmentSlot primary, EquipmentSlot... others) {
+            return new Part(enchant, primary, List.of(others));
         }
 
         public static Part onItem(ResourceKey<Enchantment> enchant) {
@@ -28,9 +36,17 @@ public final class Synergy {
             return Component.translatable(enchant.identifier().toLanguageKey("enchantment"));
         }
 
+        private boolean acceptsSlot(EquipmentSlot candidate) {
+            return candidate == slot || altSlots.contains(candidate);
+        }
+
         boolean wornBy(@Nullable Player player) {
-            return slot != null && player != null
-                    && ArcanumEnchantmentHelper.hasEnchantmentOnStack(player.getItemBySlot(slot), enchant);
+            if (slot == null || player == null) return false;
+            if (ArcanumEnchantmentHelper.hasEnchantmentOnStack(player.getItemBySlot(slot), enchant)) return true;
+            for (EquipmentSlot alt : altSlots) {
+                if (ArcanumEnchantmentHelper.hasEnchantmentOnStack(player.getItemBySlot(alt), enchant)) return true;
+            }
+            return false;
         }
 
         boolean providedBy(ItemStack hovered) {
@@ -38,7 +54,7 @@ public final class Synergy {
             if (slot == null) return true;
             Equippable equippable = hovered.get(DataComponents.EQUIPPABLE);
             return switch (slot) {
-                case HEAD, CHEST, LEGS, FEET -> equippable != null && equippable.slot() == slot;
+                case HEAD, CHEST, LEGS, FEET -> equippable != null && acceptsSlot(equippable.slot());
                 default -> equippable == null;
             };
         }

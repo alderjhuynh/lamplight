@@ -34,6 +34,8 @@ public class Arcanum implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.SidestepPayload.TYPE, ArcanumPackets.SidestepPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DoubleJumpPayload.TYPE, ArcanumPackets.DoubleJumpPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.FlowGlidePayload.TYPE, ArcanumPackets.FlowGlidePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.WallRunPayload.TYPE, ArcanumPackets.WallRunPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.SkimPayload.TYPE, ArcanumPackets.SkimPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.ResonanceProbePayload.TYPE, ArcanumPackets.ResonanceProbePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.JetBoostPayload.TYPE, ArcanumPackets.JetBoostPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArcanumPackets.KnockbackBlendPayload.TYPE, ArcanumPackets.KnockbackBlendPayload.CODEC);
@@ -46,6 +48,8 @@ public class Arcanum implements ModInitializer {
 		DashHandler.register();
 		DoubleJumpHandler.register();
 		FlowGlideHandler.register();
+		com.aura.lamplight.arcanum.server.WallRunHandler.register();
+		com.aura.lamplight.arcanum.server.SkimHandler.register();
 		com.aura.lamplight.arcanum.server.ZephyrState.init();
 		com.aura.lamplight.arcanum.server.StunHandler.register();
 		CapstoneHandler.register();
@@ -57,11 +61,15 @@ public class Arcanum implements ModInitializer {
 
 		ServerTickEvents.END_SERVER_TICK.register(JetServerHandler::tick);
 		ServerTickEvents.END_SERVER_TICK.register(FlowGlideHandler::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.aura.lamplight.arcanum.server.WallRunHandler::tick);
+		ServerTickEvents.END_SERVER_TICK.register(com.aura.lamplight.arcanum.server.SkimHandler::tick);
 		ServerTickEvents.END_SERVER_TICK.register(com.aura.lamplight.arcanum.server.MovementVerifier::tick);
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JetServerHandler.clear(handler.getPlayer().getUUID());
 			FlowGlideHandler.clear(handler.getPlayer().getUUID());
+			com.aura.lamplight.arcanum.server.WallRunHandler.clear(handler.getPlayer().getUUID());
+			com.aura.lamplight.arcanum.server.SkimHandler.clear(handler.getPlayer().getUUID());
 			com.aura.lamplight.arcanum.server.MovementVerifier.clear(handler.getPlayer().getUUID());
 		});
 	}

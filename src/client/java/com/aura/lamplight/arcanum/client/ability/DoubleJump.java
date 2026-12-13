@@ -64,6 +64,12 @@ public class DoubleJump {
         return ticksAvailable;
     }
 
+    public static boolean trySpendCharge() {
+        if (ticksAvailable < JUMP_TICK_COST) return false;
+        ticksAvailable -= JUMP_TICK_COST;
+        return true;
+    }
+
     public static void tick(Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null) return;
@@ -80,6 +86,11 @@ public class DoubleJump {
 
         if (ticksAvailable < MAX_TICKS_AVAILABLE) {
             ticksAvailable++;
+        }
+
+        if (Skim.suppressesDoubleJump()) {
+            wasJumpPressed = isJumpPressed;
+            return;
         }
 
         if (FluidCheck.anyCheck()) return;

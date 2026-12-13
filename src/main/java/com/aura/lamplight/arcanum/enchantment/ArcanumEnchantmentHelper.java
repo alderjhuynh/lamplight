@@ -220,6 +220,29 @@ public final class ArcanumEnchantmentHelper {
         return hasAerodynamics(entity) && hasDash(entity) && hasDoubleJump(entity);
     }
 
+    private static boolean wornIn(net.minecraft.world.entity.LivingEntity entity, ResourceKey<Enchantment> key,
+                                  EquipmentSlot... slots) {
+        for (EquipmentSlot slot : slots) {
+            if (hasEnchantmentOnStack(entity.getItemBySlot(slot), key)) return true;
+        }
+        return false;
+    }
+
+    public static boolean hasWallrunPrereqs(net.minecraft.world.entity.LivingEntity entity) {
+        return hasDash(entity)
+                && wornIn(entity, ArcanumEnchantments.WALL_KICK, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+    }
+
+    public static boolean hasSkimPrereqs(net.minecraft.world.entity.LivingEntity entity) {
+        return hasDoubleJump(entity)
+                && wornIn(entity, ArcanumEnchantments.CURRENT, EquipmentSlot.FEET, EquipmentSlot.LEGS);
+    }
+
+    public static int currentLevel(net.minecraft.world.entity.LivingEntity entity) {
+        return Math.max(levelOf(entity.getItemBySlot(EquipmentSlot.FEET), ArcanumEnchantments.CURRENT),
+                levelOf(entity.getItemBySlot(EquipmentSlot.LEGS), ArcanumEnchantments.CURRENT));
+    }
+
     public static boolean wearsEnchantment(net.minecraft.world.entity.LivingEntity entity, ResourceKey<Enchantment> key) {
         if (entity == null) return false;
         for (EquipmentSlot slot : EquipmentSlot.values()) {

@@ -1,6 +1,8 @@
 package com.aura.lamplight.client.mixin.arcanum;
 
 import com.aura.lamplight.arcanum.client.ability.Dash;
+import com.aura.lamplight.arcanum.client.ability.Skim;
+import com.aura.lamplight.arcanum.client.ability.WallRun;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -33,20 +35,29 @@ public class DashHudMixin {
     private void arcanum$renderDashCooldown(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
-        if (!ArcanumEnchantmentHelper.hasDash(client.player)) return;
 
-        int cooldown = Dash.getCooldownTimer();
-        int maxCooldown = Dash.getCooldownTicks();
+        int frameIndex;
+        if (WallRun.isActive()) {
+            frameIndex = computeChargeFrameIndex(WallRun.gripFraction());
+        } else if (Skim.isActive()) {
+            int cooldown = Skim.pumpCooldownTimer();
+            if (cooldown == 0) return;
+            frameIndex = computeFrameIndex(cooldown, Skim.pumpCooldownTicks());
+        } else {
+            if (!ArcanumEnchantmentHelper.hasDash(client.player)) return;
 
-        if (cooldown == 0) return;
+            int cooldown = Dash.getCooldownTimer();
+            int maxCooldown = Dash.getCooldownTicks();
+
+            if (cooldown == 0) return;
+            frameIndex = computeFrameIndex(cooldown, maxCooldown);
+        }
 
         int screenWidth = client.getWindow().getGuiScaledWidth();
         int screenHeight = client.getWindow().getGuiScaledHeight();
 
         int x = (screenWidth - TEX_SIZE) / 2;
         int y = (screenHeight / 2) + 15;
-
-        int frameIndex = computeFrameIndex(cooldown, maxCooldown);
 
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
@@ -65,6 +76,11 @@ public class DashHudMixin {
         double progress = (double) cooldown / maxCooldown;
         int index = (int) Math.round(progress * (FRAME_COUNT - 1));
         return (FRAME_COUNT - 1) - clamp(index, 0, FRAME_COUNT - 1);
+    }
+
+    private int computeChargeFrameIndex(float fraction) {
+        float clamped = Math.max(0.0F, Math.min(1.0F, fraction));
+        return clamp(Math.round(clamped * (FRAME_COUNT - 1)), 0, FRAME_COUNT - 1);
     }
 
     private int clamp(int value, int min, int max) {

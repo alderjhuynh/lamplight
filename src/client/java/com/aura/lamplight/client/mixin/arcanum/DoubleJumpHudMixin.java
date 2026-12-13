@@ -2,6 +2,7 @@ package com.aura.lamplight.client.mixin.arcanum;
 
 import com.aura.lamplight.arcanum.client.ability.DoubleJump;
 import com.aura.lamplight.arcanum.client.ability.FlowGlide;
+import com.aura.lamplight.arcanum.client.ability.Skim;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -34,24 +35,29 @@ public class DoubleJumpHudMixin {
     private void arcanum$renderDoubleJump(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
-        if (!ArcanumEnchantmentHelper.hasDoubleJump(client.player)) return;
 
-        if (client.player.isFallFlying() || FlowGlide.isGliding) return;
+        int frameIndex;
+        if (Skim.isActive()) {
+            frameIndex = computeChargeFrameIndex(Skim.hudFraction());
+        } else {
+            if (!ArcanumEnchantmentHelper.hasDoubleJump(client.player)) return;
 
-        if (DoubleJump.getTicksAvailable() == DoubleJump.getCooldownTicks()) {
-            return;
+            if (client.player.isFallFlying() || FlowGlide.isGliding) return;
+
+            if (DoubleJump.getTicksAvailable() == DoubleJump.getCooldownTicks()) {
+                return;
+            }
+
+            int maxTicks = DoubleJump.getCooldownTicks();
+            float ticks = DoubleJump.getCooldownTimer() + deltaTracker.getRealtimeDeltaTicks();
+            frameIndex = computeFrameIndex(ticks, maxTicks);
         }
-
-        int maxTicks = DoubleJump.getCooldownTicks();
-        float ticks = DoubleJump.getCooldownTimer() + deltaTracker.getRealtimeDeltaTicks();
 
         int screenWidth = client.getWindow().getGuiScaledWidth();
         int screenHeight = client.getWindow().getGuiScaledHeight();
 
         int x = (screenWidth - TEX_SIZE) / 2;
         int y = (screenHeight / 2) + 25;
-
-        int frameIndex = computeFrameIndex(ticks, maxTicks);
 
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
@@ -68,6 +74,11 @@ public class DoubleJumpHudMixin {
         float t = ticks / (float) maxTicks;
         int index = (int) ((1.0f - t) * (FRAME_COUNT - 1));
         return clamp(index, 0, FRAME_COUNT - 1);
+    }
+
+    private int computeChargeFrameIndex(float fraction) {
+        float clamped = Math.max(0.0F, Math.min(1.0F, fraction));
+        return clamp(Math.round(clamped * (FRAME_COUNT - 1)), 0, FRAME_COUNT - 1);
     }
 
     private int clamp(int value, int min, int max) {

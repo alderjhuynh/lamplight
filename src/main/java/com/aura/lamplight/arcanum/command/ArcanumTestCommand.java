@@ -171,6 +171,9 @@ public final class ArcanumTestCommand {
 
     private static boolean equipsInSlot(ItemStack stack, EquipmentSlot slot) {
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
+            return equippable == null;
+        }
         return equippable != null && equippable.slot() == slot;
     }
 

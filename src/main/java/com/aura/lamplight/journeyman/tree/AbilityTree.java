@@ -99,9 +99,10 @@ public final class AbilityTree {
 			throw new IllegalArgumentException(id + ": unknown branch or type");
 		}
 		int cost = o.get("cost").getAsInt();
-		if (cost < 1) {
-			throw new IllegalArgumentException(id + ": cost must be >= 1");
+		if (cost < 0) {
+			throw new IllegalArgumentException(id + ": cost must be >= 0");
 		}
+		int level = o.has("level") ? Math.max(0, o.get("level").getAsInt()) : 0;
 		List<String> parents = new ArrayList<>();
 		if (o.has("parents")) {
 			for (JsonElement p : o.getAsJsonArray("parents")) {
@@ -145,7 +146,7 @@ public final class AbilityTree {
 			throw new IllegalArgumentException(id + ": modification node needs modifies + mod");
 		}
 		return new AbilityNode(
-			id, branch, type, cost,
+			id, branch, type, cost, level,
 			o.has("x") ? o.get("x").getAsDouble() : 0.0,
 			o.has("y") ? o.get("y").getAsDouble() : 0.0,
 			parents,
@@ -229,12 +230,29 @@ public final class AbilityTree {
 		UNKNOWN,
 		ALREADY,
 		PARENTS,
+		LEVEL,
 		BRANCH_POINTS,
 		EXCLUDED,
 		NO_POINTS
 	}
 
-	public Check check(final Set<String> unlocked, final String id, final int pointsAvailable) {
+	public boolean parentsMet(final Set<String> unlocked, final AbilityNode node) {
+		if (node.isRoot()) {
+			return true;
+		}
+		boolean ok = !node.anyParent();
+		for (String parent : node.parents()) {
+			boolean has = unlocked.contains(parent);
+			if (node.anyParent()) {
+				ok |= has;
+			} else {
+				ok &= has;
+			}
+		}
+		return ok;
+	}
+
+	public Check check(final Set<String> unlocked, final String id, final int pointsAvailable, final int playerLevel) {
 		AbilityNode node = nodes.get(id);
 		if (node == null) {
 			return Check.UNKNOWN;
@@ -247,19 +265,11 @@ public final class AbilityTree {
 				return Check.EXCLUDED;
 			}
 		}
-		if (!node.isRoot()) {
-			boolean ok = node.anyParent() ? false : true;
-			for (String parent : node.parents()) {
-				boolean has = unlocked.contains(parent);
-				if (node.anyParent()) {
-					ok |= has;
-				} else {
-					ok &= has;
-				}
-			}
-			if (!ok) {
-				return Check.PARENTS;
-			}
+		if (!parentsMet(unlocked, node)) {
+			return Check.PARENTS;
+		}
+		if (node.level() > playerLevel) {
+			return Check.LEVEL;
 		}
 		if (node.minBranchPoints() > 0 && branchPoints(unlocked, node.branch()) < node.minBranchPoints()) {
 			return Check.BRANCH_POINTS;

@@ -355,7 +355,7 @@ public final class JourneymanScreen extends Screen {
 		if (this.tab == Tab.SKILLS) {
 			this.extractFade(gfx);
 			if (this.hoveredNode != null) {
-				this.extractHover(gfx, this.hoveredNode, unlocked, abilityPoints);
+				this.extractHover(gfx, this.hoveredNode, unlocked, abilityPoints, Skills.level(player));
 			}
 		}
 		this.extractTabTooltips(gfx, mouseX, mouseY);
@@ -611,14 +611,17 @@ public final class JourneymanScreen extends Screen {
 		gfx.fakeItem(iconFor(node), x + 8, y + 5);
 	}
 
-	private void extractHover(final GuiGraphicsExtractor gfx, final AbilityNode node, final SkillNodes unlocked, final int abilityPoints) {
+	private void extractHover(final GuiGraphicsExtractor gfx, final AbilityNode node, final SkillNodes unlocked,
+	                          final int abilityPoints, final int playerLevel) {
 		boolean has = unlocked.has(node.id());
 		int fs = FRAME_SIZE;
 		int fx = (int) Math.round(this.toScreenX(node.x() * CELL_X + FRAME_OFFSET_X + FRAME_SIZE / 2.0)) - fs / 2;
 		int fy = (int) Math.round(this.toScreenY(node.y() * CELL_Y + FRAME_SIZE / 2.0)) - fs / 2;
 
 		List<FormattedCharSequence> titleLines = this.font.split(Component.translatable(node.nameKey()), 163);
-		Component cost = Component.translatable("journeyman.screen.cost_short", node.cost());
+		Component cost = node.cost() == 0
+			? Component.translatable("journeyman.screen.cost_free")
+			: Component.translatable("journeyman.screen.cost_short", node.cost());
 		int costWidth = this.font.width(cost) + 8;
 		int titleWidth = Math.max(titleLines.stream().mapToInt(this.font::width).max().orElse(0), 80);
 		int preferred = 29 + titleWidth + costWidth;
@@ -627,10 +630,13 @@ public final class JourneymanScreen extends Screen {
 		body.add(Component.translatable(node.descKey()).withStyle(style -> style.withColor(typeColor(node) & 0xFFFFFF)));
 		body.add(Component.translatable("journeyman.screen.branch", Component.translatable(node.branch().translationKey()))
 			.withStyle(style -> style.withColor(node.branch().color() & 0xFFFFFF)));
+		if (node.level() > 0) {
+			body.add(Component.translatable("journeyman.screen.level_required", node.level()).withStyle(ChatFormatting.GRAY));
+		}
 		if (has) {
 			body.add(Component.translatable("journeyman.screen.node_unlocked").withStyle(ChatFormatting.GREEN));
 		} else {
-			AbilityTree.Check check = this.tree.check(unlocked.ids(), node.id(), abilityPoints);
+			AbilityTree.Check check = this.tree.check(unlocked.ids(), node.id(), abilityPoints, playerLevel);
 			if (check == AbilityTree.Check.OK) {
 				body.add(Component.translatable("journeyman.screen.node_available").withStyle(ChatFormatting.GREEN));
 			} else if (check != AbilityTree.Check.UNKNOWN) {

@@ -7,6 +7,7 @@ import com.aura.lamplight.journeyman.gear.GearQuality;
 import com.aura.lamplight.journeyman.gear.Quality;
 import com.aura.lamplight.journeyman.skill.Attr;
 import com.aura.lamplight.journeyman.skill.LevelCurve;
+import com.aura.lamplight.journeyman.skill.Milestones;
 import com.aura.lamplight.journeyman.skill.SkillManager;
 import com.aura.lamplight.journeyman.skill.SkillProgress;
 import com.aura.lamplight.journeyman.skill.Skills;
@@ -101,6 +102,9 @@ public final class JourneymanCommand {
 		source.sendSuccess(() -> Component.literal("Skill points: " + Skills.skillPointsAvailable(player)
 			+ "  |  ability points: " + Skills.abilityPointsAvailable(player)
 			+ "  |  nodes: " + Skills.nodes(player).ids().size()), false);
+		Milestones.Result milestones = Milestones.evaluate(player);
+		source.sendSuccess(() -> Component.literal("Journey: " + milestones.completedAdvancements() + " advancements, "
+			+ milestones.completedTrees() + " trees -> +" + milestones.points() + " ability points"), false);
 		for (Attr attr : Attr.values()) {
 			source.sendSuccess(() -> Component.literal("  " + attr.id() + ": " + Skills.attributePoints(player, attr)
 				+ String.format(Locale.ROOT, " (effective %.1f)", Skills.effective(player, attr))), false);

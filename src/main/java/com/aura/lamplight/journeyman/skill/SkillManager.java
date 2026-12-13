@@ -6,6 +6,7 @@ import com.aura.lamplight.journeyman.gear.GearLoad;
 import com.aura.lamplight.journeyman.stats.DerivedStats;
 import com.aura.lamplight.journeyman.tree.AbilityNode;
 import com.aura.lamplight.journeyman.tree.AbilityTree;
+import com.aura.lamplight.journeyman.tree.Branch;
 import com.aura.lamplight.journeyman.tree.Stat;
 import com.aura.lamplight.journeyman.xp.XpGovernor;
 import com.aura.lamplight.journeyman.xp.XpSource;
@@ -29,6 +30,7 @@ import java.util.UUID;
 public final class SkillManager {
 	private static final Map<UUID, State> STATES = new HashMap<>();
 	private static final int DERIVED_REFRESH_INTERVAL = 10;
+	private static final int MILESTONE_CHECK_INTERVAL = 40;
 
 	public static final class State {
 		public final XpGovernor governor = new XpGovernor();
@@ -58,6 +60,7 @@ public final class SkillManager {
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			state(newPlayer).lastLevelSeen = Skills.level(newPlayer);
+			grantCoreNodes(newPlayer, false);
 			DerivedStats.refresh(newPlayer);
 		});
 	}
@@ -70,6 +73,8 @@ public final class SkillManager {
 		State state = state(player);
 		state.lastLevelSeen = Skills.level(player);
 		if (JourneymanConfig.get().enabled) {
+			grantCoreNodes(player, true);
+			Milestones.sync(player);
 			DerivedStats.refresh(player);
 		}
 	}
@@ -81,6 +86,9 @@ public final class SkillManager {
 			flush(player, state);
 			if (enabled && (player.tickCount + player.getId()) % DERIVED_REFRESH_INTERVAL == 0) {
 				DerivedStats.refresh(player);
+			}
+			if (enabled && (player.tickCount + player.getId()) % MILESTONE_CHECK_INTERVAL == 0) {
+				Milestones.sync(player);
 			}
 		}
 	}
@@ -175,6 +183,7 @@ public final class SkillManager {
 		player.setAttached(SkillAttachments.PROGRESS, progress.withXp(newXp));
 		if (after > before) {
 			onLevelUp(player, state, before, after);
+			grantCoreNodes(player, true);
 		}
 	}
 
@@ -190,7 +199,64 @@ public final class SkillManager {
 		if (after > before) {
 			onLevelUp(player, state, before, after);
 		}
+		grantCoreNodes(player, true);
 		DerivedStats.refresh(player);
+	}
+
+	private static void grantCoreNodes(final ServerPlayer player, final boolean announce) {
+		AbilityTree tree = AbilityTree.get();
+		SkillProgress progress = Skills.progress(player);
+		SkillNodes nodes = Skills.nodes(player);
+		int level = Skills.level(player);
+
+		int refunded = 0;
+		boolean firstRefund = !progress.coreRefunded();
+		if (firstRefund) {
+			for (String id : nodes.ids()) {
+				AbilityNode node = tree.node(id);
+				if (node != null && node.branch() == Branch.CORE) {
+					refunded++;
+				}
+			}
+			player.setAttached(SkillAttachments.PROGRESS, progress.markCoreRefunded());
+		}
+
+		int added = 0;
+		String firstName = null;
+		boolean changed = true;
+		while (changed) {
+			changed = false;
+			for (AbilityNode node : tree.all()) {
+				if (node.branch() != Branch.CORE || node.cost() > 0 || node.level() > level || nodes.has(node.id())) {
+					continue;
+				}
+				if (!tree.parentsMet(nodes.ids(), node)) {
+					continue;
+				}
+				nodes = nodes.with(node.id());
+				added++;
+				changed = true;
+				if (firstName == null) {
+					firstName = node.nameKey();
+				}
+			}
+		}
+		if (added > 0) {
+			player.setAttached(SkillAttachments.NODES, nodes);
+		}
+		if (announce && firstRefund && refunded > 0) {
+			player.sendSystemMessage(Component.translatable("journeyman.message.core_refund", refunded)
+				.withStyle(ChatFormatting.GREEN));
+		}
+		if (announce && added > 0) {
+			if (added == 1 && firstName != null) {
+				player.sendSystemMessage(Component.translatable("journeyman.message.core_unlocked",
+					Component.translatable(firstName)).withStyle(ChatFormatting.GREEN));
+			} else {
+				player.sendSystemMessage(Component.translatable("journeyman.message.core_unlocked_many", added)
+					.withStyle(ChatFormatting.GREEN));
+			}
+		}
 	}
 
 	private static void onLevelUp(final ServerPlayer player, final State state, final int from, final int to) {
@@ -206,8 +272,8 @@ public final class SkillManager {
 				Skills.skillPointsAvailable(player)).withStyle(ChatFormatting.YELLOW));
 		}
 		if (abilityGain > 0) {
-			player.sendSystemMessage(Component.translatable("journeyman.message.ability_points",
-				abilityGain, Skills.abilityPointsAvailable(player)).withStyle(ChatFormatting.AQUA));
+			player.sendSystemMessage(Component.translatable("journeyman.message.ability_points", abilityGain)
+				.withStyle(ChatFormatting.AQUA));
 		}
 		if (to >= c.maxLevel) {
 			player.sendSystemMessage(Component.translatable("journeyman.message.max_level").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -246,7 +312,7 @@ public final class SkillManager {
 	public static AbilityTree.Check unlock(final ServerPlayer player, final String nodeId) {
 		AbilityTree tree = AbilityTree.get();
 		SkillNodes nodes = Skills.nodes(player);
-		AbilityTree.Check check = tree.check(nodes.ids(), nodeId, Skills.abilityPointsAvailable(player));
+		AbilityTree.Check check = tree.check(nodes.ids(), nodeId, Skills.abilityPointsAvailable(player), Skills.level(player));
 		if (check == AbilityTree.Check.OK) {
 			player.setAttached(SkillAttachments.NODES, nodes.with(nodeId));
 			AbilityNode node = tree.node(nodeId);
@@ -263,6 +329,7 @@ public final class SkillManager {
 	public static void respec(final ServerPlayer player) {
 		player.setAttached(SkillAttachments.PROGRESS, Skills.progress(player).resetAttributes());
 		player.setAttached(SkillAttachments.NODES, SkillNodes.EMPTY);
+		grantCoreNodes(player, false);
 		DerivedStats.refresh(player);
 		player.sendSystemMessage(Component.translatable("journeyman.message.respec").withStyle(ChatFormatting.YELLOW));
 	}
@@ -287,6 +354,8 @@ public final class SkillManager {
 	public static void onConfigReload(final MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (JourneymanConfig.get().enabled) {
+				grantCoreNodes(player, false);
+				Milestones.sync(player);
 				DerivedStats.refresh(player);
 			} else {
 				DerivedStats.clear(player);

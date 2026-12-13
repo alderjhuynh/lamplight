@@ -12,6 +12,7 @@ public record AbilityNode(
 	Branch branch,
 	NodeType type,
 	int cost,
+	int level,
 	double x,
 	double y,
 	List<String> parents,

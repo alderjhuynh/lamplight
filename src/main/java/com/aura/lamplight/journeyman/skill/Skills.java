@@ -55,8 +55,12 @@ public final class Skills {
 		return (level / c.abilityPointInterval) * c.abilityPointsPerInterval;
 	}
 
+	public static int abilityPointsEarned(final Player player) {
+		return abilityPointsEarned(level(player)) + Math.max(0, progress(player).bonusAbilityPoints());
+	}
+
 	public static int abilityPointsAvailable(final Player player) {
-		int earned = abilityPointsEarned(level(player));
+		int earned = abilityPointsEarned(player);
 		return Math.max(0, earned - AbilityTree.get().spent(nodes(player).ids()));
 	}
 

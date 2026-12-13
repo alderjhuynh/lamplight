@@ -32,6 +32,10 @@ public final class JourneymanConfig {
 	public int abilityPointInterval = 5;
 	public int abilityPointsPerInterval = 2;
 
+	public int advancementPointsPerMilestone = 5;
+	public int advancementPointsPerTree = 1;
+	public int advancementPointsCap = 20;
+
 	public double attributeSoftCap = 70.0;
 
 	public double intMaxMana = 1.1;
@@ -221,6 +225,9 @@ public final class JourneymanConfig {
 		curvePower = Math.max(1.0, Math.min(6.0, curvePower));
 		abilityPointInterval = Math.max(1, abilityPointInterval);
 		abilityPointsPerInterval = Math.max(0, abilityPointsPerInterval);
+		advancementPointsPerMilestone = Math.max(1, advancementPointsPerMilestone);
+		advancementPointsPerTree = Math.max(0, advancementPointsPerTree);
+		advancementPointsCap = Math.max(0, advancementPointsCap);
 		attributeSoftCap = Math.max(5.0, attributeSoftCap);
 		repeatHalfLifeSeconds = Math.max(1.0, repeatHalfLifeSeconds);
 		repeatThresholdXp = Math.max(0.1, repeatThresholdXp);

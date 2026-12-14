@@ -60,7 +60,7 @@ public final class Synergies {
             List.of(
                     Part.worn(ArcanumEnchantments.DOUBLE_JUMP, EquipmentSlot.FEET),
                     Part.wornAny(ArcanumEnchantments.CURRENT, EquipmentSlot.FEET, EquipmentSlot.LEGS)),
-            null, 3, 4);
+            null, 3, 5);
 
     public static final Synergy AMBUSH = new Synergy("ambush",
             List.of(

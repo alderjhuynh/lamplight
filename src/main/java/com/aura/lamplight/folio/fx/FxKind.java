@@ -9,7 +9,8 @@ public enum FxKind {
     FLASH,
     TUMBLE,
     PUFF,
-    SLASH;
+    SLASH,
+    WIND;
 
     public static FxKind byOrdinal(final int ordinal) {
         FxKind[] all = values();

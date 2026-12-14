@@ -107,6 +107,7 @@ public class FxParticle extends SingleQuadParticle {
             case FLASH -> 1.0F - smooth((t - 0.15F) / 0.85F);
             case BEAM, STREAK -> smooth(t / 0.08F) * (1.0F - smooth((t - 0.2F) / 0.8F));
             case SLASH -> smooth(t / 0.10F) * (1.0F - smooth((t - 0.45F) / 0.55F));
+            case WIND -> smooth(t / 0.30F) * (1.0F - smooth((t - 0.65F) / 0.35F));
             default -> smooth(t / 0.10F) * (1.0F - smooth((t - 0.45F) / 0.55F));
         };
     }
@@ -125,6 +126,7 @@ public class FxParticle extends SingleQuadParticle {
             case BEAM -> 1.0F - 0.7F * t;
             case STREAK -> 1.0F - 0.5F * t;
             case SLASH -> 0.85F + 0.25F * smooth(t / 0.5F);
+            case WIND -> 1.0F;
         };
     }
 
@@ -162,6 +164,11 @@ public class FxParticle extends SingleQuadParticle {
                 halfY = (float) length * 0.5F;
                 halfX = this.baseSize * scale * 0.5F;
                 this.faceAlongAxis(rotation, velocity, new Vec3(px - cam.x, py - cam.y, pz - cam.z));
+            }
+            case WIND -> {
+                halfY = Math.max(this.param, 0.1F) * 0.5F;
+                halfX = this.baseSize * 0.5F;
+                this.faceAlongAxis(rotation, this.vec, new Vec3(px - cam.x, py - cam.y, pz - cam.z));
             }
             case BEAM -> {
                 halfY = (float) this.vec.length() * 0.5F;

@@ -46,6 +46,8 @@ public final class MovementTuning {
     public static final double SKIM_DECAY = 0.997D;
     public static final double SKIM_MIN_SPEED = 0.14D;
     public static final double SKIM_ENTRY_REACH = 1.5D;
+    public static final double SKIM_DIVE_IMPULSE_MIN = 0.30D;
+    public static final double SKIM_DIVE_IMPULSE_MAX = 1.10D;
     public static final int SKIM_GRACE_TICKS = 3;
     public static final int SKIM_KEEPALIVE_TIMEOUT_TICKS = 6;
 }

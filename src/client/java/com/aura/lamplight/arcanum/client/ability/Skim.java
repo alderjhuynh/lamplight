@@ -25,6 +25,7 @@ public final class Skim {
     private static int collisionTicks = 0;
     private static boolean startedThisTick = false;
     private static boolean wasJump = false;
+    private static boolean wasSneak = false;
     private static double speed = 0.0D;
     private static double minSpeed = 0.0D;
     private static double maxSpeed = 1.0D;
@@ -46,10 +47,13 @@ public final class Skim {
         return MovementTuning.SKIM_PUMP_COOLDOWN_TICKS;
     }
 
-    /** Fill amount for the double jump icon: current momentum, from entry speed to top speed. */
+    private static double momentumFraction() {
+        return Mth.clamp((speed - minSpeed) / Math.max(1.0E-4D, maxSpeed - minSpeed), 0.0D, 1.0D);
+    }
+
     public static float hudFraction() {
         if (!active) return 0.0F;
-        return (float) Mth.clamp((speed - minSpeed) / Math.max(1.0E-4D, maxSpeed - minSpeed), 0.0D, 1.0D);
+        return (float) momentumFraction();
     }
 
     private static double topSpeed(LocalPlayer player) {
@@ -76,6 +80,8 @@ public final class Skim {
 
         boolean jump = client.options.keyJump.isDown();
         boolean jumpEdge = jump && !wasJump;
+        boolean sneak = client.options.keyShift.isDown();
+        boolean sneakEdge = sneak && !wasSneak;
 
         try {
             if (player == null || !ArcanumEnchantmentHelper.hasSkimPrereqs(player)) {
@@ -89,13 +95,14 @@ public final class Skim {
                 if (blocked) {
                     end(player, true);
                 } else {
-                    tickGlide(player, jump, jumpEdge);
+                    tickGlide(player, jump, jumpEdge, sneakEdge);
                 }
             } else if (!blocked) {
                 tryStart(player, jumpEdge);
             }
         } finally {
             wasJump = jump;
+            wasSneak = sneak;
         }
     }
 
@@ -132,7 +139,7 @@ public final class Skim {
         splash(player, 8);
     }
 
-    private static void tickGlide(LocalPlayer player, boolean jump, boolean jumpEdge) {
+    private static void tickGlide(LocalPlayer player, boolean jump, boolean jumpEdge, boolean sneakEdge) {
         if (pumpCooldown > 0) pumpCooldown--;
 
         if (jumpEdge) {
@@ -156,6 +163,11 @@ public final class Skim {
         collisionTicks = player.horizontalCollision ? collisionTicks + 1 : 0;
         if (collisionTicks >= 2) {
             end(player, true);
+            return;
+        }
+
+        if (sneakEdge) {
+            dive(player);
             return;
         }
 
@@ -187,6 +199,22 @@ public final class Skim {
         if (player.tickCount % 5 == 0) {
             player.level().playLocalSound(player, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.25F, 1.6F);
         }
+    }
+
+    private static void dive(LocalPlayer player) {
+        double momentum = momentumFraction();
+        double impulse = MovementTuning.SKIM_DIVE_IMPULSE_MIN
+                + (MovementTuning.SKIM_DIVE_IMPULSE_MAX - MovementTuning.SKIM_DIVE_IMPULSE_MIN) * momentum;
+
+        end(player, true);
+        player.setDeltaMovement(0.0D, -impulse, 0.0D);
+        player.resetFallDistance();
+
+        float volume = 0.6F + (float) momentum * 0.4F;
+        float pitch = 1.35F - (float) momentum * 0.45F;
+        player.level().playLocalSound(player, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS,
+                volume, pitch);
+        splash(player, 8 + (int) (momentum * 10.0D));
     }
 
     private static void end(LocalPlayer player, boolean notify) {

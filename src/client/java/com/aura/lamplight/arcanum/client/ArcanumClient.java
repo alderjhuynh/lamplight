@@ -12,6 +12,9 @@ public class ArcanumClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 
+		com.aura.lamplight.arcanum.client.fx.SpeedFx.init();
+		ClientTickEvents.END_CLIENT_TICK.register(com.aura.lamplight.arcanum.client.fx.SpeedFx::tick);
+
 		ClientTickEvents.START_CLIENT_TICK.register(StunClient::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Aerodynamics::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Skim::tick);
@@ -23,6 +26,7 @@ public class ArcanumClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(WaveDash::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(FlowGlide::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(JetGlide::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(GlideCamera::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(ResonanceClientState::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(ResonanceWorldDisplay::tick);
 

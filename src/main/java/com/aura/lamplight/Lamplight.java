@@ -18,6 +18,7 @@ import com.aura.lamplight.wayfarer.Wayfarer;
 import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.picturesque.Picturesque;
 import com.aura.lamplight.apostasy.Apostasy;
+import com.aura.lamplight.courier.Courier;
 import com.aura.lamplight.safeguard.GlowInkGuard;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -48,6 +49,7 @@ public class Lamplight implements ModInitializer {
 		new Puppeteer().onInitialize();
 		new Picturesque().onInitialize();
 		new Apostasy().onInitialize();
+		new Courier().onInitialize();
 		GlowInkGuard.init();
 		JourneymanInit.initialize();
 

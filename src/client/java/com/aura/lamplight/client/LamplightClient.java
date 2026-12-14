@@ -21,6 +21,7 @@ import com.aura.lamplight.wayfarer.client.WayfarerClient;
 import com.aura.lamplight.puppeteer.client.PuppeteerClient;
 import com.aura.lamplight.picturesque.client.PicturesqueClient;
 import com.aura.lamplight.client.impactframe.ImpactFrameClient;
+import com.aura.lamplight.courier.client.CourierClient;
 import net.fabricmc.api.ClientModInitializer;
 
 public class LamplightClient implements ClientModInitializer {
@@ -47,6 +48,7 @@ public class LamplightClient implements ClientModInitializer {
 		new ImpactFrameClient().onInitializeClient();
 		new GodDialogueClient().onInitializeClient();
 		new ApostasyClient().onInitializeClient();
+		new CourierClient().onInitializeClient();
 		GodSequence.init();
 	}
 }

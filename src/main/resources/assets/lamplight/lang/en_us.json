@@ -2010,6 +2010,7 @@
   "message.lamplight.boss_omen.faded": "The omen fades into the sand.",
   "key.lamplight.open_phone": "Open Phone",
   "gui.lamplight.phone.title": "Phone",
+  "gui.lamplight.phone.first_person_hint": "Switch to first person to see your phone",
   "gui.lamplight.phone.messages": "Messages",
   "gui.lamplight.phone.clock": "Clock",
   "gui.lamplight.phone.settings": "Settings",

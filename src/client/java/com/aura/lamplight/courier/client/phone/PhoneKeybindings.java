@@ -23,7 +23,7 @@ public final class PhoneKeybindings {
 	private static void tick(Minecraft mc) {
 		while (OPEN_PHONE.consumeClick()) {
 			if (mc.player != null && mc.gui.screen() == null) {
-				// mc.setScreenAndShow(new PhoneScreen());
+				mc.setScreenAndShow(new PhoneScreen());
 			}
 		}
 	}

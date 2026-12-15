@@ -120,7 +120,8 @@
     "puppeteer.AvatarRendererAnimationMixin",
     "puppeteer.ShieldItemModelMixin",
     "puppeteer.ParrotShoulderAnimationMixin",
-    "wayfarer.LevelChunkHookMixin"
+    "wayfarer.LevelChunkHookMixin",
+    "courier.ItemInHandRendererPhoneMixin"
   ],
   "injectors": {
     "defaultRequire": 1

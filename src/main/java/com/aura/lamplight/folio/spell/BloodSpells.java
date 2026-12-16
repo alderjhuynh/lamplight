@@ -7,6 +7,11 @@ import com.aura.lamplight.folio.effect.SchoolStatus;
 import com.aura.lamplight.folio.entity.BloodThrallEntity;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import com.aura.lamplight.folio.server.TimedBuffs;
+import com.aura.lamplight.folio.fx.SpellOutline;
 import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.holy.HolyHealing;
 import com.aura.lamplight.folio.particle.BlastwaveParticleOptions;
@@ -37,6 +42,7 @@ public final class BloodSpells {
     public static final Spell BLOODBOUND_THRALL = Spells.register(new BloodboundThrall());
     public static final Spell CRIMSON_HARVEST = Spells.register(new CrimsonHarvest());
     public static final Spell VEIN_BURST = Spells.register(new VeinBurst());
+    public static final Spell RETRIBUTION = Spells.register(new Retribution());
 
     public static void init() {
     }
@@ -52,8 +58,15 @@ public final class BloodSpells {
             LINKS.remove(id);
             SIGILS.remove(id);
             THRALLS.remove(id);
+            Retribution.CHARGED.remove(id);
         });
         DamageEffectHooks.registerModifier(BloodSpells::shareWithThrall);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
+            Retribution.onDamageTaken(entity, damageTaken);
+            if (damageTaken > 0.0F && entity.level() instanceof ServerLevel level) {
+                Retribution.onDamageDealt(level, entity, source);
+            }
+        });
     }
 
     static float pay(final ServerLevel level, final Player caster, final float amount) {
@@ -531,6 +544,134 @@ public final class BloodSpells {
             SpellKit.sound(level, c, SoundEvents.SCULK_CATALYST_BLOOM, 1.2F, 0.8F);
             SpellKit.sound(level, c, SoundEvents.SLIME_BLOCK_BREAK, 1.2F, 0.6F);
             SpellKit.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.4F, 1.6F);
+        }
+    }
+
+    public static final class Retribution extends Spell {
+        static final net.minecraft.resources.Identifier SOURCE = Folio.id("retribution");
+        static final int WINDOW = 20 * 6;
+        static final float SHARE = 0.5F;
+        static final int CHARGE_LIFETIME = 20 * 30;
+        private static final int OUTLINE_LEASE = 40;
+
+        static final class Store { float damage; }
+        record Charge(float amount, int level, long expires) {}
+        private static final Map<UUID, Charge> CHARGED = new HashMap<>();
+        private static boolean discharging;
+
+        public Retribution() {
+            super(Folio.id("retribution"), Component.translatable("spell.lamplight.retribution"),
+                SpellSchool.BLOOD, 20, 0, 20 * 24, true);
+        }
+
+        @Override public int maxLevel() { return 5; }
+        @Override public int defaultLevel() { return 3; }
+        @Override public CastPose pose() { return CastPose.NOVA; }
+        static float cap(final int level) { return (float) tierD(level, 8.0, 12.0, 16.0, 22.0, 30.0); }
+
+        @Override
+        public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
+            if (!(caster instanceof ServerPlayer player)) {
+                return;
+            }
+            int spellLevel = levelOf(sourceItem);
+            CHARGED.remove(player.getUUID());
+            Fx fx = Fx.on(level);
+            fx.flash(center(player), Fx.Palette.BLOOD.highlight(), 3.0F, 6);
+            fx.shockwave(player.position().add(0.0D, 0.1D, 0.0D), Fx.Palette.BLOOD.primary(), 2.5F);
+            SpellKit.sound(level, player, SoundEvents.WARDEN_HEARTBEAT, 1.2F, 0.8F);
+            SpellKit.sound(level, player, SoundEvents.SOUL_ESCAPE.value(), 0.8F, 0.6F);
+
+            TimedBuffs.Buff buff = TimedBuffs.start(player, this, spellLevel, WINDOW, true, new TimedBuffs.Listener() {
+                @Override
+                public void onTick(final ServerPlayer p, final TimedBuffs.Buff b) {
+                    if (p.tickCount % 20 == 0) {
+                        SpellOutline.apply(p, SOURCE, SpellOutline.RETRIBUTION_RED, OUTLINE_LEASE);
+                        SpellKit.sound(level, p, SoundEvents.WARDEN_HEARTBEAT, 0.5F, 0.9F);
+                    }
+                    if (p.tickCount % 10 == 0 && b.state instanceof Store store) {
+                        p.sendSystemMessage(Component.translatable("message.lamplight.retribution.stored",
+                            String.format("%.1f", store.damage)), true);
+                    }
+                    if (p.tickCount % 5 == 0) {
+                        fx.sprite(FxSprite.DROP, center(p).add((level.getRandom().nextDouble() - 0.5D) * 0.8D, 0.6D, (level.getRandom().nextDouble() - 0.5D) * 0.8D),
+                            Fx.Palette.BLOOD.primary(), 0.22F, 12, new Vec3(0.0D, -0.05D, 0.0D), 0.0F);
+                    }
+                }
+
+                @Override
+                public void onEnd(final ServerPlayer p, final TimedBuffs.Buff b, final boolean expired) {
+                    float stored = b.state instanceof Store store ? store.damage : 0.0F;
+                    float amount = Math.min(cap(b.level), stored * SHARE);
+                    if (!expired || amount < 0.5F) {
+                        SpellOutline.remove(p, SOURCE);
+                        if (expired) {
+                            SpellKit.sound(level, p, SoundEvents.BEACON_DEACTIVATE, 0.5F, 0.6F);
+                        }
+                        return;
+                    }
+                    Charge charge = new Charge(amount, b.level, p.level().getGameTime() + CHARGE_LIFETIME);
+                    CHARGED.put(p.getUUID(), charge);
+                    fx.burst(center(p), Fx.Palette.BLOOD.primary(), 1.0F);
+                    SpellKit.sound(level, p, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 0.8F, 0.7F);
+                    p.sendSystemMessage(Component.translatable("message.lamplight.retribution.charged",
+                        String.format("%.1f", amount)), true);
+                    keepOutline(p, charge);
+                }
+            });
+            buff.state = new Store();
+            SpellOutline.apply(player, SOURCE, SpellOutline.RETRIBUTION_RED, OUTLINE_LEASE);
+        }
+
+        private static void keepOutline(final ServerPlayer player, final Charge charge) {
+            SpellKit.every(0, () -> {
+                if (CHARGED.get(player.getUUID()) != charge) {
+                    return false;
+                }
+                if (player.isRemoved() || !player.isAlive() || player.level().getGameTime() >= charge.expires()) {
+                    CHARGED.remove(player.getUUID(), charge);
+                    SpellOutline.remove(player, SOURCE);
+                    return false;
+                }
+                if (player.tickCount % 20 == 0) {
+                    SpellOutline.apply(player, SOURCE, SpellOutline.RETRIBUTION_RED, OUTLINE_LEASE);
+                }
+                return true;
+            });
+        }
+
+        static void onDamageTaken(final LivingEntity victim, final float taken) {
+            if (taken > 0.0F && victim instanceof ServerPlayer player
+                && TimedBuffs.get(player, RETRIBUTION) instanceof TimedBuffs.Buff buff && buff.state instanceof Store store) {
+                store.damage += taken;
+            }
+        }
+
+        static void onDamageDealt(final ServerLevel level, final LivingEntity victim, final DamageSource source) {
+            if (CHARGED.isEmpty() || discharging || !(source.getEntity() instanceof ServerPlayer attacker)
+                || attacker == victim || !SpellCombat.canHarm(attacker, victim)) {
+                return;
+            }
+            Charge charge = CHARGED.remove(attacker.getUUID());
+            if (charge == null) {
+                return;
+            }
+            SpellOutline.remove(attacker, SOURCE);
+            Fx fx = Fx.on(level);
+            Vec3 from = center(attacker);
+            Vec3 to = center(victim);
+            fx.beam(FxSprite.BEAM_SOFT, from, to, Fx.Palette.BLOOD.primary(), 0.25F, 6);
+            fx.flash(to, Fx.Palette.BLOOD.highlight(), 3.5F, 6);
+            fx.shockwave(victim.position().add(0.0D, 0.1D, 0.0D), Fx.Palette.BLOOD.primary(), 3.0F);
+            fx.burst(to, Fx.Palette.BLOOD.primary(), 1.3F);
+            SpellKit.sound(level, victim, SoundEvents.MACE_SMASH_GROUND, 1.0F, 0.8F);
+            SpellKit.sound(level, victim, SoundEvents.WARDEN_HEARTBEAT, 1.0F, 1.2F);
+            discharging = true;
+            try {
+                SpellCombat.damage(level, attacker, victim, SpellSchool.BLOOD, charge.amount(), 0);
+            } finally {
+                discharging = false;
+            }
         }
     }
 }

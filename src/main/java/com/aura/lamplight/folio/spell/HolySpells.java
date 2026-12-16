@@ -45,6 +45,7 @@ public final class HolySpells {
     public static final Spell BENEDICTION = Spells.register(new Benediction());
     public static final Spell CENSURE = Spells.register(new Censure());
     public static final Spell PENANCE = Spells.register(new Penance());
+    public static final Spell BINDING = Spells.register(new Binding());
 
     public static void init() {
     }
@@ -59,6 +60,7 @@ public final class HolySpells {
         RetributionHooks.register(Censure::onRetribution);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.getPlayer().getUUID();
+            Binding.BOUND.remove(id);
             HolyHealing.forget(id);
             SANCTUARIES.remove(id);
         });
@@ -503,6 +505,94 @@ public final class HolySpells {
 
         @Override
         public void chargeCancel(final ServerLevel level, final Player caster, final CastOrigin origin) {
+        }
+    }
+
+    public static final class Binding extends ChanneledSpell {
+        static final net.minecraft.resources.Identifier SOURCE = Folio.id("binding");
+        private static final int LEASE = 10;
+        private static final int REFRESH_EVERY = 4;
+        private static final Map<UUID, UUID> BOUND = new HashMap<>();
+
+        public Binding() {
+            super(Folio.id("binding"), Component.translatable("spell.lamplight.binding"),
+                SpellSchool.HOLY, 16, 0.9D, 20 * 20, true);
+        }
+
+        @Override public int maxLevel() { return 5; }
+        @Override public int defaultLevel() { return 3; }
+        @Override public CastPose pose() { return CastPose.SIGIL; }
+        @Override public int maxChannelTicks(final int level) { return tier(level, 60, 80, 100, 120, 160); }
+        static double range(final int level) { return tierD(level, 16.0, 18.0, 20.0, 24.0, 28.0); }
+
+        @Override
+        protected void channelStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin, final int spellLevel) {
+            LivingEntity target = SpellCombat.aimedEntity(level, caster, range(spellLevel), e -> SpellCombat.canHarm(caster, e));
+            if (target == null) {
+                SpellKit.fail(caster, "binding.no_target");
+                return;
+            }
+            if (!com.aura.lamplight.arcanum.server.StunHandler.stun(target, LEASE, SOURCE, true)) {
+                SpellKit.fail(caster, "binding.immune");
+                return;
+            }
+            BOUND.put(caster.getUUID(), target.getUUID());
+            refreshChains(target);
+            Fx fx = Fx.on(level);
+            Vec3 c = center(target);
+            fx.flash(c, Fx.Palette.HOLY.highlight(), 3.0F, 6);
+            fx.glyph(FxSprite.GLYPH_HOLY, target.position().add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.HOLY.primary(), 1.8F, 30);
+            fx.burst(c, Fx.Palette.HOLY.primary(), 0.8F);
+            SpellKit.sound(level, target, SoundEvents.CHAIN_PLACE, 1.2F, 0.8F);
+            SpellKit.sound(level, target, SoundEvents.BEACON_ACTIVATE, 0.7F, 1.6F);
+            SpellKit.sound(level, caster, SoundEvents.ANVIL_LAND, 0.3F, 1.8F);
+        }
+
+        @Override
+        protected boolean channelTick(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin,
+                                      final int spellLevel, final int heldTicks, final int remaining) {
+            UUID id = BOUND.get(caster.getUUID());
+            if (id == null || !(level.getEntity(id) instanceof LivingEntity target) || !target.isAlive()
+                || target.distanceTo(caster) > range(spellLevel) + 6.0D) {
+                return false;
+            }
+            if (heldTicks % REFRESH_EVERY == 0) {
+                if (!com.aura.lamplight.arcanum.server.StunHandler.stun(target, LEASE, SOURCE, true)) {
+                    return false;
+                }
+                refreshChains(target);
+            }
+            Fx fx = Fx.on(level);
+            if (heldTicks % 3 == 0) {
+                Vec3 from = caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.6D)).add(0.0D, -0.3D, 0.0D);
+                fx.beam(FxSprite.BEAM_SOFT, from, center(target), Fx.Palette.HOLY.primary(), 0.12F, 4);
+                double a = heldTicks * 0.35D;
+                fx.sprite(FxSprite.SPARKLE, center(target).add(Math.cos(a) * 0.9D, (level.getRandom().nextDouble() - 0.5D) * 1.2D, Math.sin(a) * 0.9D),
+                    Fx.Palette.HOLY.highlight(), 0.25F, 10, Vec3.ZERO, 0.0F);
+            }
+            if (heldTicks % 20 == 10) {
+                SpellKit.sound(level, target, SoundEvents.CHAIN_HIT, 0.8F, 0.7F);
+            }
+            return true;
+        }
+
+        @Override
+        protected void channelEnd(final ServerLevel level, final Player caster, final CastOrigin origin, final int spellLevel) {
+            UUID id = BOUND.remove(caster.getUUID());
+            if (id == null || !(level.getEntity(id) instanceof LivingEntity target)) {
+                return;
+            }
+            com.aura.lamplight.arcanum.server.StunHandler.release(target, SOURCE);
+            com.aura.lamplight.folio.fx.EntityFx.clear(target, com.aura.lamplight.folio.fx.EntityFx.Kind.CHAINS, SOURCE);
+            Fx fx = Fx.on(level);
+            fx.burst(center(target), Fx.Palette.HOLY.primary(), 0.9F);
+            fx.shockwave(target.position().add(0.0D, 0.1D, 0.0D), Fx.Palette.HOLY.highlight(), 2.2F);
+            SpellKit.sound(level, target, SoundEvents.CHAIN_BREAK, 1.2F, 0.9F);
+            SpellKit.sound(level, target, SoundEvents.BEACON_DEACTIVATE, 0.6F, 1.8F);
+        }
+
+        private static void refreshChains(final LivingEntity target) {
+            com.aura.lamplight.folio.fx.EntityFx.set(target, com.aura.lamplight.folio.fx.EntityFx.Kind.CHAINS, SOURCE, 0xFFFFFFFF, LEASE + 4);
         }
     }
 }

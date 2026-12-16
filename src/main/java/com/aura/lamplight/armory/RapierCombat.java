@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -51,6 +52,10 @@ public final class RapierCombat {
 	public static final double THRUST_REACH_BONUS = 1.0D;
 
 	public static final Identifier THRUST_REACH_ID = Armory.id("rapier_thrust_reach");
+
+	private static final UUID SPECIAL_PARRY_PLAYER = UUID.fromString("653fa16c-ecfb-4e3a-9681-9c057a43766c");
+	private static final SoundEvent SPECIAL_PARRY_SOUND = SoundEvent.createVariableRangeEvent(
+			Identifier.fromNamespaceAndPath("lamplight", "rapier_parry_special"));
 
 	private static final class State {
 		long parryEndsAt = -1L;
@@ -170,8 +175,12 @@ public final class RapierCombat {
 				at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.25D, 0.25D, 0.25D, 0.35D);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 8, 0.2D, 0.2D, 0.2D, 0.4D);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.6F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.9F);
+		if (SPECIAL_PARRY_PLAYER.equals(victim.getUUID())) {
+			level.playSound(null, at.x, at.y, at.z, SPECIAL_PARRY_SOUND, SoundSource.PLAYERS, 1.0F, 1.0F);
+		} else {
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.6F);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.9F);
+		}
 	}
 
 	private static void stagger(ServerPlayer victim, LivingEntity attacker, DamageSource source) {

@@ -18,6 +18,8 @@
     "arcanum.AnvilExtractionMixin",
     "arcanum.ArrowBaseDamageAccessor",
     "arcanum.ArsenalHurtMixin",
+    "arcanum.StunForcesMixin",
+    "arcanum.StunKnockbackMixin",
     "arcanum.ArsenalPlayerMixin",
     "arcanum.ArsenalSwingMixin",
     "arcanum.BorrowedTimeMixin",

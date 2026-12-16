@@ -35,6 +35,7 @@ public final class LightningSpells {
     public static final Spell CHAIN_SURGE = Spells.register(new ChainSurge());
     public static final Spell STORMCALL = Spells.register(new Stormcall());
     public static final Spell STATIC_FIELD = Spells.register(new StaticField());
+    public static final Spell SHOCK = Spells.register(new Shock());
 
     public static void init() {
     }
@@ -425,6 +426,92 @@ public final class LightningSpells {
                     SpellCombat.damage(level, player, other, SpellSchool.LIGHTNING, damage(spellLevel) * 0.8F, shock(spellLevel));
                 }
             }
+        }
+    }
+
+    public static final class Shock extends Spell {
+        static final net.minecraft.resources.Identifier SOURCE = Folio.id("shock");
+        private static final int PHASE = 20;
+        private static final Map<UUID, Integer> RUNS = new HashMap<>();
+        private static int nextRun = 1;
+
+        public Shock() {
+            super(Folio.id("shock"), Component.translatable("spell.lamplight.shock"),
+                SpellSchool.LIGHTNING, 18, 0, 20 * 18, true);
+        }
+
+        @Override public int maxLevel() { return 5; }
+        @Override public int defaultLevel() { return 3; }
+        @Override public CastPose pose() { return CastPose.PALM; }
+        static int duration(final int level) { return tier(level, 20 * 6, 20 * 8, 20 * 10, 20 * 12, 20 * 16); }
+        static double range(final int level) { return tierD(level, 20.0, 22.0, 24.0, 26.0, 30.0); }
+
+        @Override
+        public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
+            int spellLevel = levelOf(sourceItem);
+            LivingEntity target = SpellCombat.aimedEntity(level, caster, range(spellLevel), e -> SpellCombat.canHarm(caster, e));
+            if (target == null) {
+                SpellKit.fail(caster, "shock.no_target");
+                return;
+            }
+            if (!com.aura.lamplight.arcanum.server.StunHandler.canStun(target)) {
+                SpellKit.fail(caster, "shock.immune");
+                return;
+            }
+            final int run = nextRun++;
+            final UUID id = target.getUUID();
+            RUNS.put(id, run);
+            final int total = duration(spellLevel);
+            final int[] age = {0};
+            Fx fx = Fx.on(level);
+            zap(fx, caster.getEyePosition().add(0.0D, -0.3D, 0.0D), center(target), 0.2F);
+            fx.flash(center(target), Fx.Palette.LIGHTNING.highlight(), 3.0F, 5);
+            SpellKit.sound(level, caster, SoundEvents.BEACON_ACTIVATE, 0.8F, 2.0F);
+
+            SpellKit.every(0, () -> {
+                if (!java.util.Objects.equals(RUNS.get(id), run)) {
+                    return false;
+                }
+                if (target.isRemoved() || !target.isAlive() || age[0] >= total) {
+                    RUNS.remove(id);
+                    end(level, target);
+                    return false;
+                }
+                int t = age[0]++;
+                if (t % 10 == 0) {
+                    com.aura.lamplight.folio.fx.SpellOutline.apply(target, SOURCE,
+                        com.aura.lamplight.folio.fx.SpellOutline.SHOCK_BLUE, 30);
+                }
+                boolean stunSecond = (t / PHASE) % 2 == 1;
+                if (t % PHASE == 0 && stunSecond) {
+                    if (com.aura.lamplight.arcanum.server.StunHandler.stun(target, PHASE, SOURCE, true)) {
+                        com.aura.lamplight.folio.fx.EntityFx.set(target, com.aura.lamplight.folio.fx.EntityFx.Kind.WHITEOUT,
+                            SOURCE, 0xFFFFFFFF, PHASE);
+                    }
+                    zap(fx, center(target).add(0.0D, 4.0D, 0.0D), center(target), 0.26F);
+                    fx.burst(center(target), Fx.Palette.LIGHTNING.highlight(), 1.0F);
+                    fx.shockwave(target.position().add(0.0D, 0.1D, 0.0D), Fx.Palette.LIGHTNING.primary(), 2.4F);
+                    SpellKit.sound(level, target, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.9F, 1.7F);
+                    SpellKit.sound(level, target, SoundEvents.TRIDENT_THUNDER.value(), 0.5F, 1.9F);
+                } else if (t % PHASE == 0 && t > 0) {
+                    SpellKit.sound(level, target, SoundEvents.BEACON_DEACTIVATE, 0.4F, 2.0F);
+                }
+                if (t % 4 == 0) {
+                    fx.sparks(center(target), stunSecond ? 4 : 2, 0.35D, Fx.Palette.LIGHTNING.highlight(), 0.07F, 7);
+                    if (level.getRandom().nextInt(stunSecond ? 2 : 5) == 0) {
+                        Vec3 c = center(target);
+                        fx.bolt(c, c.add(Fx.randomDirection(level.getRandom()).scale(0.9D)), Fx.Palette.LIGHTNING.primary(), 0.06F, 3);
+                    }
+                }
+                return true;
+            });
+        }
+
+        private static void end(final ServerLevel level, final LivingEntity target) {
+            com.aura.lamplight.arcanum.server.StunHandler.release(target, SOURCE);
+            com.aura.lamplight.folio.fx.EntityFx.clearAll(target, SOURCE);
+            Fx.on(level).burst(center(target), Fx.Palette.LIGHTNING.primary(), 0.7F);
+            SpellKit.sound(level, target, SoundEvents.BEACON_DEACTIVATE, 0.6F, 2.0F);
         }
     }
 }

@@ -2031,5 +2031,17 @@
   "gui.lamplight.phone.error.rate_limited": "Slow down a little.",
   "gui.lamplight.phone.error.unknown_recipient": "They can't be reached.",
   "gui.lamplight.phone.error.self": "You can't message yourself.",
-  "gui.lamplight.phone.error.unsendable": "Couldn't send that."
+  "gui.lamplight.phone.error.unsendable": "Couldn't send that.",
+  "spell.lamplight.binding": "Binding",
+  "spell.lamplight.binding.desc": "Channel to hold an enemy in place with chains of light.",
+  "message.lamplight.spell.binding.no_target": "Nothing to bind.",
+  "message.lamplight.spell.binding.immune": "That target cannot be bound.",
+  "spell.lamplight.shock": "Shock",
+  "spell.lamplight.shock.desc": "Wreathe an enemy in crackling current. Every other second it seizes up, stunned and blazing white, for as long as the shock lasts.",
+  "message.lamplight.spell.shock.no_target": "Nothing to shock.",
+  "message.lamplight.spell.shock.immune": "That target cannot be stunned.",
+  "spell.lamplight.retribution": "Retribution",
+  "spell.lamplight.retribution.desc": "For 6 seconds, tally the damage you take. Then return it into the next enemy you hit.",
+  "message.lamplight.retribution.stored": "Retribution: %s damage stored",
+  "message.lamplight.retribution.charged": "Retribution charged: %s damage ready"
 }

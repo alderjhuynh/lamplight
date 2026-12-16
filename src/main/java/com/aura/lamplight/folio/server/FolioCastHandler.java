@@ -53,6 +53,12 @@ public final class FolioCastHandler {
 
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(FolioCastHandler::tick);
+        com.aura.lamplight.arcanum.server.StunHandler.onStun(entity -> {
+            if (entity instanceof ServerPlayer stunned && stunned.connection != null) {
+                cancelHold(stunned, true);
+                cancel(stunned, true);
+            }
+        });
         ServerLivingEntityEvents.AFTER_DAMAGE.register(FolioCastHandler::afterDamage);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
             (handler, server) -> {
@@ -98,7 +104,8 @@ public final class FolioCastHandler {
             message(player, Component.literal("Spells cannot be cast here."), ChatFormatting.GRAY);
             return;
         }
-        if (!player.isAlive() || player.isRemoved() || Frozen.is(player)) {
+        if (!player.isAlive() || player.isRemoved() || Frozen.is(player)
+            || com.aura.lamplight.arcanum.server.StunHandler.isStunned(player)) {
             return;
         }
 
@@ -301,7 +308,8 @@ public final class FolioCastHandler {
     }
 
     public static boolean beginScrollHold(final ServerPlayer player, final ChargeSpell spell, final ItemStack scroll) {
-        if (!player.isAlive() || player.isRemoved() || Frozen.is(player)) {
+        if (!player.isAlive() || player.isRemoved() || Frozen.is(player)
+            || com.aura.lamplight.arcanum.server.StunHandler.isStunned(player)) {
             return false;
         }
         UUID uuid = player.getUUID();

@@ -11,6 +11,10 @@ public final class StunClient {
     }
 
     public static void accept(int ticks) {
+        if (ticks <= 0) {
+            remaining = 0;
+            return;
+        }
         remaining = Math.max(remaining, ticks);
     }
 

@@ -17,6 +17,8 @@ public final class Spells {
     public static final Spell TELEPORT = register(new TeleportSpell());
 
     public static final Spell FIREBALL = register(new FireballSpell());
+    public static final Spell RIFT = register(new RiftSpell());
+
     public static final Spell FLAME_STRIKE = register(new FlameStrikeSpell());
 
     public static final Spell GALEFIST = register(new GalefistSpell());

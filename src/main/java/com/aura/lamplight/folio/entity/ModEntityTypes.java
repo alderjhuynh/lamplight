@@ -25,6 +25,17 @@ public final class ModEntityTypes {
             .updateInterval(1)
     );
 
+    public static final EntityType<RiftEntity> RIFT = register(
+        "rift",
+        EntityType.Builder.<RiftEntity>of(RiftEntity::new, MobCategory.MISC)
+            .noLootTable()
+            .noSave()
+            .fireImmune()
+            .sized(0.7F, 0.7F)
+            .clientTrackingRange(8)
+            .updateInterval(1)
+    );
+
     public static final EntityType<BloodThrallEntity> BLOOD_THRALL = register(
         "blood_thrall",
         EntityType.Builder.<BloodThrallEntity>of(BloodThrallEntity::new, MobCategory.MONSTER)

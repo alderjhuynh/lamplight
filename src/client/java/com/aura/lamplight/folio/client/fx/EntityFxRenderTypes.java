@@ -32,6 +32,23 @@ public final class EntityFxRenderTypes {
         });
     }
 
+    private static RenderPipeline quarryPipeline;
+    private static final Map<Identifier, RenderType> QUARRY = new HashMap<>();
+
+    public static RenderType quarry(final Identifier texture) {
+        return QUARRY.computeIfAbsent(texture, t -> {
+            if (quarryPipeline == null) {
+                quarryPipeline = build("bloodhound_mark");
+            }
+            RenderSetup setup = RenderSetup.builder(quarryPipeline)
+                .withTexture("Sampler0", t)
+                .useLightmap()
+                .useOverlay()
+                .createRenderSetup();
+            return RenderType.create(Folio.id("bloodhound_mark") + "_" + t, setup);
+        });
+    }
+
     private static RenderPipeline build(final String name) {
         try {
             Field f = RenderPipelines.class.getDeclaredField("ENTITY_SNIPPET");

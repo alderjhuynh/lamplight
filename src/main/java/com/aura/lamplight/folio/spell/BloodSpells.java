@@ -43,6 +43,7 @@ public final class BloodSpells {
     public static final Spell CRIMSON_HARVEST = Spells.register(new CrimsonHarvest());
     public static final Spell VEIN_BURST = Spells.register(new VeinBurst());
     public static final Spell RETRIBUTION = Spells.register(new Retribution());
+    public static final Spell BLOODHOUND = Spells.register(new BloodhoundSpell());
 
     public static void init() {
     }
@@ -53,6 +54,7 @@ public final class BloodSpells {
     private static final int DEEP = Fx.Palette.BLOOD.deep();
 
     public static void registerHooks() {
+        BloodhoundSpell.registerHooks();
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.getPlayer().getUUID();
             LINKS.remove(id);

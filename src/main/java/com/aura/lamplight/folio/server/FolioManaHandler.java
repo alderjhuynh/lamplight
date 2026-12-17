@@ -29,6 +29,8 @@ public final class FolioManaHandler {
     private static final double IN_COMBAT_REGEN = 0.06D;
     private static final long COMBAT_MEMORY_TICKS = 100L;
 
+    private static final Holder<Attribute> MANA_REGEN = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MANA_REGEN);
+
     private static final Map<UUID, Long> LAST_COMBAT = new HashMap<>();
     private static final Map<UUID, Double> REGEN_ACCUMULATOR = new HashMap<>();
 
@@ -141,6 +143,10 @@ public final class FolioManaHandler {
             boolean inCombat = last != null && now - last < COMBAT_MEMORY_TICKS;
             double rate = FolioHooks.mana().regenRate(player, inCombat,
                 inCombat ? IN_COMBAT_REGEN : OUT_OF_COMBAT_REGEN, OUT_OF_COMBAT_REGEN);
+            AttributeInstance regen = player.getAttribute(MANA_REGEN);
+            if (regen != null) {
+                rate *= regen.getValue();
+            }
             if (mana.getValue() < maxValue) {
                 UUID id = player.getUUID();
                 double accumulated = REGEN_ACCUMULATOR.getOrDefault(id, 0.0D) + rate;

@@ -1,11 +1,12 @@
 {
-    "values": [
-        "lamplight:wooden_dagger",
-        "lamplight:stone_dagger",
-        "lamplight:copper_dagger",
-        "lamplight:iron_dagger",
-        "lamplight:golden_dagger",
-        "lamplight:diamond_dagger",
-        "lamplight:netherite_dagger"
-    ]
+  "values": [
+    "lamplight:wooden_dagger",
+    "lamplight:stone_dagger",
+    "lamplight:copper_dagger",
+    "lamplight:iron_dagger",
+    "lamplight:golden_dagger",
+    "lamplight:diamond_dagger",
+    "lamplight:netherite_dagger",
+    "lamplight:rose_gold_dagger"
+  ]
 }

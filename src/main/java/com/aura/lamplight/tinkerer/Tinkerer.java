@@ -30,6 +30,7 @@ public class Tinkerer implements ModInitializer {
 		ModBlocks.register();
 		ModMenus.register();
 		ModItems.register();
+		RoseGoldGear.register();
 		TinkererSounds.register();
 		JewelingSetPatternPayload.initialize();
 		JewelingPatternAppliedPayload.initialize();

@@ -1,5 +1,6 @@
 package com.aura.lamplight.armory;
 
+import com.aura.lamplight.tinkerer.RoseGoldMaterials;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.minecraft.core.Registry;
@@ -165,7 +166,7 @@ public final class ModItems {
 			BuiltInRegistries.ITEM,
 			COPPER_GREATSWORD_KEY,
 			new GreatswordItem(ToolMaterial.COPPER, 4.0F, -3.3F, new Item.Properties().setId(COPPER_GREATSWORD_KEY)));
-
+        // Flame Strike deals indirect magic with the caster as both direct and causing entity.
 	public static final ResourceKey<Item> IRON_GREATSWORD_KEY =
 			ResourceKey.create(Registries.ITEM, Armory.id("iron_greatsword"));
 	public static final Item IRON_GREATSWORD = Registry.register(
@@ -355,6 +356,46 @@ public final class ModItems {
 			new RapierItem(ToolMaterial.NETHERITE, RAPIER_DAMAGE, RAPIER_SPEED,
 					new Item.Properties().fireResistant().setId(NETHERITE_RAPIER_KEY)));
 
+	public static final ResourceKey<Item> ROSE_GOLD_DAGGER_KEY =
+			ResourceKey.create(Registries.ITEM, Armory.id("rose_gold_dagger"));
+	public static final Item ROSE_GOLD_DAGGER = Registry.register(
+			BuiltInRegistries.ITEM,
+			ROSE_GOLD_DAGGER_KEY,
+			new DaggerItem(RoseGoldMaterials.TOOL, 1.0F, -2.0F,
+					new Item.Properties().setId(ROSE_GOLD_DAGGER_KEY)));
+
+	public static final ResourceKey<Item> ROSE_GOLD_GREATSWORD_KEY =
+			ResourceKey.create(Registries.ITEM, Armory.id("rose_gold_greatsword"));
+	public static final Item ROSE_GOLD_GREATSWORD = Registry.register(
+			BuiltInRegistries.ITEM,
+			ROSE_GOLD_GREATSWORD_KEY,
+			new GreatswordItem(RoseGoldMaterials.TOOL, 4.0F, -3.3F,
+					new Item.Properties().setId(ROSE_GOLD_GREATSWORD_KEY)));
+
+	public static final ResourceKey<Item> ROSE_GOLD_SCYTHE_KEY =
+			ResourceKey.create(Registries.ITEM, Armory.id("rose_gold_scythe"));
+	public static final Item ROSE_GOLD_SCYTHE = Registry.register(
+			BuiltInRegistries.ITEM,
+			ROSE_GOLD_SCYTHE_KEY,
+			new ScytheItem(RoseGoldMaterials.TOOL, 4.0F, -3.0F,
+					new Item.Properties().setId(ROSE_GOLD_SCYTHE_KEY)));
+
+	public static final ResourceKey<Item> ROSE_GOLD_CHAKRAM_KEY =
+			ResourceKey.create(Registries.ITEM, Armory.id("rose_gold_chakram"));
+	public static final Item ROSE_GOLD_CHAKRAM = Registry.register(
+			BuiltInRegistries.ITEM,
+			ROSE_GOLD_CHAKRAM_KEY,
+			new ChakramItem(RoseGoldMaterials.TOOL, CHAKRAM_DAMAGE, CHAKRAM_SPEED,
+					new Item.Properties().setId(ROSE_GOLD_CHAKRAM_KEY)));
+
+	public static final ResourceKey<Item> ROSE_GOLD_RAPIER_KEY =
+			ResourceKey.create(Registries.ITEM, Armory.id("rose_gold_rapier"));
+	public static final Item ROSE_GOLD_RAPIER = Registry.register(
+			BuiltInRegistries.ITEM,
+			ROSE_GOLD_RAPIER_KEY,
+			new RapierItem(RoseGoldMaterials.TOOL, RAPIER_DAMAGE, RAPIER_SPEED,
+					new Item.Properties().setId(ROSE_GOLD_RAPIER_KEY)));
+
 	public static final ResourceKey<CreativeModeTab> COMBAT_TAB =
 			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("combat"));
 
@@ -362,28 +403,28 @@ public final class ModItems {
 		DefaultItemComponentEvents.MODIFY.register(context -> {
 			for (Item dagger : new Item[] {
 					WOODEN_DAGGER, STONE_DAGGER, COPPER_DAGGER, IRON_DAGGER,
-					GOLDEN_DAGGER, DIAMOND_DAGGER, NETHERITE_DAGGER }) {
+					GOLDEN_DAGGER, ROSE_GOLD_DAGGER, DIAMOND_DAGGER, NETHERITE_DAGGER }) {
 				addDualWielded(context, dagger);
 			}
 			for (Item scythe : new Item[] {
 					WOODEN_SCYTHE, STONE_SCYTHE, COPPER_SCYTHE, IRON_SCYTHE,
-					GOLDEN_SCYTHE, DIAMOND_SCYTHE, NETHERITE_SCYTHE }) {
+					GOLDEN_SCYTHE, ROSE_GOLD_SCYTHE, DIAMOND_SCYTHE, NETHERITE_SCYTHE }) {
 				addScytheAttributes(context, scythe);
 			}
 			for (Item rapier : new Item[] {
 					WOODEN_RAPIER, STONE_RAPIER, COPPER_RAPIER, IRON_RAPIER,
-					GOLDEN_RAPIER, DIAMOND_RAPIER, NETHERITE_RAPIER }) {
+					GOLDEN_RAPIER, ROSE_GOLD_RAPIER, DIAMOND_RAPIER, NETHERITE_RAPIER }) {
 				addRapierAttributes(context, rapier);
 			}
 			for (Item item : new Item[] {
 					WOODEN_GREATSWORD, STONE_GREATSWORD, COPPER_GREATSWORD, IRON_GREATSWORD,
-					GOLDEN_GREATSWORD, DIAMOND_GREATSWORD, NETHERITE_GREATSWORD,
+					GOLDEN_GREATSWORD, ROSE_GOLD_GREATSWORD, DIAMOND_GREATSWORD, NETHERITE_GREATSWORD,
 					Items.BOW, Items.CROSSBOW, Items.MACE }) {
 				addTwoHanded(context, item);
 			}
 			for (Item greatsword : new Item[] {
 					WOODEN_GREATSWORD, STONE_GREATSWORD, COPPER_GREATSWORD, IRON_GREATSWORD,
-					GOLDEN_GREATSWORD, DIAMOND_GREATSWORD, NETHERITE_GREATSWORD }) {
+					GOLDEN_GREATSWORD, ROSE_GOLD_GREATSWORD, DIAMOND_GREATSWORD, NETHERITE_GREATSWORD }) {
 				addGreatswordBlocking(context, greatsword);
 			}
 		});
@@ -394,6 +435,7 @@ public final class ModItems {
 			output.accept(COPPER_GREATSWORD);
 			output.accept(IRON_GREATSWORD);
 			output.accept(GOLDEN_GREATSWORD);
+			output.accept(ROSE_GOLD_GREATSWORD);
 			output.accept(DIAMOND_GREATSWORD);
 			output.accept(NETHERITE_GREATSWORD);
 			output.accept(WOODEN_RAPIER);
@@ -401,6 +443,7 @@ public final class ModItems {
 			output.accept(COPPER_RAPIER);
 			output.accept(IRON_RAPIER);
 			output.accept(GOLDEN_RAPIER);
+			output.accept(ROSE_GOLD_RAPIER);
 			output.accept(DIAMOND_RAPIER);
 			output.accept(NETHERITE_RAPIER);
 			output.accept(WOODEN_SCYTHE);
@@ -408,6 +451,7 @@ public final class ModItems {
 			output.accept(COPPER_SCYTHE);
 			output.accept(IRON_SCYTHE);
 			output.accept(GOLDEN_SCYTHE);
+			output.accept(ROSE_GOLD_SCYTHE);
 			output.accept(DIAMOND_SCYTHE);
 			output.accept(NETHERITE_SCYTHE);
 			output.accept(WOODEN_DAGGER);
@@ -415,6 +459,7 @@ public final class ModItems {
 			output.accept(COPPER_DAGGER);
 			output.accept(IRON_DAGGER);
 			output.accept(GOLDEN_DAGGER);
+			output.accept(ROSE_GOLD_DAGGER);
 			output.accept(DIAMOND_DAGGER);
 			output.accept(NETHERITE_DAGGER);
 			output.accept(WOODEN_CHAKRAM);
@@ -422,6 +467,7 @@ public final class ModItems {
 			output.accept(COPPER_CHAKRAM);
 			output.accept(IRON_CHAKRAM);
 			output.accept(GOLDEN_CHAKRAM);
+			output.accept(ROSE_GOLD_CHAKRAM);
 			output.accept(DIAMOND_CHAKRAM);
 			output.accept(NETHERITE_CHAKRAM);
 		});

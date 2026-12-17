@@ -1,11 +1,12 @@
 {
-    "values": [
-        "lamplight:wooden_greatsword",
-        "lamplight:stone_greatsword",
-        "lamplight:copper_greatsword",
-        "lamplight:iron_greatsword",
-        "lamplight:golden_greatsword",
-        "lamplight:diamond_greatsword",
-        "lamplight:netherite_greatsword"
-    ]
+  "values": [
+    "lamplight:wooden_greatsword",
+    "lamplight:stone_greatsword",
+    "lamplight:copper_greatsword",
+    "lamplight:iron_greatsword",
+    "lamplight:golden_greatsword",
+    "lamplight:diamond_greatsword",
+    "lamplight:netherite_greatsword",
+    "lamplight:rose_gold_greatsword"
+  ]
 }

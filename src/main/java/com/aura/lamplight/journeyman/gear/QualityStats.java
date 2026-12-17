@@ -30,6 +30,7 @@ public final class QualityStats {
 
 	private static final Map<Item, Optional<Baseline>> NEXT_CACHE = new ConcurrentHashMap<>();
 	private static final Map<String, String> NEXT_MATERIAL = Map.of(
+		"rose_gold", "diamond",
 		"wooden", "stone", "stone", "iron", "golden", "iron", "copper", "iron",
 		"leather", "chainmail", "chainmail", "iron", "iron", "diamond", "diamond", "netherite");
 
@@ -166,7 +167,8 @@ public final class QualityStats {
 	private static Optional<Baseline> computeNext(final Item item) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(item);
 		String path = id.getPath();
-		int underscore = path.indexOf('_');
+		// "rose_gold" is the one material name that itself contains an underscore.
+		int underscore = path.startsWith("rose_gold_") ? "rose_gold".length() : path.indexOf('_');
 		if (underscore <= 0) {
 			return Optional.empty();
 		}

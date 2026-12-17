@@ -222,6 +222,36 @@
           }
         ]
       }
+    },
+    "rose_gold_greatsword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:rose_gold_greatsword"
+          }
+        ]
+      }
+    },
+    "rose_gold_scythe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:rose_gold_scythe"
+          }
+        ]
+      }
+    },
+    "rose_gold_dagger": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "lamplight:rose_gold_dagger"
+          }
+        ]
+      }
     }
   },
   "rewards": {

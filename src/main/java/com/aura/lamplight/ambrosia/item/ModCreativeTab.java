@@ -18,7 +18,7 @@ public final class ModCreativeTab {
 
     private static final net.minecraft.world.item.Item[] KNIVES = {
             ModItems.WOODEN_KNIFE, ModItems.STONE_KNIFE, ModItems.COPPER_KNIFE, ModItems.IRON_KNIFE,
-            ModItems.GOLDEN_KNIFE, ModItems.DIAMOND_KNIFE, ModItems.NETHERITE_KNIFE,
+            ModItems.GOLDEN_KNIFE, ModItems.ROSE_GOLD_KNIFE, ModItems.DIAMOND_KNIFE, ModItems.NETHERITE_KNIFE,
     };
 
     public static final CreativeModeTab AMBROSIA_TAB = FabricCreativeModeTab.builder()

@@ -41,6 +41,7 @@ public final class ModItems {
     public static final Item COPPER_KNIFE = knife("copper_knife", net.minecraft.world.item.ToolMaterial.COPPER);
     public static final Item IRON_KNIFE = knife("iron_knife", net.minecraft.world.item.ToolMaterial.IRON);
     public static final Item GOLDEN_KNIFE = knife("golden_knife", net.minecraft.world.item.ToolMaterial.GOLD);
+    public static final Item ROSE_GOLD_KNIFE = knife("rose_gold_knife", com.aura.lamplight.tinkerer.RoseGoldMaterials.TOOL);
     public static final Item DIAMOND_KNIFE = knife("diamond_knife", net.minecraft.world.item.ToolMaterial.DIAMOND);
     public static final Item NETHERITE_KNIFE = knife("netherite_knife", net.minecraft.world.item.ToolMaterial.NETHERITE);
 
@@ -203,7 +204,7 @@ public final class ModItems {
     public static boolean isKnife(net.minecraft.world.item.ItemStack stack) {
         var item = stack.getItem();
         return item == WOODEN_KNIFE || item == STONE_KNIFE || item == COPPER_KNIFE || item == IRON_KNIFE
-                || item == GOLDEN_KNIFE || item == DIAMOND_KNIFE || item == NETHERITE_KNIFE;
+                || item == GOLDEN_KNIFE || item == ROSE_GOLD_KNIFE || item == DIAMOND_KNIFE || item == NETHERITE_KNIFE;
     }
 
     public static boolean isWine(net.minecraft.world.item.ItemStack stack) {

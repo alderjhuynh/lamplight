@@ -1,12 +1,13 @@
 {
-    "values": [
-        "chainmail_helmet",
-        "iron_helmet",
-        "golden_helmet",
-        "copper_helmet",
-        "diamond_helmet",
-        "leather_helmet",
-        "netherite_helmet",
-        "turtle_helmet"
-    ]
+  "values": [
+    "chainmail_helmet",
+    "iron_helmet",
+    "golden_helmet",
+    "copper_helmet",
+    "diamond_helmet",
+    "leather_helmet",
+    "netherite_helmet",
+    "turtle_helmet",
+    "lamplight:rose_gold_helmet"
+  ]
 }

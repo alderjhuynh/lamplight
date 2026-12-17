@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "lamplight:rose_gold"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "lamplight:rose_gold"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "lamplight:rose_gold"
+      }
+    ]
+  }
+}

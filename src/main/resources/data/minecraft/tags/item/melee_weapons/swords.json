@@ -1,11 +1,12 @@
 {
-    "values": [
-        "stone_sword",
-        "wooden_sword",
-        "iron_sword",
-        "golden_sword",
-        "copper_sword",
-        "diamond_sword",
-        "netherite_sword"
-    ]
+  "values": [
+    "stone_sword",
+    "wooden_sword",
+    "iron_sword",
+    "golden_sword",
+    "copper_sword",
+    "diamond_sword",
+    "netherite_sword",
+    "lamplight:rose_gold_sword"
+  ]
 }

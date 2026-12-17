@@ -18,6 +18,8 @@ public abstract class PlayerCharmAttributesMixin {
 			final AttributeSupplier.Builder original) {
 		return CharmSlotKinds.addToPlayerAttributes(original)
 				.add(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MANA), 0.0D)
-				.add(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MAX_MANA), 50.0D);
+				.add(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MAX_MANA), 50.0D)
+				.add(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MANA_REGEN), 1.0D)
+				.add(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.SPELL_DAMAGE), 1.0D);
 	}
 }

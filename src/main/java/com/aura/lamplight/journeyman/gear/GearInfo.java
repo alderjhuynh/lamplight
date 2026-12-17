@@ -25,12 +25,21 @@ public final class GearInfo {
 	public static final TagKey<Item> HEAVY_WEAPONS = TagKey.create(Registries.ITEM, Journeyman.id("journeyman/heavy_weapons"));
 	public static final TagKey<Item> LIGHT_WEAPONS = TagKey.create(Registries.ITEM, Journeyman.id("journeyman/light_weapons"));
 
-	private static final Map<String, Integer> TIER = Map.of(
-		"wooden", 0, "leather", 0, "stone", 1, "golden", 1, "copper", 1, "turtle", 1,
-		"chainmail", 2, "iron", 3, "diamond", 4, "netherite", 5);
+	private static final Map<String, Integer> TIER = Map.ofEntries(
+		Map.entry("wooden", 0),
+		Map.entry("leather", 0),
+		Map.entry("stone", 1),
+		Map.entry("golden", 1),
+		Map.entry("copper", 1),
+		Map.entry("turtle", 1),
+		Map.entry("chainmail", 2),
+		Map.entry("iron", 3),
+		Map.entry("diamond", 4),
+		Map.entry("netherite", 5),
+		Map.entry("rose_gold", 3));
 	private static final Map<String, Double> ARMOR_WEIGHT = Map.of(
 		"leather", 1.0, "turtle", 1.5, "golden", 1.8, "copper", 2.0, "chainmail", 2.2,
-		"diamond", 2.6, "iron", 3.6, "netherite", 5.0);
+		"diamond", 2.6, "iron", 3.6, "netherite", 5.0, "rose_gold", 2.2);
 
 	private GearInfo() {
 	}
@@ -119,6 +128,9 @@ public final class GearInfo {
 
 	public static @Nullable String material(final Identifier id) {
 		String path = id.getPath();
+		if (path.startsWith("rose_gold_")) {
+			return "rose_gold";
+		}
 		int underscore = path.indexOf('_');
 		if (underscore <= 0) {
 			return null;

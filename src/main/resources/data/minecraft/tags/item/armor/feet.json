@@ -1,11 +1,12 @@
 {
-    "values": [
-        "chainmail_boots",
-        "iron_boots",
-        "golden_boots",
-        "copper_boots",
-        "diamond_boots",
-        "leather_boots",
-        "netherite_boots"
-    ]
+  "values": [
+    "chainmail_boots",
+    "iron_boots",
+    "golden_boots",
+    "copper_boots",
+    "diamond_boots",
+    "leather_boots",
+    "netherite_boots",
+    "lamplight:rose_gold_boots"
+  ]
 }

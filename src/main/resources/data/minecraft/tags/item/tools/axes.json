@@ -1,11 +1,12 @@
 {
-    "values": [
-        "stone_axe",
-        "wooden_axe",
-        "iron_axe",
-        "golden_axe",
-        "copper_axe",
-        "diamond_axe",
-        "netherite_axe"
-    ]
+  "values": [
+    "stone_axe",
+    "wooden_axe",
+    "iron_axe",
+    "golden_axe",
+    "copper_axe",
+    "diamond_axe",
+    "netherite_axe",
+    "lamplight:rose_gold_axe"
+  ]
 }

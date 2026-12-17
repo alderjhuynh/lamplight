@@ -1,5 +1,6 @@
 package com.aura.lamplight.mixin.journeyman;
 
+import com.aura.lamplight.folio.server.SpellPower;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.combat.DamageModifiers;
 import com.aura.lamplight.journeyman.stats.PotionDrinkContext;
@@ -23,7 +24,7 @@ public abstract class LivingEntityJourneymanMixin {
 	private boolean lamplight$journeymanHurt(final ServerLevel level, final DamageSource source, final float amount,
 		final Operation<Boolean> original) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		float adjusted = DamageModifiers.modify(level, self, source, amount);
+		float adjusted = DamageModifiers.modify(level, self, source, SpellPower.apply(self, source, amount));
 		if (adjusted == DamageModifiers.CANCEL) {
 			return false;
 		}

@@ -23,7 +23,6 @@ public class SpellWheelScreen extends Screen {
     private static final Identifier SLOT_TEXTURE = Folio.id("textures/gui/spell_wheel_slot.png");
     private static final Identifier SLOT_SELECTED_TEXTURE = Folio.id("textures/gui/spell_wheel_slot_selected.png");
     private static final Identifier SLOT_HOVERED_TEXTURE = Folio.id("textures/gui/spell_wheel_slot_hovered.png");
-    private static final Identifier COOLDOWN_TEXTURE = Folio.id("textures/gui/spell_wheel_cooldown.png");
 
     private int localSelected;
     private int lastHovered = -1;
@@ -79,11 +78,9 @@ public class SpellWheelScreen extends Screen {
                 }
             }
 
+            SpellCooldownOverlay.draw(g, ids.get(i), x - 8, y - 8, 16);
             int cooldown = SpellbookClientState.cooldown(ids.get(i));
             if (cooldown > 0) {
-                g.blit(RenderPipelines.GUI_TEXTURED, COOLDOWN_TEXTURE,
-                    x - TILE / 2, y - TILE / 2, 0.0F, 0.0F,
-                    TILE, TILE, SLOT_TEXTURE_SIZE, SLOT_TEXTURE_SIZE);
                 g.centeredText(this.font,
                     Component.literal(String.valueOf((cooldown + 19) / 20)), x, y - 4, 0xFFFFFFFF);
             }

@@ -4,9 +4,9 @@ import com.aura.lamplight.folio.item.ModItems;
 import com.aura.lamplight.folio.item.ScrollItem;
 import com.aura.lamplight.folio.spell.Spell;
 import com.aura.lamplight.folio.spell.SpellSchool;
-import com.aura.lamplight.folio.spell.SpellType;
 import com.aura.lamplight.folio.spell.Spells;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -58,17 +58,19 @@ public final class SpellwritingRoller {
         return Mth.clamp(1 + (int) (fraction * max), 1, max);
     }
 
-    public static @Nullable Roll roll(final int seed, final int slot, final int cost) {
+    public static List<List<Spell>> poolsBySchool(final Collection<? extends Spell> spells) {
         EnumMap<SpellSchool, List<Spell>> bySchool = new EnumMap<>(SpellSchool.class);
-        for (Spell spell : Spells.all()) {
-            if (spell.type() != SpellType.MULTICAST) {
-                bySchool.computeIfAbsent(spell.school(), k -> new ArrayList<>()).add(spell);
-            }
+        for (Spell spell : spells) {
+            bySchool.computeIfAbsent(spell.school(), k -> new ArrayList<>()).add(spell);
         }
-        if (bySchool.isEmpty()) {
+        return new ArrayList<>(bySchool.values());
+    }
+
+    public static @Nullable Roll roll(final int seed, final int slot, final int cost) {
+        List<List<Spell>> schools = poolsBySchool(Spells.all());
+        if (schools.isEmpty()) {
             return null;
         }
-        List<List<Spell>> schools = new ArrayList<>(bySchool.values());
         RandomSource random = RandomSource.create(((long) seed + slot * 0x9E3779B97F4A7C15L) ^ SALT);
         List<Spell> pool = schools.get(random.nextInt(schools.size()));
         Spell spell = pool.get(random.nextInt(pool.size()));

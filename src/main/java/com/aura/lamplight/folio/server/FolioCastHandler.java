@@ -49,7 +49,7 @@ public final class FolioCastHandler {
     private static final Map<UUID, Casting> CASTING = new HashMap<>();
     private static final Map<UUID, Holding> HOLDING = new HashMap<>();
     private static final Map<UUID, MultiCasting> MULTICAST = new HashMap<>();
-    private static final Map<UUID, Map<Identifier, Long>> COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Map<Identifier, Cooldown>> COOLDOWNS = new HashMap<>();
 
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(FolioCastHandler::tick);
@@ -281,27 +281,29 @@ public final class FolioCastHandler {
                 return;
             }
             COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>())
-                .put(spell.id(), now + cooldown);
+                .put(spell.id(), new Cooldown(now + cooldown, cooldown));
             ServerPlayNetworking.send(player,
-                new SpellCooldownPayload(spell.id().toString(), cooldown));
+                new SpellCooldownPayload(spell.id().toString(), cooldown, cooldown));
         }
     }
 
     public static int reduceCooldowns(final ServerPlayer player, final com.aura.lamplight.folio.spell.SpellSchool school, final int ticks) {
-        Map<Identifier, Long> cooldowns = COOLDOWNS.get(player.getUUID());
+        Map<Identifier, Cooldown> cooldowns = COOLDOWNS.get(player.getUUID());
         if (cooldowns == null) {
             return 0;
         }
         long now = player.level().getGameTime();
         int changed = 0;
-        for (Map.Entry<Identifier, Long> entry : cooldowns.entrySet()) {
+        for (Map.Entry<Identifier, Cooldown> entry : cooldowns.entrySet()) {
             Spell spell = com.aura.lamplight.folio.spell.Spells.byId(entry.getKey());
-            if (spell == null || spell.school() != school || entry.getValue() <= now) {
+            Cooldown current = entry.getValue();
+            if (spell == null || spell.school() != school || current.end() <= now) {
                 continue;
             }
-            long end = Math.max(now, entry.getValue() - ticks);
-            entry.setValue(end);
-            ServerPlayNetworking.send(player, new SpellCooldownPayload(entry.getKey().toString(), (int) (end - now)));
+            long end = Math.max(now, current.end() - ticks);
+            entry.setValue(new Cooldown(end, current.total()));
+            ServerPlayNetworking.send(player,
+                new SpellCooldownPayload(entry.getKey().toString(), (int) (end - now), current.total()));
             changed++;
         }
         return changed;
@@ -466,15 +468,15 @@ public final class FolioCastHandler {
     }
 
     private static long remainingCooldown(final UUID uuid, final Identifier spellId, final long now) {
-        Map<Identifier, Long> cooldowns = COOLDOWNS.get(uuid);
+        Map<Identifier, Cooldown> cooldowns = COOLDOWNS.get(uuid);
         if (cooldowns == null) {
             return 0L;
         }
-        Long end = cooldowns.get(spellId);
-        if (end == null) {
+        Cooldown cooldown = cooldowns.get(spellId);
+        if (cooldown == null) {
             return 0L;
         }
-        long remaining = end - now;
+        long remaining = cooldown.end() - now;
         if (remaining <= 0L) {
             cooldowns.remove(spellId);
             return 0L;
@@ -517,6 +519,8 @@ public final class FolioCastHandler {
     private static void message(final ServerPlayer player, final Component text, final ChatFormatting color) {
         player.sendSystemMessage(text.copy().withStyle(color), true);
     }
+
+    private record Cooldown(long end, int total) {}
 
     private static final class Holding {
         final ChargeSpell spell;

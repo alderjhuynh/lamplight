@@ -37,6 +37,8 @@ public class FolioClient implements ClientModInitializer {
 		com.aura.lamplight.folio.client.fx.FxLayers.init();
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
 			com.aura.lamplight.folio.Folio.id("dragonblade_vignette"), new DragonbladeVignette());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
+			com.aura.lamplight.folio.Folio.id("spellbook_hud"), new SpellbookHud());
 
 		MenuScreens.register(FolioMenus.SPELLBOOK, SpellbookScreen::new);
 		FolioKeys.initialize();

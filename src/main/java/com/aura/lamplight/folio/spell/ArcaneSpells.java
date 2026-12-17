@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 public final class ArcaneSpells {
@@ -38,6 +39,7 @@ public final class ArcaneSpells {
     public static final Spell ECHO_EDGE = Spells.register(new EchoEdge());
     public static final Spell WAYMARK = Spells.register(new Waymark());
     public static final Spell NULLIFY = Spells.register(new Nullify());
+    public static final Spell RECALL = Spells.register(new Recall());
 
     public static void init() {
     }
@@ -325,6 +327,52 @@ public final class ArcaneSpells {
                 return true;
             }
             return false;
+        }
+    }
+
+    public static final class Recall extends Spell {
+        public static final int CAST_TICKS = 20 * 5;
+        public static final int COOLDOWN_TICKS = 20 * 120;
+
+        public Recall() {
+            super(Folio.id("recall"), Component.translatable("spell.lamplight.recall"),
+                SpellSchool.ARCANE, 25, CAST_TICKS, COOLDOWN_TICKS, true);
+        }
+
+        @Override public CastPose pose() { return CastPose.SIGIL; }
+
+        @Override
+        public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
+            if (!(caster instanceof ServerPlayer player)) {
+                return;
+            }
+            burst(level, player.position(), 3.5F, 10, 30.0F, 1.4F);
+
+            TeleportTransition destination = player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
+            if (player.teleport(destination) == null) {
+                SpellKit.fail(caster, "recall.failed");
+                return;
+            }
+
+            ServerLevel arrivalLevel = player.level();
+            burst(arrivalLevel, player.position(), 4.0F, 12, -30.0F, 0.8F);
+            SpellKit.sound(arrivalLevel, player.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.3F, 1.5F);
+        }
+
+        private static void burst(
+            final ServerLevel at,
+            final Vec3 pos,
+            final float pillarHeight,
+            final int pillarLife,
+            final float pillarSpin,
+            final float pitch
+        ) {
+            Fx fx = Fx.on(at);
+            fx.burst(pos.add(0.0D, 1.0D, 0.0D), Fx.Palette.ARCANE.primary(), 1.5F);
+            fx.glyph(FxSprite.GLYPH_ARCANE, pos.add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.ARCANE.primary(), 1.9F, 20);
+            fx.shockwave(pos.add(0.0D, 0.1D, 0.0D), Fx.Palette.ARCANE.deep(), 3.0F);
+            HullFx.pillar(at, pos, pillarHeight, 0.4F, 0xFFFFFF, 0xB66DFF, pillarLife, pillarSpin);
+            SpellKit.sound(at, pos, SoundEvents.ENDERMAN_TELEPORT, 1.0F, pitch);
         }
     }
 }

@@ -3,8 +3,18 @@ package com.aura.lamplight.folio;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.aura.lamplight.folio.spell.MultiCastSpell;
+import com.aura.lamplight.folio.spell.Spell;
+import com.aura.lamplight.folio.spell.SpellSchool;
+import com.aura.lamplight.folio.spell.SpellType;
 import com.aura.lamplight.folio.spellwriting.SpellwritingRoller;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Test;
 
 public final class SpellwritingRollerTest {
@@ -58,5 +68,40 @@ public final class SpellwritingRollerTest {
         for (int slot = 0; slot < 3; slot++) {
             assertEquals(SpellwritingRoller.cost(a, slot, 9), SpellwritingRoller.cost(b, slot, 9));
         }
+    }
+
+    @Test
+    void multicastSpellsAreRollable() {
+        Spell normal = normalSpell("test_normal", SpellSchool.ARCANE);
+        Spell arcaneMulti = multicastSpell("test_arcane_multi", SpellSchool.ARCANE);
+        Spell bloodMulti = multicastSpell("test_blood_multi", SpellSchool.BLOOD);
+        assertEquals(SpellType.MULTICAST, arcaneMulti.type());
+
+        List<List<Spell>> pools = SpellwritingRoller.poolsBySchool(List.of(normal, arcaneMulti, bloodMulti));
+
+        assertEquals(2, pools.size(), "one pool per school");
+        assertEquals(List.of(normal, arcaneMulti), pools.get(0));
+        assertEquals(List.of(bloodMulti), pools.get(1), "a school with only multi-cast spells is still rollable");
+    }
+
+    @Test
+    void noSpellsMeansNoPools() {
+        assertTrue(SpellwritingRoller.poolsBySchool(List.of()).isEmpty());
+    }
+
+    private static Spell normalSpell(final String path, final SpellSchool school) {
+        return new Spell(Identifier.fromNamespaceAndPath("lamplight", path), Component.literal(path), school) {
+            @Override
+            public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {}
+        };
+    }
+
+    private static Spell multicastSpell(final String path, final SpellSchool school) {
+        return new MultiCastSpell(
+            Identifier.fromNamespaceAndPath("lamplight", path), Component.literal(path), school, 10, 100, false, 2, 60
+        ) {
+            @Override
+            public void castAt(final ServerLevel level, final Player caster, final ItemStack sourceItem, final int castIndex) {}
+        };
     }
 }

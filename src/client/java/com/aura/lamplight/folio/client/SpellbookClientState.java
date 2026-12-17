@@ -12,6 +12,7 @@ import com.aura.lamplight.folio.spell.Spells;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public final class SpellbookClientState {
     private static boolean holdingCast = false;
 
     private static final Map<Identifier, Integer> COOLDOWNS = new HashMap<>();
+    private static final Map<Identifier, Integer> COOLDOWN_TOTALS = new HashMap<>();
     private static int lastSentSelection = Integer.MIN_VALUE;
    private static int pendingSelection = Integer.MIN_VALUE;
 
@@ -154,6 +156,15 @@ public final class SpellbookClientState {
         return COOLDOWNS.getOrDefault(spellId, 0);
     }
 
+    public static float cooldownFraction(final Identifier spellId, final float partialTick) {
+        int remaining = COOLDOWNS.getOrDefault(spellId, 0);
+        if (remaining <= 0) {
+            return 0.0F;
+        }
+        int total = Math.max(remaining, COOLDOWN_TOTALS.getOrDefault(spellId, remaining));
+        return Mth.clamp((remaining - partialTick) / total, 0.0F, 1.0F);
+    }
+
     public static int cooldownForSelected() {
         Spell spell = selectedSpell();
         return spell == null ? 0 : cooldown(spell.id());
@@ -185,8 +196,10 @@ public final class SpellbookClientState {
         }
         if (payload.remainingTicks() <= 0) {
             COOLDOWNS.remove(id);
+            COOLDOWN_TOTALS.remove(id);
         } else {
             COOLDOWNS.put(id, payload.remainingTicks());
+            COOLDOWN_TOTALS.put(id, Math.max(payload.remainingTicks(), payload.totalTicks()));
         }
     }
 
@@ -211,6 +224,7 @@ public final class SpellbookClientState {
         }
         for (Identifier id : expired) {
             COOLDOWNS.remove(id);
+            COOLDOWN_TOTALS.remove(id);
         }
     }
 
@@ -226,6 +240,7 @@ public final class SpellbookClientState {
         channeled = false;
         holdingCast = false;
         COOLDOWNS.clear();
+        COOLDOWN_TOTALS.clear();
         lastSentSelection = Integer.MIN_VALUE;
         pendingSelection = Integer.MIN_VALUE;
     }

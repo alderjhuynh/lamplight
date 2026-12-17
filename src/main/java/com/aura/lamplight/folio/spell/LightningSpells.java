@@ -221,6 +221,7 @@ public final class LightningSpells {
         @Override public int defaultLevel() { return 3; }
         @Override public int casts(final int level) { return tier(level, 3, 4, 4, 5, 6); }
         @Override public CastPose pose() { return CastPose.PALM; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(26.0D).withCone(0.7D, 16.0D); }
         static double arcRange(final int level) { return tierD(level, 7.0, 8.0, 9.0, 10.0, 12.0); }
         static float damage(final int level) { return (float) tierD(level, 3.5, 4.5, 6.0, 7.5, 9.5); }
         static int shock(final int level) { return tier(level, 2, 2, 3, 3, 4); }
@@ -239,14 +240,7 @@ public final class LightningSpells {
             Vec3 origin = chain.from != null ? chain.from : hand(caster);
             LivingEntity next;
             if (chain.hit.isEmpty()) {
-                next = SpellCombat.aimedEntity(level, caster, 26.0D, e -> SpellCombat.canHarm(caster, e));
-                if (next == null) {
-                    List<LivingEntity> near = SpellCombat.harmableNear(level, caster, caster.getEyePosition(), 16.0D);
-                    Vec3 view = caster.getViewVector(1.0F);
-                    near.removeIf(e -> center(e).subtract(caster.getEyePosition()).normalize().dot(view) < 0.7D
-                        || !SpellCombat.hasLineOfSight(level, caster.getEyePosition(), e));
-                    next = near.isEmpty() ? null : near.get(0);
-                }
+                next = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             } else {
                 Vec3 at = origin;
                 List<LivingEntity> near = SpellCombat.harmableNear(level, caster, at, arcRange(spellLevel));
@@ -443,13 +437,14 @@ public final class LightningSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.PALM; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(range(level)); }
         static int duration(final int level) { return tier(level, 20 * 6, 20 * 8, 20 * 10, 20 * 12, 20 * 16); }
         static double range(final int level) { return tierD(level, 20.0, 22.0, 24.0, 26.0, 30.0); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, range(spellLevel), e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             if (target == null) {
                 SpellKit.fail(caster, "shock.no_target");
                 return;

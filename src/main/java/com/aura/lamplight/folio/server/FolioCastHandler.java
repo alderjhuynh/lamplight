@@ -7,11 +7,13 @@ import com.aura.lamplight.folio.OpenSpellbookPayload;
 import com.aura.lamplight.folio.ReleaseSpellPayload;
 import com.aura.lamplight.folio.SelectSpellPayload;
 import com.aura.lamplight.folio.SpellCooldownPayload;
+import com.aura.lamplight.folio.effect.FolioDamageTypes;
 import com.aura.lamplight.folio.effect.Frozen;
 import com.aura.lamplight.folio.effect.SwirlReset;
 import com.aura.lamplight.folio.item.SpellbookItem;
 import com.aura.lamplight.folio.menu.SpellbookMenu;
 import com.aura.lamplight.folio.spell.CastOrigin;
+import com.aura.lamplight.folio.spell.ChanneledSpell;
 import com.aura.lamplight.folio.spell.ChargeSpell;
 import com.aura.lamplight.folio.spell.MultiCastSpell;
 import com.aura.lamplight.folio.spell.Spell;
@@ -26,7 +28,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -44,12 +49,16 @@ public final class FolioCastHandler {
     private FolioCastHandler() {}
 
     private static final int CHANNEL_INTERVAL = 10;
+    private static final int FIZZLE_LOCKOUT_TICKS = 20;
     private static final Identifier CAST_SLOW_ID = Folio.id("casting_slow");
 
     private static final Map<UUID, Casting> CASTING = new HashMap<>();
     private static final Map<UUID, Holding> HOLDING = new HashMap<>();
     private static final Map<UUID, MultiCasting> MULTICAST = new HashMap<>();
     private static final Map<UUID, Map<Identifier, Cooldown>> COOLDOWNS = new HashMap<>();
+
+    private static @Nullable UUID castScope;
+    private static boolean castFizzled;
 
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(FolioCastHandler::tick);
@@ -164,6 +173,7 @@ public final class FolioCastHandler {
             return;
         }
 
+        double manaPaid = FolioManaHandler.scaledCost(player, spell.manaCost());
         FolioManaHandler.spend(player, spell.manaCost());
         SpellbookItem.setSelected(book, index);
         equipped.sync(player);
@@ -179,7 +189,17 @@ public final class FolioCastHandler {
             if (multi == null) {
                 multi = new MultiCasting(multiSpell, player.level().dimension(), spellLevel);
             }
-            multi.spell.castAt(player.level(), player, source, multi.castsUsed);
+            final MultiCasting running = multi;
+            final ItemStack castSource = source;
+            boolean fizzled = guarded(player,
+                () -> running.spell.castAt(player.level(), player, castSource, running.castsUsed));
+            if (fizzled) {
+                FolioManaHandler.restore(player, manaPaid);
+                if (activeMulti == null) {
+                    startLockout(player, multiSpell, now);
+                }
+                return;
+            }
             CastGestures.play(player, multi.spell, multi.castsUsed);
             multi.castsUsed++;
             if (multi.castsUsed >= multi.total) {
@@ -193,17 +213,17 @@ public final class FolioCastHandler {
         }
 
         if (spell instanceof ChargeSpell chargeSpell) {
-            startHold(player, chargeSpell, source, CastOrigin.SPELLBOOK, now);
+            startHold(player, chargeSpell, source, CastOrigin.SPELLBOOK, now, manaPaid);
             return;
         }
 
         int total = Math.max(0, spell.castTime());
         if (total <= 0) {
-            complete(player, spell, source, now);
+            complete(player, spell, source, now, manaPaid);
             return;
         }
 
-        CASTING.put(uuid, new Casting(spell, source, now, now + total, total, now + CHANNEL_INTERVAL));
+        CASTING.put(uuid, new Casting(spell, source, now, now + total, total, now + CHANNEL_INTERVAL, manaPaid));
         applySlow(player);
         sendCastingState(player, spell, total, total, spell.channeled());
     }
@@ -234,7 +254,7 @@ public final class FolioCastHandler {
                 }
 
                 if (now >= casting.finishTick) {
-                    complete(player, casting.spell, casting.source, now);
+                    complete(player, casting.spell, casting.source, now, casting.manaPaid);
                 }
                 continue;
             }
@@ -262,20 +282,64 @@ public final class FolioCastHandler {
         final ServerPlayer player,
         final Spell spell,
         final ItemStack source,
-        final long now
+        final long now,
+        final double manaPaid
     ) {
         CASTING.remove(player.getUUID());
         clearSlow(player);
 
-        spell.cast(player.level(), player, source);
+        boolean fizzled = guarded(player, () -> spell.cast(player.level(), player, source));
+        if (fizzled) {
+            FolioManaHandler.restore(player, manaPaid);
+            startLockout(player, spell, now);
+            sendCastingState(player, null, 0, 0, false);
+            return;
+        }
         CastGestures.play(player, spell);
 
         startCooldown(player, spell, spell.levelOf(source), now);
         sendCastingState(player, null, 0, 0, false);
     }
 
+    public static boolean guarded(final Player player, final Runnable body) {
+        castScope = player.getUUID();
+        castFizzled = false;
+        boolean fizzled;
+        try {
+            body.run();
+        } finally {
+            fizzled = castFizzled;
+            castScope = null;
+            castFizzled = false;
+        }
+        return fizzled;
+    }
+
+    public static void markFizzled(final Player player) {
+        if (castScope != null && castScope.equals(player.getUUID())) {
+            castFizzled = true;
+        }
+    }
+
+    private static void startLockout(final ServerPlayer player, final Spell spell, final long now) {
+        long end = now + FIZZLE_LOCKOUT_TICKS;
+        Map<Identifier, Cooldown> cooldowns = COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>());
+        Cooldown existing = cooldowns.get(spell.id());
+        if (existing != null && existing.end() >= end) {
+            return;
+        }
+        cooldowns.put(spell.id(), new Cooldown(end, FIZZLE_LOCKOUT_TICKS));
+        ServerPlayNetworking.send(player,
+            new SpellCooldownPayload(spell.id().toString(), FIZZLE_LOCKOUT_TICKS, FIZZLE_LOCKOUT_TICKS));
+    }
+
     private static void startCooldown(final ServerPlayer player, final Spell spell, final int level, final long now) {
-        int cooldown = (int) Math.round(spell.cooldownTicks(level) * FolioHooks.spell().cooldownScale(player));
+        startCooldown(player, spell, level, now, 0);
+    }
+
+    private static void startCooldown(final ServerPlayer player, final Spell spell, final int level, final long now,
+                                      final int activeTicks) {
+        int cooldown = (int) Math.round(spell.cooldownTicks(level, activeTicks) * FolioHooks.spell().cooldownScale(player));
         if (cooldown > 0) {
             if (SwirlReset.tryConsume(player, spell)) {
                 return;
@@ -319,26 +383,38 @@ public final class FolioCastHandler {
             message(player, "message.lamplight.spellbook.busy", ChatFormatting.GRAY);
             return false;
         }
-        startHold(player, spell, scroll, CastOrigin.SCROLL, player.level().getGameTime());
-        return true;
+        return startHold(player, spell, scroll, CastOrigin.SCROLL, player.level().getGameTime(), 0.0D);
     }
 
-    private static void startHold(
+    private static boolean startHold(
         final ServerPlayer player,
         final ChargeSpell spell,
         final ItemStack source,
         final CastOrigin origin,
-        final long now
+        final long now,
+        final double manaPaid
     ) {
         int spellLevel = spell.levelOf(source);
-        HOLDING.put(player.getUUID(), new Holding(spell, source, origin, now, player.level().dimension(), spellLevel));
+        HOLDING.put(player.getUUID(), new Holding(spell, source, origin, now, player.level().dimension(), spellLevel, manaPaid));
         if (origin == CastOrigin.SPELLBOOK) {
             applySlow(player);
         }
-        spell.chargeStart(player.level(), player, source, origin);
+        boolean fizzled = guarded(player, () -> spell.chargeStart(player.level(), player, source, origin));
+        if (fizzled) {
+            HOLDING.remove(player.getUUID());
+            clearSlow(player);
+            spell.chargeCancel(player.level(), player, origin);
+            if (origin == CastOrigin.SPELLBOOK) {
+                FolioManaHandler.restore(player, manaPaid);
+                startLockout(player, spell, now);
+            }
+            sendCastingState(player, null, 0, 0, false);
+            return false;
+        }
 
         int holdTicks = Math.max(1, spell.maxHoldTicks(spellLevel));
         sendCastingState(player, spell, holdTicks, holdTicks, false);
+        return true;
     }
 
     private static void tickHold(final ServerPlayer player, final Holding holding) {
@@ -374,13 +450,19 @@ public final class FolioCastHandler {
 
         long now = player.level().getGameTime();
         int held = (int) Math.min(Integer.MAX_VALUE, now - holding.startTick);
-        holding.spell.chargeRelease(player.level(), player, holding.source, holding.origin, held);
+        boolean fizzled = guarded(player,
+            () -> holding.spell.chargeRelease(player.level(), player, holding.source, holding.origin, held));
 
         if (holding.origin == CastOrigin.SPELLBOOK) {
-            startCooldown(player, holding.spell, holding.level, now);
+            if (fizzled) {
+                FolioManaHandler.restore(player, holding.manaPaid);
+                startLockout(player, holding.spell, now);
+            } else {
+                startCooldown(player, holding.spell, holding.level, now, held);
+            }
         }
         sendCastingState(player, null, 0, 0, false);
-        return true;
+        return !fizzled;
     }
 
     public static void cancelHold(final ServerPlayer player, final boolean interrupted) {
@@ -390,8 +472,13 @@ public final class FolioCastHandler {
         }
         clearSlow(player);
         holding.spell.chargeCancel(player.level(), player, holding.origin);
-        if (holding.origin == CastOrigin.SPELLBOOK && holding.spell.cooldownOnCancel()) {
-            startCooldown(player, holding.spell, holding.level, player.level().getGameTime());
+        long now = player.level().getGameTime();
+        int held = (int) Math.min(Integer.MAX_VALUE, now - holding.startTick);
+        if (interrupted && holding.origin == CastOrigin.SPELLBOOK && !(holding.spell instanceof ChanneledSpell)) {
+            // A charge that never got to fire gives its mana back. A channel already did its work, so it doesn't.
+            FolioManaHandler.restore(player, holding.manaPaid);
+        } else if (holding.origin == CastOrigin.SPELLBOOK && holding.spell.cooldownOnCancel()) {
+            startCooldown(player, holding.spell, holding.level, now, held);
         }
         sendCastingState(player, null, 0, 0, false);
         if (holding.origin == CastOrigin.SCROLL && player.isUsingItem()) {
@@ -410,6 +497,7 @@ public final class FolioCastHandler {
         clearSlow(player);
         sendCastingState(player, null, 0, 0, false);
         if (interrupted) {
+            FolioManaHandler.restore(player, casting.manaPaid);
             message(player, "message.lamplight.spellbook.interrupted", ChatFormatting.RED);
         }
     }
@@ -421,7 +509,7 @@ public final class FolioCastHandler {
         final float damageTaken,
         final boolean blocked
     ) {
-        if (!(entity instanceof ServerPlayer player) || damageTaken <= 0.0F) {
+        if (!(entity instanceof ServerPlayer player) || damageTaken <= 0.0F || !interrupts(player, source)) {
             return;
         }
         Casting casting = CASTING.get(player.getUUID());
@@ -432,6 +520,16 @@ public final class FolioCastHandler {
         if (holding != null && holding.spell.interruptible()) {
             cancelHold(player, true);
         }
+    }
+
+    private static boolean interrupts(final ServerPlayer player, final DamageSource source) {
+        if (source.is(FolioDamageTypes.BURN) || source.is(FolioDamageTypes.BLEED)) {
+            return false;
+        }
+        if (source.getEntity() == player) {
+            return false;
+        }
+        return source.getEntity() != null || source.getDirectEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION);
     }
 
     public static boolean isCasting(final ServerPlayer player) {
@@ -529,6 +627,7 @@ public final class FolioCastHandler {
         final long startTick;
         final ResourceKey<Level> dimension;
         final int level;
+        final double manaPaid;
 
         Holding(
             final ChargeSpell spell,
@@ -536,7 +635,8 @@ public final class FolioCastHandler {
             final CastOrigin origin,
             final long startTick,
             final ResourceKey<Level> dimension,
-            final int level
+            final int level,
+            final double manaPaid
         ) {
             this.spell = spell;
             this.source = source;
@@ -544,6 +644,7 @@ public final class FolioCastHandler {
             this.startTick = startTick;
             this.dimension = dimension;
             this.level = level;
+            this.manaPaid = manaPaid;
         }
     }
 
@@ -553,6 +654,7 @@ public final class FolioCastHandler {
         final long startTick;
         final long finishTick;
         final int totalTicks;
+        final double manaPaid;
         long nextChannelTick;
 
         Casting(
@@ -561,8 +663,10 @@ public final class FolioCastHandler {
             final long startTick,
             final long finishTick,
             final int totalTicks,
-            final long nextChannelTick
+            final long nextChannelTick,
+            final double manaPaid
         ) {
+            this.manaPaid = manaPaid;
             this.spell = spell;
             this.source = source;
             this.startTick = startTick;

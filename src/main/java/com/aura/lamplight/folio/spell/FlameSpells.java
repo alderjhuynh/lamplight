@@ -10,7 +10,6 @@ import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import com.aura.lamplight.folio.server.TimedBuffs;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
@@ -51,6 +50,7 @@ public final class FlameSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.PALM; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(34.0D).withCone(0.95D, 22.0D); }
         @Override public int casts(final int level) { return tier(level, 4, 5, 6, 7, 8); }
         static int burn(final int level) { return tier(level, 1, 1, 2, 2, 3); }
         static float damage(final int level) { return (float) tierD(level, 1.5, 2.0, 2.5, 3.0, 4.0); }
@@ -58,15 +58,7 @@ public final class FlameSpells {
         @Override
         public void castAt(final ServerLevel level, final Player caster, final ItemStack source, final int index) {
             int spellLevel = levelOf(source);
-            Vec3 eye = caster.getEyePosition();
-            Vec3 view = caster.getViewVector(1.0F);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, 34.0D, e -> SpellCombat.canHarm(caster, e));
-            if (target == null) {
-                List<LivingEntity> near = SpellCombat.harmableNear(level, caster, eye, 22.0D);
-                near.removeIf(e -> e.getBoundingBox().getCenter().subtract(eye).normalize().dot(view) < 0.95D
-                    || !SpellCombat.hasLineOfSight(level, eye, e));
-                target = near.isEmpty() ? null : near.get(0);
-            }
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             Vec3 from = hand(caster, (index & 1) == 1);
             Vec3 to = target != null ? target.getBoundingBox().getCenter() : SpellCombat.aimPoint(level, caster, 34.0D);
             Fx fx = Fx.on(level);
@@ -103,12 +95,13 @@ public final class FlameSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.CLENCH; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(30.0D); }
         static float perStack(final int level) { return (float) tierD(level, 1.3, 1.7, 2.1, 2.6, 3.3); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, 30.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             int stacks = target == null ? 0 : SpellKit.consume(target, SchoolStatus.BURN);
             if (target == null || stacks == 0) {
                 SpellKit.fail(caster, "ignition.no_burn");

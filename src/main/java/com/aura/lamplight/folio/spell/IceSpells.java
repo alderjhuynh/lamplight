@@ -110,13 +110,14 @@ public final class IceSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.CLENCH; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(28.0D); }
 
         static float perStack(final int level) { return (float) tierD(level, 1.6, 2.0, 2.5, 3.1, 3.8); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, 28.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             int stacks = target == null ? 0 : SpellKit.stacks(target, SchoolStatus.CHILL);
             boolean frozen = target != null && Frozen.is(target);
             if (target == null || (stacks == 0 && !frozen)) {

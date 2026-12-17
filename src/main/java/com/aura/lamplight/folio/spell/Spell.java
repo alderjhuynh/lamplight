@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Spell {
 
@@ -111,12 +112,20 @@ public abstract class Spell {
         return cooldownTicks;
     }
 
+    public int cooldownTicks(final int level, final int activeTicks) {
+        return cooldownTicks(level);
+    }
+
     public static int tier(final int level, final int... values) {
         return values[Mth.clamp(level - 1, 0, values.length - 1)];
     }
 
     public static double tierD(final int level, final double... values) {
         return values[Mth.clamp(level - 1, 0, values.length - 1)];
+    }
+
+    public @Nullable TargetProfile targeting(final int level) {
+        return null;
     }
 
     public CastPose pose() {

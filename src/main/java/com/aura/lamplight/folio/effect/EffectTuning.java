@@ -22,6 +22,7 @@ public final class EffectTuning {
     public static final float BURN_DAMAGE_PER_STACK = 0.5F;
     public static final int BURN_INTERVAL_TICKS = 20;
     public static final float EXPLODE_DAMAGE = 20.0F;
+    public static final float FIRE_RESISTANCE_DAMAGE_SCALE = 0.25F;
 
     // bleed
     public static final float BLEED_DAMAGE_PER_STACK = 0.5F;

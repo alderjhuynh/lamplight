@@ -5,6 +5,7 @@ import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.effect.SideDamage;
 import com.aura.lamplight.folio.entity.BloodThrallEntity;
 import com.aura.lamplight.folio.spell.SpellSchool;
+import com.aura.lamplight.folio.spell.SpellTargeting;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -16,11 +17,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -92,7 +92,7 @@ public final class SpellCombat {
 
 
     public static List<LivingEntity> harmableNear(
-        final ServerLevel level,
+        final Level level,
         final @Nullable LivingEntity caster,
         final Vec3 center,
         final double radius
@@ -110,7 +110,7 @@ public final class SpellCombat {
     }
 
     public static List<LivingEntity> near(
-        final ServerLevel level,
+        final Level level,
         final Vec3 center,
         final double radius,
         final Predicate<LivingEntity> filter
@@ -133,22 +133,12 @@ public final class SpellCombat {
     }
 
     public static @Nullable LivingEntity aimedEntity(
-        final ServerLevel level,
+        final Level level,
         final LivingEntity caster,
         final double range,
         final Predicate<LivingEntity> filter
     ) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 end = eye.add(caster.getViewVector(1.0F).scale(range));
-        BlockHitResult block = level.clip(new ClipContext(
-            eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-        Vec3 limit = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
-
-        AABB sweep = caster.getBoundingBox().expandTowards(limit.subtract(eye)).inflate(1.0D);
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(caster, eye, limit, sweep,
-            e -> e instanceof LivingEntity living && living.isAlive() && !living.isSpectator() && filter.test(living),
-            range * range);
-        return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
+        return SpellTargeting.aim(level, caster, range, filter);
     }
 
     public static Vec3 aimPoint(final ServerLevel level, final LivingEntity caster, final double range) {
@@ -167,7 +157,7 @@ public final class SpellCombat {
         return block.getType() == HitResult.Type.MISS ? null : block;
     }
 
-    public static boolean hasLineOfSight(final ServerLevel level, final Vec3 from, final Entity target) {
+    public static boolean hasLineOfSight(final Level level, final Vec3 from, final Entity target) {
         Vec3 to = target.getBoundingBox().getCenter();
         BlockHitResult hit = level.clip(new ClipContext(
             from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));

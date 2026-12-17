@@ -114,13 +114,13 @@ public final class BloodSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.BLESS; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.help(range(level)); }
         static double range(final int level) { return tierD(level, 8.0, 12.0, 16.0, 22.0, 30.0); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity ally = SpellCombat.aimedEntity(level, caster, range(spellLevel),
-                e -> e != caster && SpellCombat.canHelp(caster, e));
+            LivingEntity ally = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             if (ally == null) {
                 SpellKit.fail(caster, "communion.no_ally");
                 return;
@@ -170,13 +170,14 @@ public final class BloodSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.SPREAD; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(range(level)); }
         @Override public int maxChannelTicks(final int level) { return tier(level, 100, 120, 140, 160, 200); }
         static double range(final int level) { return tierD(level, 10.0, 12.0, 14.0, 16.0, 20.0); }
         static float drain(final int level) { return (float) tierD(level, 1.0, 1.4, 1.8, 2.4, 3.2); }
 
         @Override
         protected void channelStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin, final int spellLevel) {
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, range(spellLevel), e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             if (target == null) {
                 SpellKit.fail(caster, "siphon.no_target");
                 return;
@@ -516,12 +517,13 @@ public final class BloodSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.CLENCH; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(30.0D); }
         static float perStack(final int level) { return (float) tierD(level, 1.4, 1.8, 2.3, 2.9, 3.6); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, 30.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             int stacks = target == null ? 0 : SpellKit.consume(target, SchoolStatus.BLEED);
             if (target == null || stacks == 0) {
                 SpellKit.fail(caster, "vein_burst.no_bleed");

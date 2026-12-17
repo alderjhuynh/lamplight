@@ -122,13 +122,14 @@ public final class NatureSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.CLENCH; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(28.0D); }
         static double radius(final int level) { return tierD(level, 5.0, 6.0, 7.0, 8.0, 10.0); }
         static int maxTargets(final int level) { return tier(level, 2, 3, 4, 5, 7); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity source = SpellCombat.aimedEntity(level, caster, 28.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity source = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             MobEffectInstance poison = source == null ? null : source.getEffect(MobEffects.POISON);
             if (source == null || poison == null) {
                 SpellKit.fail(caster, "contagion.no_poison");

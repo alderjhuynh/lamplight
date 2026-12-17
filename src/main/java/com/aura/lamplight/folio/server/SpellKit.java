@@ -23,6 +23,7 @@ public final class SpellKit {
 
 
     public static void fail(final Player player, final String key) {
+        FolioCastHandler.markFizzled(player);
         if (player instanceof ServerPlayer sp) {
             sp.sendSystemMessage(Component.translatable("message.lamplight.spell." + key).withStyle(ChatFormatting.RED), true);
         }

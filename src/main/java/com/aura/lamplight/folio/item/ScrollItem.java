@@ -84,7 +84,10 @@ public class ScrollItem extends Item {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            spell.cast(serverLevel, player, stack);
+            boolean fizzled = FolioCastHandler.guarded(player, () -> spell.cast(serverLevel, player, stack));
+            if (fizzled) {
+                return InteractionResult.FAIL;
+            }
             if (player instanceof ServerPlayer gesturer) {
                 com.aura.lamplight.folio.server.CastGestures.play(gesturer, spell);
             }

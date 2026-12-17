@@ -1502,7 +1502,7 @@
   "message.lamplight.spell.waymark.blocked": "The Waymark is blocked.",
   "message.lamplight.spell.recall.failed": "Recall fizzles.",
   "spell.lamplight.bloodhound": "Bloodhound",
-  "spell.lamplight.bloodhound.desc": "Hunt the last thing you hit. The world drains of every color but red, and your quarry shows through walls.",
+  "spell.lamplight.bloodhound.desc": "Hunt the last thing you hit. The world drains of every color but red, and your quarry shows through walls. Striking your quarry builds Frenzy, raising your attack and movement speed.",
   "message.lamplight.spell.bloodhound.no_quarry": "You have no quarry. Hit something first.",
   "message.lamplight.spell.bloodhound.quarry_lost": "Your quarry is gone.",
   "spell.lamplight.communion": "Communion",

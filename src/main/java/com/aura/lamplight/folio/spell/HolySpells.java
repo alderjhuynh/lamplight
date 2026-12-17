@@ -11,6 +11,7 @@ import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.holy.HolyHealing;
 import com.aura.lamplight.folio.holy.ReprieveWards;
 import com.aura.lamplight.folio.particle.BlastwaveParticleOptions;
+import com.aura.lamplight.folio.server.FolioCastHandler;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import java.util.ArrayList;
@@ -57,6 +58,7 @@ public final class HolySpells {
     public static void registerHooks() {
         ReprieveWards.registerHooks();
         ServerLivingEntityEvents.AFTER_DAMAGE.register(HolySpells::afterDamage);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(Binding::afterDamage);
         RetributionHooks.register(Censure::onRetribution);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.getPlayer().getUUID();
@@ -66,8 +68,10 @@ public final class HolySpells {
         });
     }
 
+    private static final TargetProfile ALLY_AIM = TargetProfile.help(24.0D);
+
     private static LivingEntity aimedAlly(final ServerLevel level, final Player caster) {
-        LivingEntity aimed = SpellCombat.aimedEntity(level, caster, 24.0D, e -> SpellCombat.canHelp(caster, e));
+        LivingEntity aimed = SpellTargeting.resolve(level, caster, ALLY_AIM);
         return aimed != null ? aimed : caster;
     }
 
@@ -191,6 +195,7 @@ public final class HolySpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.BLESS; }
+        @Override public TargetProfile targeting(final int level) { return ALLY_AIM; }
         static float perStack(final int level) { return (float) tierD(level, 1.0, 1.5, 2.0, 2.5, 3.5); }
         static float cap(final int level) { return (float) tierD(level, 8.0, 12.0, 16.0, 20.0, 28.0); }
 
@@ -262,6 +267,7 @@ public final class HolySpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.BLESS; }
+        @Override public TargetProfile targeting(final int level) { return ALLY_AIM; }
         static int ward(final int level) { return tier(level, 20 * 10, 20 * 14, 20 * 18, 20 * 22, 20 * 30); }
         static int trickle(final int level) { return tier(level, 20 * 6, 20 * 8, 20 * 8, 20 * 10, 20 * 12); }
 
@@ -322,6 +328,7 @@ public final class HolySpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.BLESS; }
+        @Override public TargetProfile targeting(final int level) { return ALLY_AIM; }
         static int duration(final int level) { return tier(level, 20 * 10, 20 * 14, 20 * 18, 20 * 22, 20 * 30); }
         static float share(final int level) { return (float) tierD(level, 0.15, 0.20, 0.25, 0.30, 0.40); }
 
@@ -370,13 +377,14 @@ public final class HolySpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.SIGIL; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(30.0D); }
         static int stacks(final int level) { return tier(level, 3, 4, 5, 6, 8); }
         static float healPerStack(final int level) { return (float) tierD(level, 0.3, 0.4, 0.5, 0.7, 1.0); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, 30.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             if (target == null) {
                 SpellKit.fail(caster, "censure.no_target");
                 return;
@@ -431,6 +439,7 @@ public final class HolySpells {
         @Override public int defaultLevel() { return 3; }
         @Override public int maxChargeTicks() { return CHARGE; }
         @Override public int maxHoldTicks() { return CHARGE + 20; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(36.0D); }
         static int window(final int level) { return tier(level, 20 * 10, 20 * 11, 20 * 12, 20 * 13, 20 * 15); }
         static float multiplier(final int level) { return (float) tierD(level, 0.6, 0.8, 1.0, 1.25, 1.6); }
         static float cap(final int level) { return (float) tierD(level, 30.0, 40.0, 55.0, 70.0, 100.0); }
@@ -482,7 +491,7 @@ public final class HolySpells {
                 return;
             }
             HolyHealing.clearRecent(caster);
-            LivingEntity aimed = SpellCombat.aimedEntity(level, caster, 36.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity aimed = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             Vec3 impact = aimed != null ? aimed.position() : SpellCombat.aimPoint(level, caster, 36.0D);
             float width = 0.3F + Math.min(0.9F, damage / 50.0F);
             Fx fx = Fx.on(level);
@@ -512,6 +521,7 @@ public final class HolySpells {
         static final net.minecraft.resources.Identifier SOURCE = Folio.id("binding");
         private static final int LEASE = 10;
         private static final int REFRESH_EVERY = 4;
+        private static final int MIN_COOLDOWN_TICKS = 20 * 3;
         private static final Map<UUID, UUID> BOUND = new HashMap<>();
 
         public Binding() {
@@ -522,12 +532,31 @@ public final class HolySpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.SIGIL; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(range(level)); }
         @Override public int maxChannelTicks(final int level) { return tier(level, 60, 80, 100, 120, 160); }
         static double range(final int level) { return tierD(level, 16.0, 18.0, 20.0, 24.0, 28.0); }
 
         @Override
+        public int cooldownTicks(final int level, final int activeTicks) {
+            int maxActive = Math.max(1, maxChannelTicks(clampLevel(level)));
+            float fraction = Mth.clamp(activeTicks / (float) maxActive, 0.0F, 1.0F);
+            return Math.round(Mth.lerp(fraction, MIN_COOLDOWN_TICKS, cooldownTicks(level)));
+        }
+
+        private static void afterDamage(final LivingEntity entity, final DamageSource source, final float base,
+                                        final float taken, final boolean blocked) {
+            if (taken <= 0.0F || !(source.getEntity() instanceof ServerPlayer caster)) {
+                return;
+            }
+            UUID bound = BOUND.get(caster.getUUID());
+            if (bound != null && bound.equals(entity.getUUID())) {
+                FolioCastHandler.cancelHold(caster, false);
+            }
+        }
+
+        @Override
         protected void channelStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin, final int spellLevel) {
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, range(spellLevel), e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             if (target == null) {
                 SpellKit.fail(caster, "binding.no_target");
                 return;

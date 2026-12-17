@@ -68,12 +68,13 @@ public final class ArcaneSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.SIGIL; }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(32.0D); }
         static int stacks(final int level) { return tier(level, 3, 4, 5, 6, 8); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
             int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellCombat.aimedEntity(level, caster, 32.0D, e -> SpellCombat.canHarm(caster, e));
+            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
             if (target == null) {
                 SpellKit.fail(caster, "hex_mark.no_target");
                 return;

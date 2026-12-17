@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class DamageEffectHooks {
@@ -68,6 +69,10 @@ public final class DamageEffectHooks {
         }
 
         float damage = incoming;
+        if (source.is(DamageTypeTags.IS_FIRE) && isLamplightFire(source)
+            && target.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+            damage *= EffectTuning.FIRE_RESISTANCE_DAMAGE_SCALE;
+        }
         boolean melee = isMelee(source);
 
         if (source.getEntity() instanceof LivingEntity attacker && (melee || source.is(FolioEffectTags.RANGED))) {
@@ -108,6 +113,12 @@ public final class DamageEffectHooks {
             ShockChain.onDamaged(level, target, source, damage);
         }
         return damage;
+    }
+
+    public static boolean isLamplightFire(final DamageSource source) {
+        return source.is(FolioDamageTypes.FLAME)
+            || source.is(FolioDamageTypes.BURN)
+            || source.is(FolioDamageTypes.BURN_EXPLOSION);
     }
 
     public static boolean isMelee(final DamageSource source) {

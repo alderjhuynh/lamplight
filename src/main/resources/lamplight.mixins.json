@@ -114,6 +114,7 @@
     "folio.FrozenEnderManMixin",
     "folio.FrozenGameModeMixin",
     "folio.FrozenLivingEntityMixin",
+    "folio.FireResistanceMixin",
     "folio.FrozenPlayerMixin",
     "folio.HealMixin",
     "folio.HurtInterceptMixin",

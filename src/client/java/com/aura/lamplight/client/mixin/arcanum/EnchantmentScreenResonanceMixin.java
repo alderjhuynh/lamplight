@@ -35,20 +35,36 @@ public abstract class EnchantmentScreenResonanceMixin extends AbstractContainerS
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setComponentTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"))
     private void arcanum$resonanceLine(GuiGraphicsExtractor graphics, Font font, List<Component> texts, int mx, int my,
                                        Operation<Void> original) {
-        ResonanceSyncPayload sync = arcanum$spellwriting() ? null
+        boolean spellwriting = arcanum$spellwriting();
+        int slot = arcanum$hoveredSlot(mx, my);
+        if (!spellwriting && slot >= 0 && this.menu.levelClue[slot] >= 0) {
+            Optional<Holder.Reference<Enchantment>> clue = this.minecraft.level.registryAccess()
+                    .lookupOrThrow(Registries.ENCHANTMENT).get(this.menu.enchantClue[slot]);
+            if (clue.isPresent()) {
+                Component description = Component.translatable(
+                                clue.get().key().identifier().toLanguageKey("enchantment") + ".desc")
+                        .withStyle(ChatFormatting.DARK_GRAY);
+                texts = new ArrayList<>(texts);
+                texts.add(1, description);
+            }
+        }
+        ResonanceSyncPayload sync = spellwriting ? null
                 : ResonanceClientState.forMenu(this.menu.containerId, this.menu.getEnchantmentSeed());
-        if (sync != null) {
-            for (int i = 0; i < 3 && i < sync.options().size(); i++) {
-                if (!this.isHovering(60, 14 + 19 * i, 108, 17, mx, my)) continue;
-                Component line = arcanum$line(sync.options().get(i), i);
-                if (line != null) {
-                    texts = new ArrayList<>(texts);
-                    texts.add(1, line);
-                }
-                break;
+        if (sync != null && slot >= 0 && slot < sync.options().size()) {
+            Component line = arcanum$line(sync.options().get(slot), slot);
+            if (line != null) {
+                texts = new ArrayList<>(texts);
+                texts.add(1, line);
             }
         }
         original.call(graphics, font, texts, mx, my);
+    }
+
+    private int arcanum$hoveredSlot(int mouseX, int mouseY) {
+        for (int i = 0; i < 3; i++) {
+            if (this.isHovering(60, 14 + 19 * i, 108, 17, mouseX, mouseY)) return i;
+        }
+        return -1;
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))

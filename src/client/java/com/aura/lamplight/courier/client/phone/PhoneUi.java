@@ -22,7 +22,7 @@ public final class PhoneUi {
 	public static final int W = 512;
 	public static final int H = 876;
 
-	public enum View { HOME, LIST, CHAT, COMPOSE, CLOCK, SETTINGS }
+	public enum View { HOME, LIST, CHAT, COMPOSE, CLOCK, SETTINGS, PHONE, CALL, CALL_SETTINGS }
 
 	public record Hit(int x, int y, int w, int h, Runnable action) {
 		public boolean contains(double mx, double my) {
@@ -37,6 +37,12 @@ public final class PhoneUi {
 	}
 
 	public record Player(Object id, String name) {
+	}
+
+	public enum CallMode { OUTGOING, INCOMING, CONNECTED, ENDED }
+
+	public record CallView(CallMode mode, Object peer, String name, String status, boolean muted, boolean peerMuted,
+			String problem) {
 	}
 
 	public interface Source {
@@ -63,6 +69,14 @@ public final class PhoneUi {
 		int[] caseColors();
 
 		String tr(String key);
+
+		boolean voiceAvailable();
+
+		String microphoneName();
+
+		int micGainPercent();
+
+		int callVolumePercent();
 	}
 
 	public interface Actions {
@@ -77,10 +91,26 @@ public final class PhoneUi {
 		void setWallpaper(int index);
 
 		void setCase(int index);
+
+		void call(Object peer, String name);
+
+		void answer();
+
+		void decline();
+
+		void hangUp();
+
+		void toggleMute();
+
+		void cycleMicrophone();
+
+		void adjustMicGain(int direction);
+
+		void adjustCallVolume(int direction);
 	}
 
 	public record State(View view, float scroll, String draft, boolean caret, Object chatPeer, String chatName,
-			int wallpaper, int caseIdx, String flash, float pressX, float pressY) {
+			int wallpaper, int caseIdx, String flash, float pressX, float pressY, CallView call, int micLevel) {
 	}
 
 	static final Color BLUE = new Color(0x007AFF);
@@ -143,8 +173,7 @@ public final class PhoneUi {
 		g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
 		boolean dark = switch (s.view()) {
-			case HOME -> true;
-			case CLOCK -> true;
+			case HOME, CLOCK, CALL -> true;
 			default -> false;
 		};
 		switch (s.view()) {
@@ -154,14 +183,24 @@ public final class PhoneUi {
 			case COMPOSE -> compose(g, s);
 			case CLOCK -> clock(g, s);
 			case SETTINGS -> settings(g, s);
+			case PHONE -> phone(g, s);
+			case CALL -> call(g, s);
+			case CALL_SETTINGS -> callSettings(g, s);
 		}
-		statusBar(g, dark);
+		statusBar(g, dark, s);
 		homeBar(g, dark, s.view() != View.HOME);
 	}
 
-	private void statusBar(Graphics2D g, boolean dark) {
+	private void statusBar(Graphics2D g, boolean dark, State s) {
 		Color fg = dark ? Color.WHITE : INK;
-		text(g, src.clock(), semi.deriveFont(25f), 46, 44, fg);
+		if (s.call() != null && s.call().mode() == CallMode.CONNECTED && s.view() != View.CALL) {
+			g.setColor(new Color(0x34C759));
+			g.fill(new RoundRectangle2D.Float(24, 16, 108, 36, 36, 36));
+			text(g, src.clock(), semi.deriveFont(25f), 46, 44, Color.WHITE);
+			hits.add(new Hit(16, 8, 128, 52, () -> act.go(View.CALL)));
+		} else {
+			text(g, src.clock(), semi.deriveFont(25f), 46, 44, fg);
+		}
 		g.setColor(Color.BLACK);
 		g.fill(new RoundRectangle2D.Float(W / 2f - 62, 16, 124, 36, 36, 36));
 		Color dim = withAlpha(fg, src.online() ? 255 : 110);
@@ -215,18 +254,23 @@ public final class PhoneUi {
 
 		int dx = 28, dy = H - 196, dw = W - 56, dh = 150;
 		glass(g, s.wallpaper(), dx, dy, dw, dh, 52, new Color(255, 255, 255, 52));
-		String[] icons = { "messages", "clock", "settings" };
-		View[] targets = { View.LIST, View.CLOCK, View.SETTINGS };
-		int size = 98;
-		int gap = (dw - size * 3) / 4;
-		for (int i = 0; i < 3; i++) {
+		String[] icons = { "phone", "messages", "clock", "settings" };
+		View[] targets = { View.PHONE, View.LIST, View.CLOCK, View.SETTINGS };
+		int size = 88;
+		int gap = (dw - size * icons.length) / (icons.length + 1);
+		for (int i = 0; i < icons.length; i++) {
 			int ix = dx + gap + i * (size + gap);
 			int iy = dy + (dh - size) / 2;
 			boolean down = pressed(s, ix, iy, size, size);
 			appIcon(g, icons[i], ix, iy, size, down);
 			View t = targets[i];
 			hits.add(new Hit(ix - 6, iy - 6, size + 12, size + 12, () -> act.go(t)));
-			if (i == 0 && src.totalUnread() > 0) {
+			if (i == 0 && s.call() != null && s.call().mode() != CallMode.ENDED) {
+				g.setColor(new Color(0x34C759));
+				g.fill(new Ellipse2D.Float(ix + size - 22, iy - 10, 32, 32));
+				g.drawImage(tinted("ui/phone/phone_fill", Color.WHITE, 20, 20), ix + size - 16, iy - 4, null);
+			}
+			if (i == 1 && src.totalUnread() > 0) {
 				badge(g, ix + size - 6, iy + 6, src.totalUnread());
 			}
 		}
@@ -552,6 +596,190 @@ public final class PhoneUi {
 			hits.add(new Hit(cx - 42, cy - 42, 84, 84, () -> act.setCase(idx)));
 		}
 		pageHeader(g, s, src.tr("settings"), false);
+	}
+
+	private static final Color GREEN = new Color(0x34C759);
+
+	private static final int PHONE_LIST_TOP = 153;
+
+	public static int phoneMaxScroll(int rows) {
+		return Math.max(0, rows * PLAYER_ROW - (H - 36 - PHONE_LIST_TOP));
+	}
+
+	private void phone(Graphics2D g, State s) {
+		g.setColor(Color.WHITE);
+		g.fillRect(0, 0, W, H);
+		text(g, src.tr("phone"), bold.deriveFont(46f), 30, 126, INK);
+		g.drawImage(tinted("ui/phone/slider_horizontal", BLUE, 46, 46), W - 76, 84, null);
+		hits.add(new Hit(W - 96, 70, 80, 72, () -> act.go(View.CALL_SETTINGS)));
+		g.setColor(SEP);
+		g.fillRect(0, PHONE_LIST_TOP - 1, W, 1);
+
+		if (!src.voiceAvailable()) {
+			centeredNote(g, src.tr("no_service"), src.tr("no_service_hint"));
+			return;
+		}
+		List<Player> online = src.onlinePlayers();
+		if (online.isEmpty()) {
+			centeredNote(g, src.tr("nobody_online"), src.tr("nobody_online_call_hint"));
+			return;
+		}
+		int top = PHONE_LIST_TOP, bottom = H - 36;
+		Shape old = g.getClip();
+		g.clipRect(0, top, W, bottom - top);
+		for (int i = 0; i < online.size(); i++) {
+			Player p = online.get(i);
+			int y = top + i * PLAYER_ROW - Math.round(s.scroll());
+			if (y + PLAYER_ROW < top || y > bottom) {
+				continue;
+			}
+			avatar(g, 26 + 30, y + PLAYER_ROW / 2, 30, p.id(), p.name());
+			text(g, ellipsize(p.name(), regular.deriveFont(29f), W - 104 - 120), regular.deriveFont(29f), 104,
+					y + PLAYER_ROW / 2 + 10, INK);
+			g.setColor(SEP);
+			g.fillRect(104, y + PLAYER_ROW - 1, W - 104, 1);
+
+			int cx = W - 28 - 32, cy = y + PLAYER_ROW / 2;
+			boolean down = pressed(s, cx - 40, cy - 40, 80, 80);
+			int r = down ? 29 : 32;
+			g.setColor(GREEN);
+			g.fill(new Ellipse2D.Float(cx - r, cy - r, r * 2, r * 2));
+			g.drawImage(tinted("ui/phone/phone_fill", Color.WHITE, 34, 34), cx - 17, cy - 17, null);
+			int hy = Math.max(cy - 40, top), hb = Math.min(cy + 40, bottom);
+			if (hb > hy) {
+				Object id = p.id();
+				String name = p.name();
+				hits.add(new Hit(cx - 40, hy, 80, hb - hy, () -> act.call(id, name)));
+			}
+		}
+		g.setClip(old);
+	}
+
+	private void call(Graphics2D g, State s) {
+		g.drawImage(frost(s.wallpaper()), 0, 0, null);
+		g.setColor(new Color(6, 8, 14, 170));
+		g.fillRect(0, 0, W, H);
+		CallView c = s.call();
+		if (c == null) {
+			return;
+		}
+		avatar(g, W / 2, 270, 92, c.peer(), c.name());
+		Font nameFont = semi.deriveFont(48f);
+		textCentered(g, ellipsize(c.name(), nameFont, W - 80), nameFont, W / 2f, 432, Color.WHITE);
+		textCentered(g, c.status(), regular.deriveFont(29f), W / 2f, 480,
+				new Color(255, 255, 255, c.mode() == CallMode.ENDED ? 150 : 205));
+
+		int noteY = 548;
+		if (c.problem() != null && !c.problem().isEmpty()) {
+			Font pf = semi.deriveFont(22f);
+			textCentered(g, ellipsize(c.problem(), pf, W - 60), pf, W / 2f, noteY, new Color(0xFF9F0A));
+			noteY += 52;
+		}
+		if (c.mode() == CallMode.CONNECTED && c.peerMuted()) {
+			Font f = regular.deriveFont(23f);
+			String label = src.tr("call_peer_muted");
+			int w = metrics(f).stringWidth(label) + 44 + 34;
+			g.setColor(new Color(255, 255, 255, 36));
+			g.fill(new RoundRectangle2D.Float((W - w) / 2f, noteY - 30, w, 46, 46, 46));
+			g.drawImage(tinted("ui/phone/mic_slash_fill", Color.WHITE, 26, 26), (W - w) / 2 + 18, noteY - 20, null);
+			text(g, label, f, (W - w) / 2f + 18 + 26 + 10, noteY + 3, Color.WHITE);
+		}
+
+		int cy = H - 190;
+		Color red = new Color(0xFF3B30);
+		switch (c.mode()) {
+			case INCOMING -> {
+				roundButton(g, s, W / 2 - 120, cy, red, "ui/phone/phone_down_fill", Color.WHITE, src.tr("decline"),
+						act::decline);
+				roundButton(g, s, W / 2 + 120, cy, GREEN, "ui/phone/phone_fill", Color.WHITE, src.tr("accept"), act::answer);
+			}
+			case OUTGOING -> roundButton(g, s, W / 2, cy, red, "ui/phone/phone_down_fill", Color.WHITE,
+					src.tr("end_call"), act::hangUp);
+			case CONNECTED -> {
+				if (c.muted()) {
+					roundButton(g, s, W / 2 - 120, cy, Color.WHITE, "ui/phone/mic_slash_fill", INK, src.tr("unmute"),
+							act::toggleMute);
+				} else {
+					roundButton(g, s, W / 2 - 120, cy, new Color(255, 255, 255, 46), "ui/phone/mic_fill", Color.WHITE,
+							src.tr("mute"), act::toggleMute);
+				}
+				roundButton(g, s, W / 2 + 120, cy, red, "ui/phone/phone_down_fill", Color.WHITE, src.tr("end_call"),
+						act::hangUp);
+			}
+			case ENDED -> {
+			}
+		}
+	}
+
+	private void roundButton(Graphics2D g, State s, int cx, int cy, Color bg, String icon, Color tint, String label,
+			Runnable action) {
+		int r = 58;
+		boolean down = pressed(s, cx - r, cy - r, r * 2, r * 2);
+		int rr = down ? Math.round(r * 0.92f) : r;
+		g.setColor(bg);
+		g.fill(new Ellipse2D.Float(cx - rr, cy - rr, rr * 2, rr * 2));
+		int ic = Math.round(rr * 0.9f);
+		g.drawImage(tinted(icon, tint, ic, ic), cx - ic / 2, cy - ic / 2, null);
+		textCentered(g, label, regular.deriveFont(23f), cx, cy + r + 40, new Color(255, 255, 255, 215));
+		hits.add(new Hit(cx - r, cy - r, r * 2, r * 2 + 56, action));
+	}
+
+	private void callSettings(Graphics2D g, State s) {
+		g.setColor(GROUPED_BG);
+		g.fillRect(0, 0, W, H);
+		int cardX = 28, cardW = W - 56;
+
+		sectionLabel(g, src.tr("microphone"), 190);
+		card(g, cardX, 208, cardW, 96);
+		Font value = regular.deriveFont(28f);
+		text(g, ellipsize(src.microphoneName(), value, cardW - 130), value, cardX + 28, 208 + 58, INK);
+		g.drawImage(tinted("ui/phone/chevron_right", GREY, 36, 36), cardX + cardW - 64, 208 + 30, null);
+		hits.add(new Hit(cardX, 208, cardW, 96, act::cycleMicrophone));
+
+		stepper(g, src.tr("mic_gain"), 358, src.micGainPercent(), act::adjustMicGain);
+		stepper(g, src.tr("call_volume"), 526, src.callVolumePercent(), act::adjustCallVolume);
+
+		sectionLabel(g, src.tr("input_level"), 694);
+		card(g, cardX, 712, cardW, 72);
+		if (s.call() != null) {
+			textCentered(g, src.tr("meter_in_call"), regular.deriveFont(24f), W / 2f, 712 + 44, GREY);
+		} else {
+			int bx = cardX + 28, bw = cardW - 56, by = 712 + 30;
+			g.setColor(new Color(0xE5E5EA));
+			g.fill(new RoundRectangle2D.Float(bx, by, bw, 12, 12, 12));
+			int level = Math.max(0, Math.min(100, s.micLevel()));
+			if (level > 0) {
+				g.setColor(level > 85 ? RED : level > 60 ? new Color(0xFF9F0A) : GREEN);
+				g.fill(new RoundRectangle2D.Float(bx, by, Math.max(12f, bw * level / 100f), 12, 12, 12));
+			}
+		}
+		pageHeader(g, s, src.tr("call_settings"), false);
+	}
+
+	private void sectionLabel(Graphics2D g, String label, int baseline) {
+		text(g, label.toUpperCase(), regular.deriveFont(21f), 52, baseline, GREY);
+	}
+
+	private void card(Graphics2D g, int x, int y, int w, int h) {
+		g.setColor(Color.WHITE);
+		g.fill(new RoundRectangle2D.Float(x, y, w, h, 32, 32));
+	}
+
+	private void stepper(Graphics2D g, String label, int labelY, int percent, java.util.function.IntConsumer change) {
+		int cardX = 28, cardW = W - 56, y = labelY + 18, h = 96;
+		sectionLabel(g, label, labelY);
+		card(g, cardX, y, cardW, h);
+		int cy = y + h / 2;
+		int minusX = cardX + 58, plusX = cardX + cardW - 58;
+		g.setColor(new Color(0xE9E9EB));
+		g.fill(new Ellipse2D.Float(minusX - 30, cy - 30, 60, 60));
+		g.fill(new Ellipse2D.Float(plusX - 30, cy - 30, 60, 60));
+		g.setColor(BLUE);
+		g.fill(new RoundRectangle2D.Float(minusX - 12, cy - 2, 24, 4, 4, 4));
+		g.drawImage(tinted("ui/phone/plus", BLUE, 30, 30), plusX - 15, cy - 15, null);
+		textCentered(g, percent + "%", semi.deriveFont(32f), W / 2f, cy + 11, INK);
+		hits.add(new Hit(minusX - 40, y, 80, h, () -> change.accept(-1)));
+		hits.add(new Hit(plusX - 40, y, 80, h, () -> change.accept(1)));
 	}
 
 	private boolean pressed(State s, int x, int y, int w, int h) {

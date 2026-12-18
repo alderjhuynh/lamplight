@@ -8,6 +8,8 @@ import com.aura.lamplight.courier.SendResultPayload;
 import com.aura.lamplight.courier.client.ClientMailbox;
 import com.aura.lamplight.courier.client.phone.PhoneCanvas.Transition;
 import com.aura.lamplight.courier.client.phone.PhoneUi.View;
+import com.aura.lamplight.courier.client.voice.ClientCalls;
+import com.aura.lamplight.courier.client.voice.Microphone;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -88,7 +90,8 @@ public class PhoneScreen extends Screen {
 	private long lastNanos = System.nanoTime();
 
 	private final Actions actions = new Actions();
-	private final PhoneUi ui = new PhoneUi(new Data(), actions);
+	private final Data data = new Data();
+	private final PhoneUi ui = new PhoneUi(data, actions);
 	private final PhoneCanvas canvas = new PhoneCanvas(ui);
 	private List<PhoneUi.Hit> hits = List.of();
 	private boolean dirty = true;
@@ -102,6 +105,7 @@ public class PhoneScreen extends Screen {
 	private float pressScroll;
 
 	private boolean listening;
+	private boolean wasInCall;
 
 	private final ClientMailbox.Listener listener = new ClientMailbox.Listener() {
 		@Override
@@ -129,6 +133,10 @@ public class PhoneScreen extends Screen {
 	@Override
 	protected void init() {
 		PhoneGpu.ensure(Minecraft.getInstance());
+		if (ClientCalls.isActive() && view == View.HOME) {
+			view = View.CALL;
+			wasInCall = true;
+		}
 		if (!listening) {
 			ClientMailbox.addListener(listener);
 			listening = true;
@@ -138,6 +146,7 @@ public class PhoneScreen extends Screen {
 
 	@Override
 	public void removed() {
+		Microphone.stopMeter();
 		if (listening) {
 			ClientMailbox.removeListener(listener);
 			listening = false;
@@ -187,9 +196,16 @@ public class PhoneScreen extends Screen {
 		dirty = true;
 	}
 
-	private void go(View next, Transition how) {
+	private void go(View requested, Transition how) {
+		View next = requested == View.PHONE && ClientCalls.isActive() ? View.CALL : requested;
 		if (next == view) {
 			return;
+		}
+		if (view == View.CALL_SETTINGS) {
+			Microphone.stopMeter();
+		}
+		if (next == View.CALL_SETTINGS && !ClientCalls.isBusy()) {
+			Microphone.startMeter(PhoneState.microphone(), PhoneState::micGain);
 		}
 		if (view == View.CHAT && chatPeer != null) {
 			PhoneState.markRead(chatPeer);
@@ -219,6 +235,7 @@ public class PhoneScreen extends Screen {
 	private void back() {
 		switch (view) {
 			case CHAT, COMPOSE -> go(View.LIST, Transition.POP);
+			case CALL_SETTINGS -> go(View.PHONE, Transition.POP);
 			case HOME -> {
 			}
 			default -> goHome();
@@ -273,6 +290,14 @@ public class PhoneScreen extends Screen {
 		tiltYaw += (nx * PhonePose.TILT_YAW - tiltYaw) * ease;
 		tiltPitch += (ny * PhonePose.TILT_PITCH - tiltPitch) * ease;
 
+		boolean inCall = ClientCalls.isActive();
+		if (inCall && !wasInCall && view != View.CALL) {
+			go(View.CALL, view == View.HOME ? Transition.OPEN : Transition.PUSH);
+		} else if (!inCall && wasInCall && view == View.CALL) {
+			go(View.PHONE, Transition.POP);
+		}
+		wasInCall = inCall;
+
 		boolean animating = false;
 		if (kind != Transition.NONE) {
 			trans.update(dt, 0.42F, 0.86F);
@@ -315,7 +340,8 @@ public class PhoneScreen extends Screen {
 		String flashText = flash != null && System.currentTimeMillis() < flashUntil ? flash.getString() : null;
 		return new PhoneUi.State(view, scroll, draft, caret && view == View.CHAT, chatPeer, chatName,
 				PhoneState.wallpaper(), PhoneState.caseColorIndex(), flashText,
-				pressing && !dragging ? pressX : -1.0F, pressing && !dragging ? pressY : -1.0F);
+				pressing && !dragging ? pressX : -1.0F, pressing && !dragging ? pressY : -1.0F,
+				data.call(), view == View.CALL_SETTINGS ? Microphone.level : 0);
 	}
 
 	private int signature(PhoneUi.State s) {
@@ -323,13 +349,14 @@ public class PhoneScreen extends Screen {
 		int msgCount = chatPeer != null ? ClientMailbox.conversation(chatPeer).size()
 				+ ClientMailbox.pendingTo(chatPeer).size() : 0;
 		return Objects.hash(s, LocalTime.now().format(CLOCK_FMT), PhoneState.totalUnread(), peerCount, msgCount,
-				ClientMailbox.isActive(), Math.round(scroll));
+				ClientMailbox.isActive(), Math.round(scroll), ClientCalls.signature(), ClientCalls.available());
 	}
 
 	private float maxScroll() {
 		return switch (view) {
 			case LIST -> PhoneUi.listMaxScroll(ClientMailbox.peersByRecency().size(), PhoneUi.threadRowHeight());
 			case COMPOSE -> PhoneUi.composeMaxScroll(onlinePlayers().size());
+			case PHONE -> PhoneUi.phoneMaxScroll(onlinePlayers().size());
 			case CHAT -> chatPeer == null ? 0 : Math.max(0, ui.chatTotalHeight(chatPeer) - PhoneUi.chatViewHeight());
 			default -> 0.0F;
 		};
@@ -408,7 +435,7 @@ public class PhoneScreen extends Screen {
 		float step = (float) (scrollY * 70.0);
 		if (view == View.CHAT) {
 			scrollTarget += step;
-		} else if (view == View.LIST || view == View.COMPOSE) {
+		} else if (view == View.LIST || view == View.COMPOSE || view == View.PHONE) {
 			scrollTarget -= step;
 		} else {
 			return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -497,6 +524,62 @@ public class PhoneScreen extends Screen {
 		@Override
 		public void setCase(int index) {
 			PhoneState.setCaseColor(index);
+			dirty = true;
+		}
+
+		@Override
+		public void call(Object peer, String name) {
+			if (!ClientCalls.dial((UUID) peer, name)) {
+				flash(Component.translatable("gui.lamplight.phone.error.call_failed"));
+			}
+			dirty = true;
+		}
+
+		@Override
+		public void answer() {
+			ClientCalls.answer();
+			dirty = true;
+		}
+
+		@Override
+		public void decline() {
+			ClientCalls.decline();
+			dirty = true;
+		}
+
+		@Override
+		public void hangUp() {
+			ClientCalls.hangUp();
+			dirty = true;
+		}
+
+		@Override
+		public void toggleMute() {
+			ClientCalls.toggleMute();
+			dirty = true;
+		}
+
+		@Override
+		public void cycleMicrophone() {
+			List<String> devices = Microphone.devices();
+			int at = devices.indexOf(PhoneState.microphone());
+			PhoneState.setMicrophone(devices.get((at + 1) % devices.size()));
+			Microphone.stopMeter();
+			if (!ClientCalls.isBusy()) {
+				Microphone.startMeter(PhoneState.microphone(), PhoneState::micGain);
+			}
+			dirty = true;
+		}
+
+		@Override
+		public void adjustMicGain(int direction) {
+			PhoneState.setMicGain(PhoneState.micGain() + direction * PhoneState.GAIN_STEP);
+			dirty = true;
+		}
+
+		@Override
+		public void adjustCallVolume(int direction) {
+			PhoneState.setCallVolume(PhoneState.callVolume() + direction * PhoneState.GAIN_STEP);
 			dirty = true;
 		}
 	}
@@ -623,6 +706,51 @@ public class PhoneScreen extends Screen {
 		@Override
 		public String tr(String key) {
 			return Component.translatable("gui.lamplight.phone." + key).getString();
+		}
+
+		@Override
+		public boolean voiceAvailable() {
+			return ClientCalls.available();
+		}
+
+		@Override
+		public String microphoneName() {
+			String name = PhoneState.microphone();
+			return name.isEmpty() ? tr("system_default") : name;
+		}
+
+		@Override
+		public int micGainPercent() {
+			return Math.round(PhoneState.micGain() * 100.0F);
+		}
+
+		@Override
+		public int callVolumePercent() {
+			return Math.round(PhoneState.callVolume() * 100.0F);
+		}
+
+		PhoneUi.CallView call() {
+			ClientCalls.Phase phase = ClientCalls.phase();
+			if (phase == ClientCalls.Phase.IDLE) {
+				return null;
+			}
+			PhoneUi.CallMode mode = switch (phase) {
+				case DIALING, RINGING -> PhoneUi.CallMode.OUTGOING;
+				case INCOMING -> PhoneUi.CallMode.INCOMING;
+				case CONNECTED -> PhoneUi.CallMode.CONNECTED;
+				default -> PhoneUi.CallMode.ENDED;
+			};
+			long secs = ClientCalls.connectedSeconds();
+			String status = switch (phase) {
+				case DIALING -> tr("calling");
+				case RINGING -> tr("ringing");
+				case INCOMING -> tr("incoming_call");
+				case CONNECTED -> String.format(Locale.ROOT, "%d:%02d", secs / 60L, secs % 60L);
+				default -> tr(ClientCalls.endKey());
+			};
+			String problem = ClientCalls.audioProblem().isEmpty() ? "" : tr("call_audio_problem");
+			return new PhoneUi.CallView(mode, ClientCalls.peer(), ClientCalls.peerName(), status,
+					ClientCalls.muted(), ClientCalls.peerMuted(), problem);
 		}
 	}
 }

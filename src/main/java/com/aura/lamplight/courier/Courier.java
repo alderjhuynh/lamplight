@@ -2,6 +2,7 @@ package com.aura.lamplight.courier;
 
 import com.aura.lamplight.Lamplight;
 import com.aura.lamplight.courier.SendResultPayload.Result;
+import com.aura.lamplight.courier.voice.VoiceCalls;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,7 @@ public class Courier implements ModInitializer {
 			SEND_THROTTLES.remove(id);
 			SYNC_THROTTLES.remove(id);
 		});
+		VoiceCalls.init();
 		Lamplight.LOGGER.info("[courier] common init");
 	}
 

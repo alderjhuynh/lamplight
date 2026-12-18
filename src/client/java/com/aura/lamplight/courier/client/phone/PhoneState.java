@@ -37,6 +37,9 @@ public final class PhoneState {
 		int wallpaper = 0;
 		int caseColor = 0;
 		Map<String, Long> lastRead = new HashMap<>();
+		volatile String microphone = "";
+		volatile float micGain = 1.0F;
+		volatile float callVolume = 1.0F;
 	}
 
 	private static Data data;
@@ -88,6 +91,46 @@ public final class PhoneState {
 	public static void setCaseColor(int index) {
 		data().caseColor = Math.floorMod(index, CASE_COLORS.length);
 		save();
+	}
+
+	public static final float GAIN_MIN = 0.5F;
+	public static final float GAIN_MAX = 2.0F;
+	public static final float GAIN_STEP = 0.1F;
+
+	public static String microphone() {
+		String name = data().microphone;
+		return name == null ? "" : name;
+	}
+
+	public static void setMicrophone(String name) {
+		data().microphone = name == null ? "" : name;
+		save();
+	}
+
+	public static float micGain() {
+		return clampGain(data().micGain);
+	}
+
+	public static void setMicGain(float gain) {
+		data().micGain = clampGain(gain);
+		save();
+	}
+
+	public static float callVolume() {
+		return clampGain(data().callVolume);
+	}
+
+	public static void setCallVolume(float volume) {
+		data().callVolume = clampGain(volume);
+		save();
+	}
+
+	private static float clampGain(float value) {
+		if (Float.isNaN(value)) {
+			return 1.0F;
+		}
+		float stepped = Math.round(value / GAIN_STEP) * GAIN_STEP;
+		return Math.max(GAIN_MIN, Math.min(GAIN_MAX, stepped));
 	}
 
 	private static String key(UUID peer) {

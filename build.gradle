@@ -38,6 +38,9 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
+	implementation "io.github.jaredmdobson:concentus:1.0.2"
+	include "io.github.jaredmdobson:concentus:1.0.2"
+
 	// Force LWJGL past Minecraft's pinned version (see gradle.properties).
 	// Must run before the minecraft dependency resolves its libraries.
 	configurations.configureEach {

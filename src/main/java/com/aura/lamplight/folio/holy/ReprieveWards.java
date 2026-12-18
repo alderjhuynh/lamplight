@@ -119,7 +119,7 @@ public final class ReprieveWards {
                 ward.debts.removeIf(d -> d.pulses <= 0);
                 paying = true;
                 try {
-                    SideDamage.deal(level, t, FolioDamageTypes.HOLY, null, pay);
+                    SideDamage.dealNoKnockback(level, t, FolioDamageTypes.HOLY, null, pay);
                 } finally {
                     paying = false;
                 }

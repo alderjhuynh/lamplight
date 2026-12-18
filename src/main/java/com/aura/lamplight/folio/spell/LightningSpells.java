@@ -4,11 +4,9 @@ import com.aura.lamplight.folio.Folio;
 import com.aura.lamplight.folio.effect.DamageEffectHooks;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
-import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import com.aura.lamplight.folio.server.TimedBuffs;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,13 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +26,6 @@ import net.minecraft.world.phys.Vec3;
 public final class LightningSpells {
     private LightningSpells() {}
 
-    public static final Spell CONDUCTOR = Spells.register(new Conductor());
     public static final Spell CHAIN_SURGE = Spells.register(new ChainSurge());
     public static final Spell STORMCALL = Spells.register(new Stormcall());
     public static final Spell STATIC_FIELD = Spells.register(new StaticField());
@@ -41,11 +35,6 @@ public final class LightningSpells {
     }
 
     public static void registerHooks() {
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(LightningSpells::afterDamage);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            TETHERS.remove(handler.getPlayer().getUUID());
-            CHAINS.remove(handler.getPlayer().getUUID());
-        });
         DamageEffectHooks.registerModifier((level, target, source, damage) -> {
             if (damage <= 0.0F || !(target instanceof ServerPlayer player) || !TimedBuffs.active(player, STATIC_FIELD)) {
                 return damage;
@@ -73,204 +62,70 @@ public final class LightningSpells {
         fx.bolt(from, to, Fx.Palette.LIGHTNING.deep(), width * 2.2F, 4);
     }
 
-    private static final class Tether {
-        final List<UUID> targets = new ArrayList<>();
-        float share;
-        boolean sharing;
-    }
+    public static final class ChainSurge extends Spell {
+        private static final int HOP_TICKS = 3;
 
-    private static final Map<UUID, Tether> TETHERS = new HashMap<>();
-
-    private static void afterDamage(final LivingEntity entity, final DamageSource source, final float base, final float taken, final boolean blocked) {
-        if (taken <= 0.0F || !(entity.level() instanceof ServerLevel level) || TETHERS.isEmpty()
-            || !(source.getEntity() instanceof Player caster)) {
-            return;
-        }
-        Tether tether = TETHERS.get(caster.getUUID());
-        if (tether == null || tether.sharing || !tether.targets.contains(entity.getUUID())) {
-            return;
-        }
-        tether.sharing = true;
-        try {
-            Fx fx = Fx.on(level);
-            for (UUID id : new ArrayList<>(tether.targets)) {
-                if (id.equals(entity.getUUID()) || !(level.getEntity(id) instanceof LivingEntity other) || !other.isAlive()) {
-                    continue;
-                }
-                SpellCombat.damage(level, caster, other, SpellSchool.LIGHTNING, taken * tether.share, 0);
-                zap(fx, center(entity), center(other), 0.2F);
-            }
-        } finally {
-            tether.sharing = false;
-        }
-    }
-
-    public static final class Conductor extends ChanneledSpell {
-        public Conductor() {
-            super(Folio.id("conductor"), Component.translatable("spell.lamplight.conductor"),
-                SpellSchool.LIGHTNING, 14, 0.7D, 20 * 16, true);
-        }
-
-        @Override public int maxLevel() { return 5; }
-        @Override public int defaultLevel() { return 3; }
-        @Override public CastPose pose() { return CastPose.SPREAD; }
-        @Override public int maxChannelTicks(final int level) { return tier(level, 100, 120, 140, 160, 200); }
-        static int count(final int level) { return tier(level, 2, 2, 3, 3, 4); }
-        static float share(final int level) { return (float) tierD(level, 0.30, 0.38, 0.45, 0.52, 0.60); }
-        private static final double RANGE = 22.0D;
-
-        @Override
-        protected void channelStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin, final int spellLevel) {
-            Vec3 focus = SpellCombat.aimPoint(level, caster, 20.0D);
-            List<LivingEntity> near = SpellCombat.harmableNear(level, caster, focus, 10.0D);
-            near.removeIf(e -> !SpellCombat.hasLineOfSight(level, caster.getEyePosition(), e)
-                || e.distanceTo(caster) > RANGE);
-            Tether tether = new Tether();
-            tether.share = share(spellLevel);
-            for (LivingEntity e : near) {
-                if (tether.targets.size() >= count(spellLevel)) {
-                    break;
-                }
-                tether.targets.add(e.getUUID());
-            }
-            if (tether.targets.size() < 2) {
-                SpellKit.fail(caster, "conductor.no_targets");
-                return;
-            }
-            TETHERS.put(caster.getUUID(), tether);
-            SpellKit.sound(level, caster, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.5F, 2.0F);
-            SpellKit.sound(level, caster, SoundEvents.BEACON_ACTIVATE, 0.8F, 2.0F);
-        }
-
-        @Override
-        protected boolean channelTick(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin,
-                                      final int spellLevel, final int heldTicks, final int remaining) {
-            Tether tether = TETHERS.get(caster.getUUID());
-            if (tether == null) {
-                return false;
-            }
-            List<LivingEntity> alive = new ArrayList<>();
-            for (UUID id : new ArrayList<>(tether.targets)) {
-                if (level.getEntity(id) instanceof LivingEntity e && e.isAlive() && e.distanceTo(caster) <= RANGE + 6.0D) {
-                    alive.add(e);
-                } else {
-                    tether.targets.remove(id);
-                }
-            }
-            if (alive.size() < 2) {
-                return false;
-            }
-            Fx fx = Fx.on(level);
-            if (heldTicks % 2 == 0) {
-                Vec3 prev = hand(caster);
-                for (LivingEntity e : alive) {
-                    Vec3 c = center(e);
-                    zap(fx, prev, c, prev == null ? 0.15F : 0.14F);
-                    prev = c;
-                }
-                if (alive.size() > 2) {
-                    zap(fx, center(alive.get(alive.size() - 1)), center(alive.get(0)), 0.1F);
-                }
-            }
-            for (LivingEntity e : alive) {
-                if (heldTicks % 4 == 0) {
-                    fx.glyph(FxSprite.RING_THIN, e.position().add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.LIGHTNING.primary(), 1.1F, 6);
-                    fx.sparks(center(e), 2, 0.12D, Fx.Palette.LIGHTNING.highlight(), 0.07F, 7);
-                }
-                if (heldTicks % 20 == 10) {
-                    SpellCombat.damage(level, caster, e, SpellSchool.LIGHTNING, 0.0F + 0.5F, 1);
-                }
-            }
-            if (heldTicks % 12 == 0) {
-                SpellKit.sound(level, caster, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.25F, 2.0F);
-            }
-            return true;
-        }
-
-        @Override
-        protected void channelEnd(final ServerLevel level, final Player caster, final CastOrigin origin, final int spellLevel) {
-            Tether tether = TETHERS.remove(caster.getUUID());
-            if (tether == null) {
-                return;
-            }
-            Fx fx = Fx.on(level);
-            for (UUID id : tether.targets) {
-                if (level.getEntity(id) instanceof LivingEntity e) {
-                    fx.burst(center(e), Fx.Palette.LIGHTNING.primary(), 0.6F);
-                }
-            }
-            SpellKit.sound(level, caster, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.6F);
-        }
-    }
-
-    private static final class Chain {
-        final Set<UUID> hit = new HashSet<>();
-        Vec3 from;
-        long lastTick;
-    }
-
-    private static final Map<UUID, Chain> CHAINS = new HashMap<>();
-
-    public static final class ChainSurge extends MultiCastSpell {
         public ChainSurge() {
             super(Folio.id("chain_surge"), Component.translatable("spell.lamplight.chain_surge"),
-                SpellSchool.LIGHTNING, 20, 20 * 14, true, 4, 20 * 4);
+                SpellSchool.LIGHTNING, 22, 0, 20 * 12, true);
         }
 
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
-        @Override public int casts(final int level) { return tier(level, 3, 4, 4, 5, 6); }
         @Override public CastPose pose() { return CastPose.PALM; }
-        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(26.0D).withCone(0.7D, 16.0D); }
+        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(26.0D); }
+        static int targets(final int level) { return tier(level, 3, 4, 5, 6, 8); }
         static double arcRange(final int level) { return tierD(level, 7.0, 8.0, 9.0, 10.0, 12.0); }
-        static float damage(final int level) { return (float) tierD(level, 3.5, 4.5, 6.0, 7.5, 9.5); }
+        static float damage(final int level) { return (float) tierD(level, 4.0, 5.0, 6.5, 8.0, 10.0); }
         static int shock(final int level) { return tier(level, 2, 2, 3, 3, 4); }
 
         @Override
-        public void castAt(final ServerLevel level, final Player caster, final ItemStack source, final int index) {
-            int spellLevel = levelOf(source);
-            Chain chain = CHAINS.computeIfAbsent(caster.getUUID(), id -> new Chain());
-            long now = level.getGameTime();
-            if (index == 0 || now - chain.lastTick > castWindowTicks() + 20) {
-                chain.hit.clear();
-                chain.from = null;
-            }
-            chain.lastTick = now;
-
-            Vec3 origin = chain.from != null ? chain.from : hand(caster);
-            LivingEntity next;
-            if (chain.hit.isEmpty()) {
-                next = SpellTargeting.resolve(level, caster, targeting(spellLevel));
-            } else {
-                Vec3 at = origin;
-                List<LivingEntity> near = SpellCombat.harmableNear(level, caster, at, arcRange(spellLevel));
-                near.removeIf(e -> chain.hit.contains(e.getUUID()) || !SpellCombat.hasLineOfSight(level, at, e));
-                near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
-                next = near.isEmpty() ? null : near.get(0);
-            }
-            Fx fx = Fx.on(level);
-            if (next == null) {
-                if (chain.hit.isEmpty()) {
-                    SpellKit.fail(caster, "chain_surge.no_target");
-                } else {
-                    fx.burst(origin, Fx.Palette.LIGHTNING.primary(), 0.7F);
-                    SpellKit.sound(level, origin, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.4F, 1.9F);
-                }
+        public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
+            int spellLevel = levelOf(sourceItem);
+            LivingEntity first = SpellTargeting.resolve(level, caster, targeting(spellLevel));
+            if (first == null) {
+                SpellKit.fail(caster, "chain_surge.no_target");
                 return;
             }
-            chain.hit.add(next.getUUID());
-            Vec3 to = center(next);
-            zap(fx, origin, to, 0.3F);
-            fx.flash(origin, Fx.Palette.LIGHTNING.highlight(), 1.4F, 4);
+            Fx fx = Fx.on(level);
+            Vec3 start = hand(caster);
+            fx.flash(start, Fx.Palette.LIGHTNING.highlight(), 1.2F, 4);
+            SpellKit.sound(level, caster, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.3F, 2.0F);
+            Set<UUID> hit = new HashSet<>();
+            strike(level, caster, first, start, hit, 1, spellLevel);
+        }
+
+        private static void strike(final ServerLevel level, final Player caster, final LivingEntity target, final Vec3 from,
+                                   final Set<UUID> hit, final int count, final int spellLevel) {
+            hit.add(target.getUUID());
+            Fx fx = Fx.on(level);
+            Vec3 to = center(target);
+            zap(fx, from, to, 0.3F);
+            fx.flash(from, Fx.Palette.LIGHTNING.highlight(), 1.4F, 4);
             fx.burst(to, Fx.Palette.LIGHTNING.primary(), 1.0F);
-            fx.shockwave(to.subtract(0.0D, next.getBbHeight() * 0.4D, 0.0D), Fx.Palette.LIGHTNING.deep(), 1.6F);
+            fx.shockwave(to.subtract(0.0D, target.getBbHeight() * 0.4D, 0.0D), Fx.Palette.LIGHTNING.deep(), 1.6F);
             for (int i = 0; i < 4; i++) {
                 fx.bolt(to, to.add(Fx.randomDirection(level.getRandom()).scale(1.2D)), Fx.Palette.LIGHTNING.primary(), 0.1F, 4);
             }
-            SpellCombat.damage(level, caster, next, SpellSchool.LIGHTNING, damage(spellLevel) * (1.0F + 0.08F * chain.hit.size()), shock(spellLevel));
-            chain.from = to;
-            SpellKit.sound(level, to, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7F, 1.6F + 0.08F * chain.hit.size());
+            SpellCombat.damage(level, caster, target, SpellSchool.LIGHTNING, damage(spellLevel) * (1.0F + 0.08F * count), shock(spellLevel));
+            SpellKit.sound(level, to, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7F, 1.6F + 0.08F * count);
             SpellKit.sound(level, to, SoundEvents.TRIDENT_THUNDER.value(), 0.3F, 2.0F);
+            if (count >= targets(spellLevel)) {
+                return;
+            }
+            SpellKit.later(HOP_TICKS, () -> {
+                if (!caster.isAlive()) {
+                    return;
+                }
+                List<LivingEntity> near = SpellCombat.harmableNear(level, caster, to, arcRange(spellLevel));
+                near.removeIf(e -> hit.contains(e.getUUID()) || !SpellCombat.hasLineOfSight(level, to, e));
+                near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(to)));
+                if (near.isEmpty()) {
+                    fx.burst(to, Fx.Palette.LIGHTNING.primary(), 0.7F);
+                    return;
+                }
+                strike(level, caster, near.get(0), to, hit, count + 1, spellLevel);
+            });
         }
     }
 
@@ -329,8 +184,7 @@ public final class LightningSpells {
 
         private static void strike(final ServerLevel level, final Player caster, final Vec3 ground, final int spellLevel, final double radius) {
             Fx fx = Fx.on(level);
-            HullFx.pillar(level, ground, 38.0F, (float) (0.25D + radius * 0.08D), 0xFFFFFF, 0x7FE8FF, 9, 40.0F);
-            fx.bolt(ground.add(0.0D, 34.0D, 0.0D), ground, Fx.Palette.LIGHTNING.highlight(), 0.5F, 7);
+            com.aura.lamplight.arcanum.server.RebuildHandler.visualBoltAt(level, ground, caster.getYRot());
             fx.flash(ground.add(0.0D, 0.5D, 0.0D), 0xFFFFFFFF, (float) radius * 2.2F, 7);
             fx.shockwave(ground.add(0.0D, 0.1D, 0.0D), Fx.Palette.LIGHTNING.primary(), (float) radius * 1.5F);
             level.sendParticles(new com.aura.lamplight.folio.particle.BlastwaveParticleOptions((float) radius * 0.9F),
@@ -355,6 +209,8 @@ public final class LightningSpells {
     }
 
     public static final class StaticField extends Spell {
+        private static final net.minecraft.resources.Identifier FIELD_OUTLINE = Folio.id("static_field");
+
         public StaticField() {
             super(Folio.id("static_field"), Component.translatable("spell.lamplight.static_field"),
                 SpellSchool.LIGHTNING, 22, 0, 20 * 26, true);
@@ -385,6 +241,15 @@ public final class LightningSpells {
             TimedBuffs.start(player, this, spellLevel, duration(spellLevel), true, new TimedBuffs.Listener() {
                 @Override
                 public void onTick(final ServerPlayer p, final TimedBuffs.Buff buff) {
+                    com.aura.lamplight.folio.fx.SpellOutline.apply(p, FIELD_OUTLINE, 0x7FE8FF, 10);
+                    if (p.tickCount % 20 == 0) {
+                        fx.ring(FxSprite.RING_THIN, p.position().add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.LIGHTNING.primary(), 2.4F, 14);
+                        fx.glyph(FxSprite.GLYPH_ARCANE, p.position().add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.LIGHTNING.deep(), 1.8F, 20);
+                    }
+                    if (p.tickCount % 7 == 0) {
+                        Vec3 a0 = p.position().add(Fx.randomDirection(level.getRandom()).scale(0.9D)).add(0.0D, 1.0D, 0.0D);
+                        fx.bolt(a0, a0.add(Fx.randomDirection(level.getRandom()).scale(0.7D)), Fx.Palette.LIGHTNING.highlight(), 0.06F, 3);
+                    }
                     if (p.tickCount % 3 == 0) {
                         double a = p.tickCount * 0.45D;
                         Vec3 at = p.position().add(Math.cos(a) * 0.7D, 0.2D + (p.tickCount % 24) / 24.0D * 1.6D, Math.sin(a) * 0.7D);
@@ -397,6 +262,7 @@ public final class LightningSpells {
 
                 @Override
                 public void onEnd(final ServerPlayer p, final TimedBuffs.Buff buff, final boolean expired) {
+                    com.aura.lamplight.folio.fx.SpellOutline.remove(p, FIELD_OUTLINE);
                     fx.burst(p.position().add(0.0D, 1.0D, 0.0D), Fx.Palette.LIGHTNING.primary(), 0.7F);
                     SpellKit.sound(level, p, SoundEvents.BEACON_DEACTIVATE, 0.6F, 2.0F);
                 }

@@ -6,7 +6,7 @@ import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.effect.SchoolStatus;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
-import com.aura.lamplight.folio.particle.BlastwaveParticleOptions;
+import com.aura.lamplight.folio.particle.GroundWaveParticleOptions;
 import com.aura.lamplight.folio.server.FolioCastHandler;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
@@ -39,7 +39,6 @@ import net.minecraft.world.phys.Vec3;
 public final class WindSpells {
     private WindSpells() {}
 
-    public static final Spell HUNDRED_FISTS = Spells.register(new HundredFists());
     public static final Spell COUNTER_STANCE = Spells.register(new CounterStance());
     public static final Spell SKYSTEP = Spells.register(new Skystep());
     public static final Spell METEOR_FIST = Spells.register(new MeteorFist());
@@ -49,8 +48,6 @@ public final class WindSpells {
     }
 
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
-    private static final Identifier FIST_SPEED = Folio.id("hundred_fists_speed");
-    private static final Identifier FIST_REACH = Folio.id("hundred_fists_reach");
 
     private static boolean bareHanded(final Player player) {
         return player.getMainHandItem().isEmpty();
@@ -64,7 +61,6 @@ public final class WindSpells {
         return true;
     }
 
-    private static final Set<UUID> FISTS_ACTIVE = new HashSet<>();
     private static final Map<UUID, Dive> DIVES = new HashMap<>();
     private static final Set<UUID> NO_FALL = new HashSet<>();
 
@@ -75,13 +71,10 @@ public final class WindSpells {
     }
 
     public static void registerHooks() {
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(WindSpells::afterDamage);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.getPlayer().getUUID();
-            FISTS_ACTIVE.remove(id);
             DIVES.remove(id);
             NO_FALL.remove(id);
-            removeFistModifiers(handler.getPlayer());
         });
         DamageEffectHooks.registerModifier((level, target, source, damage) -> {
             if (target instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
@@ -106,103 +99,6 @@ public final class WindSpells {
         });
     }
 
-    private static void removeFistModifiers(final Player player) {
-        AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
-        if (speed != null) {
-            speed.removeModifier(FIST_SPEED);
-        }
-        AttributeInstance reach = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
-        if (reach != null) {
-            reach.removeModifier(FIST_REACH);
-        }
-    }
-
-    private static void afterDamage(final LivingEntity entity, final DamageSource source, final float base, final float taken, final boolean blocked) {
-        if (taken <= 0.0F || !(source.getEntity() instanceof ServerPlayer player) || !FISTS_ACTIVE.contains(player.getUUID())
-            || !(entity.level() instanceof ServerLevel level) || !DamageEffectHooks.isMelee(source)) {
-            return;
-        }
-        HundredFists.jab(level, player, entity);
-    }
-
-    public static final class HundredFists extends ChanneledSpell {
-        public HundredFists() {
-            super(Folio.id("hundred_fists"), Component.translatable("spell.lamplight.hundred_fists"),
-                SpellSchool.WIND, 14, 0.5D, 20 * 16, true);
-        }
-
-        @Override public int maxLevel() { return 5; }
-        @Override public int defaultLevel() { return 3; }
-        @Override public CastPose pose() { return CastPose.FLURRY; }
-        @Override public int maxChannelTicks(final int level) { return tier(level, 100, 120, 140, 160, 200); }
-        static double speedBonus(final int level) { return tierD(level, 2.0, 3.0, 4.0, 5.0, 6.5); }
-        static double reachBonus(final int level) { return tierD(level, 0.5, 0.8, 1.1, 1.4, 1.8); }
-        static float jabDamage(final int level) { return (float) tierD(level, 1.5, 2.0, 2.8, 3.6, 4.6); }
-
-        @Override
-        protected void channelStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin, final int spellLevel) {
-            if (!requireBareHand(caster)) {
-                return;
-            }
-            removeFistModifiers(caster);
-            caster.getAttribute(Attributes.ATTACK_SPEED).addTransientModifier(
-                new AttributeModifier(FIST_SPEED, speedBonus(spellLevel), AttributeModifier.Operation.ADD_VALUE));
-            caster.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).addTransientModifier(
-                new AttributeModifier(FIST_REACH, reachBonus(spellLevel), AttributeModifier.Operation.ADD_VALUE));
-            FISTS_ACTIVE.add(caster.getUUID());
-            Fx fx = Fx.on(level);
-            fx.ring(FxSprite.RING_THIN, caster.position().add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.WIND.primary(), 2.5F, 10);
-            fx.burst(caster.position().add(0.0D, 1.0D, 0.0D), Fx.Palette.WIND.highlight(), 1.0F);
-            SpellKit.sound(level, caster, SoundEvents.BREEZE_CHARGE, 1.0F, 1.4F);
-            SpellKit.sound(level, caster, SoundEvents.WIND_CHARGE_BURST.value(), 0.9F, 1.5F);
-        }
-
-        @Override
-        protected boolean channelTick(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin,
-                                      final int spellLevel, final int heldTicks, final int remaining) {
-            if (!FISTS_ACTIVE.contains(caster.getUUID()) || !bareHanded(caster)) {
-                return false;
-            }
-            if (heldTicks % 3 == 0) {
-                Fx fx = Fx.on(level);
-                Vec3 view = caster.getViewVector(1.0F);
-                Vec3 side = view.cross(UP).normalize();
-                for (int s = -1; s <= 1; s += 2) {
-                    Vec3 fist = caster.position().add(0.0D, 1.15D, 0.0D).add(side.scale(0.4D * s)).add(view.scale(0.5D));
-                    fx.streak(fist, view.scale(0.18D).add(0.0D, 0.0D, 0.0D), Fx.Palette.WIND.highlight(), 0.25F, 5);
-                }
-            }
-            return true;
-        }
-
-        @Override
-        protected void channelEnd(final ServerLevel level, final Player caster, final CastOrigin origin, final int spellLevel) {
-            FISTS_ACTIVE.remove(caster.getUUID());
-            removeFistModifiers(caster);
-            Fx.on(level).ring(FxSprite.RING_SOFT, caster.position().add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.WIND.deep(), 2.0F, 8);
-        }
-
-        static void jab(final ServerLevel level, final ServerPlayer player, final LivingEntity hit) {
-            int spellLevel = TimedBuffs.level(player, HUNDRED_FISTS) > 0 ? TimedBuffs.level(player, HUNDRED_FISTS) : 3;
-            Fx fx = Fx.on(level);
-            Vec3 view = player.getViewVector(1.0F);
-            Vec3 at = hit.getBoundingBox().getCenter();
-            SchoolEffects.grant(SchoolStatus.SWIRL, player, player, 1);
-            fx.burst(at, Fx.Palette.WIND.highlight(), 0.6F);
-            fx.ring(FxSprite.RING_THIN, at, view, Fx.Palette.WIND.primary(), 1.6F, 5);
-            fx.slash(FxSprite.SLASH, at, view, (float) (level.getRandom().nextDouble() * Math.PI), Fx.Palette.WIND.highlight(), 2.2F, 5);
-            fx.tumble(FxSprite.FEATHER, at, Fx.Palette.WIND.highlight(), 0.3F, 14, view.scale(0.12D).add(0.0D, 0.03D, 0.0D), 0.0F, false);
-            for (LivingEntity behind : SpellCombat.harmableNear(level, player, at.add(view.scale(1.5D)), 1.6D)) {
-                if (behind != hit) {
-                    SpellCombat.damage(level, player, behind, SpellSchool.WIND, jabDamage(spellLevel), 0);
-                    fx.burst(behind.getBoundingBox().getCenter(), Fx.Palette.WIND.primary(), 0.5F);
-                }
-            }
-            SpellKit.sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7F, 1.6F);
-            SpellKit.sound(level, at, SoundEvents.WIND_CHARGE_THROW, 0.5F, 1.8F);
-        }
-    }
-
     public static final class CounterStance extends Spell {
         public CounterStance() {
             super(Folio.id("counter_stance"), Component.translatable("spell.lamplight.counter_stance"),
@@ -212,7 +108,7 @@ public final class WindSpells {
         @Override public int maxLevel() { return 5; }
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.GUARD; }
-        static int window(final int level) { return tier(level, 10, 12, 14, 17, 22); }
+        static int window(final int level) { return tier(level, 40, 50, 60, 80, 100); }
         static int swirl(final int level) { return tier(level, 2, 3, 3, 4, 5); }
 
         @Override
@@ -383,7 +279,7 @@ public final class WindSpells {
             fx.shockwave(at.add(0.0D, 0.1D, 0.0D), Fx.Palette.WIND.primary(), (float) radius * 1.8F);
             fx.ring(FxSprite.RING_THIN, at.add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.WIND.highlight(), (float) radius * 1.4F, 10);
             fx.glyph(FxSprite.VORTEX, at.add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.WIND.primary(), (float) radius, 16);
-            level.sendParticles(new BlastwaveParticleOptions((float) radius), at.x, at.y + 0.1D, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(new GroundWaveParticleOptions((float) radius, Fx.Palette.WIND.highlight() & 0xFFFFFF), at.x, at.y + 0.1D, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             for (int i = 0; i < 12; i++) {
                 double a = i * Math.PI * 2.0D / 12.0D;
                 fx.puff(at.add(Math.cos(a) * 0.5D, 0.2D, Math.sin(a) * 0.5D), 0xD8D2C4, 1.6F, 22,

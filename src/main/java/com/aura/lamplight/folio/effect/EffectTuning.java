@@ -16,7 +16,7 @@ public final class EffectTuning {
     public static final float RESILIENCE_REDUCTION_PER_STACK = 0.10F;
 
     // void
-    public static final float VOID_BONUS_PER_STACK = 0.10F;
+    public static final float VOID_BONUS_PER_STACK = 0.25F;
 
     // burn
     public static final float BURN_DAMAGE_PER_STACK = 0.5F;

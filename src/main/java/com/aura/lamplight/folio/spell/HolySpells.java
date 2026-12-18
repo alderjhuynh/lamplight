@@ -6,6 +6,7 @@ import com.aura.lamplight.folio.effect.RetributionHooks;
 import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.effect.SchoolStatus;
 import com.aura.lamplight.folio.fx.Fx;
+import com.aura.lamplight.folio.fx.SpellOutline;
 import com.aura.lamplight.folio.fx.FxSprite;
 import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.holy.HolyHealing;
@@ -54,6 +55,8 @@ public final class HolySpells {
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
     private static final int GOLD = 0xFFD23F;
     private static final int PALE = 0xFFF2B0;
+    private static final net.minecraft.resources.Identifier BENEDICTION_OUTLINE = Folio.id("benediction");
+    private static final net.minecraft.resources.Identifier SANCTUARY_OUTLINE = Folio.id("sanctuary");
 
     public static void registerHooks() {
         ReprieveWards.registerHooks();
@@ -142,6 +145,17 @@ public final class HolySpells {
                 fx.glyph(FxSprite.GLYPH_HOLY, c.add(0.0D, 0.06D, 0.0D), UP, GOLD, (float) radius, 26);
                 fx.ring(FxSprite.RING_THIN, c.add(0.0D, 0.08D, 0.0D), UP, PALE, (float) radius, 12);
             }
+            if (heldTicks % 10 == 0) {
+                fx.ring(FxSprite.RING_SOFT, c.add(0.0D, 0.12D, 0.0D), UP, GOLD, (float) radius, 14);
+            }
+            if (heldTicks % 2 == 0) {
+                double ea = level.getRandom().nextDouble() * Math.PI * 2.0D;
+                Vec3 edge = c.add(Math.cos(ea) * radius, 0.1D, Math.sin(ea) * radius);
+                fx.sprite(FxSprite.SPARKLE, edge, GOLD, 0.3F, 24, new Vec3(0.0D, 0.09D, 0.0D), 0.0F);
+            }
+            if (heldTicks % 30 == 0) {
+                fx.column(c, 3.0D, radius * 0.35D, PALE, 10);
+            }
             if (heldTicks % 4 == 0) {
                 double a = level.getRandom().nextDouble() * Math.PI * 2.0D;
                 double r = radius * Math.sqrt(level.getRandom().nextDouble());
@@ -151,6 +165,14 @@ public final class HolySpells {
             for (LivingEntity e : inside) {
                 Still s = stills.get(e.getUUID());
                 float ramp = Mth.clamp(s.ticks / (float) ramp(spellLevel), 0.0F, 1.0F);
+                // Everyone covered is outlined; the outline whitens as the stand-still bonus ramps to full.
+                if (heldTicks % 5 == 0) {
+                    int outline = ramp >= 1.0F ? 0xFFFFFF : ramp > 0.1F ? PALE : GOLD;
+                    SpellOutline.apply(e, SANCTUARY_OUTLINE, outline, 12);
+                }
+                if (heldTicks % 20 == 0) {
+                    fx.ring(FxSprite.RING_THIN, e.position().add(0.0D, 0.08D, 0.0D), UP, ramp >= 1.0F ? 0xFFFFFFFF : GOLD, 0.9F + ramp * 0.6F, 10);
+                }
                 if (heldTicks % 5 == 0 && ramp > 0.1F) {
                     int motes = 1 + (int) (ramp * 3.0F);
                     for (int i = 0; i < motes; i++) {
@@ -160,7 +182,15 @@ public final class HolySpells {
                     }
                 }
                 if (heldTicks % 10 == 5) {
-                    HolyHealing.heal(caster, e, base(spellLevel) * (0.25F + 1.75F * ramp));
+                    float healed = HolyHealing.heal(caster, e, base(spellLevel) * (0.25F + 1.75F * ramp));
+                    if (healed > 0.0F) {
+                        fx.burst(center(e), ramp >= 1.0F ? 0xFFFFFFFF : GOLD, 0.5F + ramp * 0.4F);
+                        fx.sprite(FxSprite.CROSS_HOLY, center(e).add(0.0D, 0.5D, 0.0D), PALE, 0.35F, 14, new Vec3(0.0D, 0.07D, 0.0D), 0.0F);
+                        fx.beam(FxSprite.BEAM_SOFT, c.add(0.0D, 0.3D, 0.0D), center(e), GOLD, 0.12F, 5);
+                        if (e instanceof ServerPlayer) {
+                            SpellKit.sound(level, center(e), SoundEvents.AMETHYST_BLOCK_CHIME, 0.4F, 1.8F);
+                        }
+                    }
                     if (ramp >= 1.0F && heldTicks % 20 == 5) {
                         fx.ring(FxSprite.RING_SOFT, e.position().add(0.0D, 0.1D, 0.0D), UP, 0xFFFFFFFF, 1.6F, 8);
                     }
@@ -175,7 +205,14 @@ public final class HolySpells {
         @Override
         protected void channelEnd(final ServerLevel level, final Player caster, final CastOrigin origin, final int spellLevel) {
             Vec3 c = CENTERS.remove(caster.getUUID());
-            SANCTUARIES.remove(caster.getUUID());
+            Map<UUID, Still> covered = SANCTUARIES.remove(caster.getUUID());
+            if (covered != null) {
+                for (UUID id : covered.keySet()) {
+                    if (level.getEntity(id) instanceof LivingEntity covered1) {
+                        SpellOutline.remove(covered1, SANCTUARY_OUTLINE);
+                    }
+                }
+            }
             if (c != null) {
                 Fx.on(level).ring(FxSprite.RING_SOFT, c.add(0.0D, 0.1D, 0.0D), UP, GOLD, (float) radius(spellLevel), 12);
                 SpellKit.sound(level, c, SoundEvents.BEACON_DEACTIVATE, 1.0F, 1.5F);
@@ -306,14 +343,23 @@ public final class HolySpells {
         }
         float share = Benediction.share(blessing.level());
         Fx fx = Fx.on(level);
+        fx.flash(center(attacker), PALE, 2.0F, 4);
+        fx.ring(FxSprite.RING_THIN, attacker.position().add(0.0D, 0.1D, 0.0D), UP, GOLD, 1.8F, 8);
+        SpellKit.sound(level, center(attacker), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.5F);
         for (LivingEntity ally : SpellCombat.friendliesNear(level, attacker, attacker.position(), 8.0D)) {
             float amount = taken * share * (ally == attacker ? 1.0F : 0.6F);
-            if (HolyHealing.heal(healer, ally, amount) > 0.0F && ally != attacker) {
+            float healed = HolyHealing.heal(healer, ally, amount);
+            if (healed > 0.0F && ally != attacker) {
                 Vec3 from = center(attacker);
                 Vec3 to = center(ally);
+                fx.beam(FxSprite.BEAM_SOFT, from, to, GOLD, 0.2F, 6);
                 for (int i = 0; i < 6; i++) {
                     fx.glow(from.lerp(to, i / 6.0D).add(0.0D, Math.sin(i / 6.0D * Math.PI) * 0.4D, 0.0D), GOLD, 0.3F, 8, Vec3.ZERO);
                 }
+            }
+            if (healed > 0.0F) {
+                fx.burst(center(ally), GOLD, 0.7F);
+                fx.ring(FxSprite.RING_SOFT, ally.position().add(0.0D, 0.1D, 0.0D), UP, PALE, 1.5F, 8);
             }
             fx.sprite(FxSprite.CROSS_HOLY, center(ally).add(0.0D, 0.3D, 0.0D), PALE, 0.4F, 12, new Vec3(0.0D, 0.06D, 0.0D), 0.0F);
         }
@@ -351,13 +397,21 @@ public final class HolySpells {
             SpellKit.every(0, () -> {
                 if (BLESSED.get(target.getUUID()) != blessing || !target.isAlive() || level.getGameTime() > end) {
                     BLESSED.remove(target.getUUID(), blessing);
+                    SpellOutline.remove(target, BENEDICTION_OUTLINE);
+                    fx.ring(FxSprite.RING_SOFT, target.position().add(0.0D, 0.1D, 0.0D), UP, GOLD, 1.6F, 8);
+                    SpellKit.sound(level, center(target), SoundEvents.BEACON_DEACTIVATE, 0.6F, 1.6F);
                     return false;
                 }
                 age[0]++;
+                SpellOutline.apply(target, BENEDICTION_OUTLINE, GOLD, 10);
                 if (age[0] % 4 == 0) {
                     double a = age[0] * 0.3D;
                     fx.sprite(FxSprite.SPARKLE, target.position().add(Math.cos(a) * 0.55D, 0.1D + (age[0] % 40) / 40.0D * target.getBbHeight(), Math.sin(a) * 0.55D),
                         GOLD, 0.2F, 12, new Vec3(0.0D, 0.03D, 0.0D), 0.0F);
+                }
+                if (age[0] % 10 == 0) {
+                    fx.ring(FxSprite.RING_THIN, target.position().add(0.0D, target.getBbHeight() + 0.35D, 0.0D), UP, GOLD, 0.7F, 12);
+                    fx.ring(FxSprite.RING_SOFT, target.position().add(0.0D, 0.08D, 0.0D), UP, PALE, 1.3F, 10);
                 }
                 return true;
             });

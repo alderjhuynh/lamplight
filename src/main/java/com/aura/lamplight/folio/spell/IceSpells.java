@@ -15,7 +15,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import java.util.Random;
 
 public final class IceSpells {
     private IceSpells() {}
@@ -41,6 +46,8 @@ public final class IceSpells {
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.SPREAD; }
 
+        private static final double HALF_ANGLE_DEG = 24.0D;
+
         @Override public int maxChannelTicks(final int level) { return tier(level, 80, 100, 120, 140, 180); }
         static double length(final int level) { return tierD(level, 5.0, 6.0, 7.0, 8.0, 9.5); }
         static int pulseEvery(final int level) { return tier(level, 10, 8, 7, 6, 5); }
@@ -56,37 +63,52 @@ public final class IceSpells {
         protected boolean channelTick(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin,
                                       final int spellLevel, final int heldTicks, final int remaining) {
             Fx fx = Fx.on(level);
-            Vec3 view = caster.getViewVector(1.0F);
+            Vec3 view = caster.getViewVector(1.0F).normalize();
             Vec3 hand = handPoint(caster, 0.9D);
             double len = length(spellLevel);
+            double spread = Math.tan(Math.toRadians(HALF_ANGLE_DEG));
+            Random random = new Random(level.getRandom().nextLong());
 
-            for (int i = 0; i < 2; i++) {
-                Vec3 dir = view.add(Fx.randomDirection(level.getRandom()).scale(0.22D)).normalize();
-                fx.puff(hand, Fx.Palette.ICE.highlight(), 0.9F, 14, dir.scale(len / 11.0D), true);
+            for (int i = 0; i < 4; i++) {
+                double speed = 0.30D + random.nextDouble() * 0.30D;
+                int life = Math.max(4, (int) Math.ceil(len / speed));
+                float turn = (random.nextBoolean() ? 1.0F : -1.0F) * (0.22F + random.nextFloat() * 0.18F);
+                fx.spiral(FxSprite.SNOWFLAKE, hand, view.scale(speed), turn,
+                    random.nextInt(3) == 0 ? Fx.Palette.ICE.primary() : Fx.Palette.ICE.highlight(),
+                    0.26F + random.nextFloat() * 0.16F, life);
             }
-            fx.sparkCone(hand, view, 0.30D, 2, len / 9.0D, Fx.Palette.ICE.primary(), 0.10F, 10);
             if (heldTicks % 3 == 0) {
-                Vec3 dir = view.add(Fx.randomDirection(level.getRandom()).scale(0.3D)).normalize();
-                fx.tumble(FxSprite.SNOWFLAKE, hand, Fx.Palette.ICE.highlight(), 0.32F, 22, dir.scale(len / 14.0D), 0.01F, true);
-            }
-            if (heldTicks % 5 == 0) {
-                Vec3 mouth = hand.add(view.scale(len * 0.55D));
-                fx.puff(mouth, Fx.Palette.ICE.deep(), 2.2F, 12, view.scale(0.05D), false);
+                Vec3 side = view.cross(Math.abs(view.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D)).normalize();
+                Vec3 up = view.cross(side).normalize();
+                double rx = (random.nextDouble() * 2.0D - 1.0D) * 0.6D;
+                double ry = (random.nextDouble() * 2.0D - 1.0D) * 0.6D;
+                Vec3 dir = view.add(side.scale(rx * spread)).add(up.scale(ry * spread)).normalize();
+                fx.puff(hand, Fx.Palette.ICE.deep(), 0.9F, 16, dir.scale(0.12D + random.nextDouble() * 0.12D), false);
             }
             if (heldTicks % 9 == 0) {
                 SpellKit.sound(level, hand, SoundEvents.POWDER_SNOW_STEP, 0.6F, 0.7F + level.getRandom().nextFloat() * 0.3F);
             }
 
             if (heldTicks % pulseEvery(spellLevel) == 0) {
-                Vec3 eye = caster.getEyePosition();
-                for (LivingEntity target : SpellCombat.harmableNear(level, caster, eye, len)) {
-                    Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
+                double cos = Math.cos(Math.toRadians(HALF_ANGLE_DEG));
+                AABB box = new AABB(hand, hand.add(view.scale(len))).inflate(len * spread + 0.5D);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
+                        t -> t.isAlive() && SpellCombat.canHarm(caster, t))) {
+                    Vec3 center = target.getBoundingBox().getCenter();
+                    Vec3 to = center.subtract(hand);
                     double dist = to.length();
-                    if (dist < 0.01D || to.scale(1.0D / dist).dot(view) < 0.88D || !SpellCombat.hasLineOfSight(level, eye, target)) {
+                    if (dist > len + target.getBbWidth() * 0.5D) {
                         continue;
                     }
-                    SpellCombat.damage(level, caster, target, SpellSchool.ICE, pulseDamage(spellLevel), 1);
-                    fx.sparks(target.getBoundingBox().getCenter(), 3, 0.08D, Fx.Palette.ICE.highlight(), 0.08F, 8);
+                    if (dist > 1.5D && view.dot(to.scale(1.0D / dist)) < cos) {
+                        continue;
+                    }
+                    if (level.clip(new ClipContext(hand, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                            CollisionContext.empty())).getType() != HitResult.Type.MISS) {
+                        continue;
+                    }
+                    SpellCombat.damageNoKnockback(level, caster, target, SpellSchool.ICE, pulseDamage(spellLevel), 1);
+                    fx.sparks(center, 3, 0.08D, Fx.Palette.ICE.highlight(), 0.08F, 8);
                 }
             }
             return true;

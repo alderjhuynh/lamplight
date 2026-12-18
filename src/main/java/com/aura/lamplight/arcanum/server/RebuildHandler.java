@@ -582,10 +582,14 @@ public final class RebuildHandler {
     private static final Map<UUID, Integer> STATIC_STREAK = new HashMap<>();
 
     public static void visualBolt(LivingEntity target) {
-        LightningBolt bolt = new LightningBolt(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, target.level());
+        visualBoltAt(target.level(), target.position(), target.getYRot());
+    }
+
+    public static void visualBoltAt(net.minecraft.world.level.Level level, net.minecraft.world.phys.Vec3 pos, float yRot) {
+        LightningBolt bolt = new LightningBolt(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, level);
         bolt.setVisualOnly(true);
-        bolt.snapTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), 0.0F);
-        target.level().addFreshEntity(bolt);
+        bolt.snapTo(pos.x, pos.y, pos.z, yRot, 0.0F);
+        level.addFreshEntity(bolt);
     }
 
     private static void staticCharge(ServerLevel level, LivingEntity attacker, LivingEntity victim, float amount, int lvl) {

@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import com.aura.lamplight.folio.component.ModDataComponents;
 import com.aura.lamplight.folio.effect.FolioEffectSystem;
 import com.aura.lamplight.folio.entity.ModEntityTypes;
+import com.aura.lamplight.folio.item.FolioCreativeTab;
 import com.aura.lamplight.folio.item.ModItems;
 import com.aura.lamplight.folio.menu.FolioMenus;
 import com.aura.lamplight.folio.server.DragonbladeHandler;
@@ -65,10 +66,12 @@ public class Folio implements ModInitializer {
 		GalefistHandler.initialize();
 		FlameStrikeHandler.initialize();
 		FolioManaHandler.initialize();
+		com.aura.lamplight.folio.server.TrustList.initialize();
 		FolioCastHandler.initialize();
 		FolioBossBars.initialize();
 		TemporalFields.initialize();
 		ModItems.initialize();
+		FolioCreativeTab.register();
 		FolioTrades.initialize();
 	}
 

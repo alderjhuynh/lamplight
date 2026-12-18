@@ -18,6 +18,10 @@ public final class ModParticles {
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("blastwave"),
         FabricParticleTypes.complex(BlastwaveParticleOptions.CODEC, BlastwaveParticleOptions.STREAM_CODEC));
 
+    public static final ParticleType<GroundWaveParticleOptions> GROUND_WAVE = Registry.register(
+        BuiltInRegistries.PARTICLE_TYPE, Folio.id("ground_wave"),
+        FabricParticleTypes.complex(GroundWaveParticleOptions.CODEC, GroundWaveParticleOptions.STREAM_CODEC));
+
     public static final SimpleParticleType FIERY_SMOKE = Registry.register(
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("fiery_smoke"),
         FabricParticleTypes.simple());

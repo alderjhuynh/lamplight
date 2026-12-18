@@ -96,6 +96,14 @@ public abstract class Fx {
             pos.x, pos.y, pos.z);
     }
 
+    public void spiral(
+        final FxSprite sprite, final Vec3 pos, final Vec3 velocity, final float turnRate,
+        final int color, final float size, final int life
+    ) {
+        emit(new FxParticleOptions(FxKind.SPIRAL, sprite, true, opaque(color), size, life, velocity, turnRate),
+            pos.x, pos.y, pos.z);
+    }
+
     public void streak(final Vec3 pos, final Vec3 velocity, final int color, final float width, final int life) {
         emit(new FxParticleOptions(FxKind.STREAK, FxSprite.BEAM_SOFT, true, opaque(color), width, life, velocity, 0.0F),
             pos.x, pos.y, pos.z);

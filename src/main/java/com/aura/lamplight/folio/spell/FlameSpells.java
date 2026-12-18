@@ -4,11 +4,23 @@ import com.aura.lamplight.folio.Folio;
 import com.aura.lamplight.folio.effect.SchoolStatus;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
-import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.particle.BlastwaveParticleOptions;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import com.aura.lamplight.folio.server.TimedBuffs;
+import com.aura.lamplight.folio.particle.ModParticles;
+import com.aura.lamplight.folio.sound.FolioSounds;
+import com.mojang.math.Transformation;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Brightness;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Blocks;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -206,13 +218,14 @@ public final class FlameSpells {
             SpellKit.sound(level, impact, SoundEvents.FIRE_EXTINGUISH, 1.5F, 0.4F);
             int travel = 26;
             int[] age = {0};
+            Display.BlockDisplay rock = spawnRock(level, start, size);
             SpellKit.every(0, () -> {
                 age[0]++;
                 double t = Math.min(1.0D, age[0] / (double) travel);
                 double e = t * t;
                 Vec3 pos = start.lerp(impact, e);
                 Vec3 dir = impact.subtract(start).normalize();
-                HullFx.cube(level, pos, size, 0xFFF4D0, 0xFF7A1F, 3, 28.0F);
+                moveRock(rock, pos, size, age[0]);
                 fx.glow(pos, Fx.Palette.FLAME.primary(), size * 2.2F, 5, Vec3.ZERO);
                 fx.puff(pos.subtract(dir.scale(size * 0.6D)), 0xFF6A1A, size * 1.6F, 10, dir.scale(-0.2D), true);
                 fx.puff(pos.subtract(dir.scale(size)), 0x2A1E1A, size * 1.8F, 18, dir.scale(-0.1D), false);
@@ -223,20 +236,66 @@ public final class FlameSpells {
                 if (t < 1.0D) {
                     return true;
                 }
+                if (rock != null) {
+                    rock.discard();
+                }
                 land(level, caster, impact, radius, damage, size);
                 return false;
             });
         }
 
+        private static Display.BlockDisplay spawnRock(final ServerLevel level, final Vec3 at, final float size) {
+            Display.BlockDisplay rock = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+            if (rock == null) {
+                return null;
+            }
+            rock.setBlockState(Blocks.MAGMA_BLOCK.defaultBlockState());
+            rock.setBrightnessOverride(Brightness.FULL_BRIGHT);
+            rock.setViewRange(4.0F);
+            rock.setNoGravity(true);
+            rock.setInvulnerable(true);
+            rock.setPosRotInterpolationDuration(2);
+            rock.setTransformationInterpolationDuration(2);
+            rock.setPos(at.x, at.y, at.z);
+            applyRockTransform(rock, size, 0);
+            level.addFreshEntity(rock);
+            return rock;
+        }
+
+        private static void applyRockTransform(final Display.BlockDisplay rock, final float size, final int age) {
+            float edge = size * 2.0F;
+            Quaternionf spin = new Quaternionf().rotationXYZ(age * 0.11F, age * 0.17F, age * 0.07F);
+            Vector3f centre = new Vector3f(-edge / 2.0F, -edge / 2.0F, -edge / 2.0F).rotate(spin);
+            rock.setTransformation(new Transformation(centre, spin, new Vector3f(edge, edge, edge), null));
+            rock.setTransformationInterpolationDelay(0);
+        }
+
+        private static void moveRock(final Display.BlockDisplay rock, final Vec3 pos, final float size, final int age) {
+            if (rock == null || rock.isRemoved()) {
+                return;
+            }
+            rock.setPos(pos.x, pos.y, pos.z);
+            applyRockTransform(rock, size, age);
+        }
+
         private static void land(final ServerLevel level, final Player caster, final Vec3 impact, final double radius, final float damage, final float size) {
             Fx fx = Fx.on(level);
+            double fbSpread = 0.25D + radius * 0.3D;
+            Vec3 fb = impact.add(0.0D, 0.6D, 0.0D);
+            level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 1.0F, 0.65F, 0.25F), fb.x, fb.y, fb.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, fb.x, fb.y, fb.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(ParticleTypes.FLAME, fb.x, fb.y, fb.z, 30 + (int) (radius * 22.0D), fbSpread, fbSpread, fbSpread, 0.12D);
+            level.sendParticles(ParticleTypes.LAVA, fb.x, fb.y, fb.z, 8 + (int) (radius * 5.0D), fbSpread, fbSpread, fbSpread, 0.0D);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, fb.x, fb.y, fb.z, 10 + (int) (radius * 6.0D), fbSpread * 0.9D, fbSpread * 0.6D, fbSpread * 0.9D, 0.035D);
+            level.sendParticles(ParticleTypes.SMOKE, fb.x, fb.y, fb.z, 12 + (int) (radius * 8.0D), fbSpread * 1.3D, fbSpread * 0.8D, fbSpread * 1.3D, 0.02D);
+            level.sendParticles(ModParticles.FIERY_SMOKE, fb.x, fb.y, fb.z, 10 + (int) (radius * 6.0D), fbSpread * 0.9D, fbSpread * 0.6D, fbSpread * 0.9D, 0.04D);
+            level.playSound(null, fb.x, fb.y, fb.z, FolioSounds.FIREBALL_IMPACT_HEAVY, SoundSource.PLAYERS, 5.0F, 0.85F + level.getRandom().nextFloat() * 0.1F);
             fx.flash(impact.add(0.0D, 0.6D, 0.0D), 0xFFFFFFFF, (float) radius * 3.0F, 8);
             fx.burst(impact.add(0.0D, 0.8D, 0.0D), Fx.Palette.FLAME.highlight(), (float) radius * 0.7F);
             fx.shockwave(impact.add(0.0D, 0.1D, 0.0D), Fx.Palette.FLAME.primary(), (float) radius * 2.0F);
             fx.ring(FxSprite.RING_THIN, impact.add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.FLAME.highlight(), (float) radius * 1.6F, 12);
             fx.glyph(FxSprite.GLYPH_ARCANE, impact.add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.FLAME.deep(), (float) radius, 50);
-            level.sendParticles(new BlastwaveParticleOptions((float) radius * 1.1F), impact.x, impact.y + 0.1D, impact.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-            HullFx.pillar(level, impact, (float) radius * 3.0F, (float) radius * 0.25F, 0xFFF4D0, 0xFF7A1F, 12, 20.0F);
+            level.sendParticles(new BlastwaveParticleOptions(1.4F + (float) radius * 0.75F), impact.x, impact.y + 0.1D, impact.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             fx.sparks(impact.add(0.0D, 0.5D, 0.0D), 36, 0.7D, Fx.Palette.FLAME.primary(), 0.14F, 18);
             for (int i = 0; i < 14; i++) {
                 fx.tumble(FxSprite.STONE_CHIP, impact.add(0.0D, 0.4D, 0.0D), i % 2 == 0 ? 0x3A2A24 : 0xFF8A2E, 0.35F, 30,
@@ -251,9 +310,6 @@ public final class FlameSpells {
                 SpellCombat.damage(level, caster, target, SpellSchool.FLAME, damage * falloff, 4);
                 SpellCombat.shove(target, impact, 0.9D, 0.5D);
             }
-            SpellKit.sound(level, impact, SoundEvents.GENERIC_EXPLODE.value(), 3.0F, 0.6F);
-            SpellKit.sound(level, impact, SoundEvents.DRAGON_FIREBALL_EXPLODE, 2.0F, 0.7F);
-            SpellKit.sound(level, impact, SoundEvents.BLAZE_SHOOT, 1.5F, 0.4F);
         }
 
         @Override

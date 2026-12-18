@@ -15,6 +15,7 @@ import com.aura.lamplight.folio.fx.SpellOutline;
 import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.holy.HolyHealing;
 import com.aura.lamplight.folio.particle.BlastwaveParticleOptions;
+import com.aura.lamplight.folio.particle.GroundWaveParticleOptions;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import java.util.HashMap;
@@ -41,7 +42,6 @@ public final class BloodSpells {
     public static final Spell SCARLET_RITE = Spells.register(new ScarletRite());
     public static final Spell BLOODBOUND_THRALL = Spells.register(new BloodboundThrall());
     public static final Spell CRIMSON_HARVEST = Spells.register(new CrimsonHarvest());
-    public static final Spell VEIN_BURST = Spells.register(new VeinBurst());
     public static final Spell RETRIBUTION = Spells.register(new Retribution());
     public static final Spell BLOODHOUND = Spells.register(new BloodhoundSpell());
 
@@ -220,7 +220,7 @@ public final class BloodSpells {
             }
             if (heldTicks % 10 == 5) {
                 float amount = drain(spellLevel) * 0.5F;
-                SpellCombat.damage(level, caster, target, SpellSchool.BLOOD, amount, 0);
+                SpellCombat.damageNoKnockback(level, caster, target, SpellSchool.BLOOD, amount, 0);
                 float healed = HolyHealing.heal(caster, receiver, amount * 0.9F);
                 fx.sprite(FxSprite.DROP, from, BRIGHT, 0.3F, 12, to.subtract(from).normalize().scale(0.25D), 0.0F);
                 if (healed > 0.0F) {
@@ -420,7 +420,7 @@ public final class BloodSpells {
             fx.glyph(FxSprite.GLYPH_ARCANE, at.add(0.0D, 0.06D, 0.0D), UP, RED, 2.2F, 30);
             fx.shockwave(at.add(0.0D, 0.1D, 0.0D), DEEP, 3.5F);
             HullFx.pillar(level, at, 4.5F, 0.4F, BRIGHT, DEEP, 16, 26.0F);
-            level.sendParticles(new BlastwaveParticleOptions(2.6F), at.x, at.y + 0.1D, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(new GroundWaveParticleOptions(2.6F, RED & 0xFFFFFF), at.x, at.y + 0.1D, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             SpellKit.sound(level, at, SoundEvents.WITHER_SPAWN, 0.5F, 1.8F);
             SpellKit.sound(level, at, SoundEvents.SCULK_CATALYST_BLOOM, 1.4F, 0.5F);
             UUID owner = caster.getUUID();
@@ -505,49 +505,6 @@ public final class BloodSpells {
             SpellKit.sound(level, origin, SoundEvents.WARDEN_HEARTBEAT, 1.6F, 0.6F);
             SpellKit.sound(level, origin, SoundEvents.SCULK_CATALYST_BLOOM, 1.4F, 0.8F);
             SpellKit.sound(level, origin, SoundEvents.TOTEM_USE, 0.3F, 0.6F);
-        }
-    }
-
-    public static final class VeinBurst extends Spell {
-        public VeinBurst() {
-            super(Folio.id("vein_burst"), Component.translatable("spell.lamplight.vein_burst"),
-                SpellSchool.BLOOD, 18, 0, 20 * 8, true);
-        }
-
-        @Override public int maxLevel() { return 5; }
-        @Override public int defaultLevel() { return 3; }
-        @Override public CastPose pose() { return CastPose.CLENCH; }
-        @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(30.0D); }
-        static float perStack(final int level) { return (float) tierD(level, 1.4, 1.8, 2.3, 2.9, 3.6); }
-
-        @Override
-        public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
-            int spellLevel = levelOf(sourceItem);
-            LivingEntity target = SpellTargeting.resolve(level, caster, targeting(spellLevel));
-            int stacks = target == null ? 0 : SpellKit.consume(target, SchoolStatus.BLEED);
-            if (target == null || stacks == 0) {
-                SpellKit.fail(caster, "vein_burst.no_bleed");
-                return;
-            }
-            Vec3 c = center(target);
-            SpellCombat.damage(level, caster, target, SpellSchool.BLOOD, perStack(spellLevel) * stacks, 0);
-            Fx fx = Fx.on(level);
-            float size = 0.8F + stacks * 0.15F;
-            fx.burst(c, BRIGHT, size * 1.4F);
-            fx.sprite(FxSprite.SPLASH, c, RED, size * 3.0F, 8, Vec3.ZERO, 0.0F);
-            fx.ring(FxSprite.RING_THIN, c, caster.getViewVector(1.0F), RED, size * 1.8F, 8);
-            fx.sparks(c, 12 + stacks * 3, 0.5D, RED, 0.12F, 16);
-            for (int i = 0; i < 8 + stacks; i++) {
-                fx.sprite(FxSprite.DROP, c, i % 2 == 0 ? RED : DEEP, 0.3F, 22,
-                    Fx.randomDirection(level.getRandom()).scale(0.25D).add(0.0D, 0.12D, 0.0D), 0.0F);
-            }
-            fx.shockwave(c.subtract(0.0D, target.getBbHeight() * 0.45D, 0.0D), DEEP, 2.5F + stacks * 0.2F);
-            if (stacks >= 6) {
-                level.sendParticles(new BlastwaveParticleOptions(0.8F + stacks * 0.1F), c.x, target.getY() + 0.1D, c.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-            }
-            SpellKit.sound(level, c, SoundEvents.SCULK_CATALYST_BLOOM, 1.2F, 0.8F);
-            SpellKit.sound(level, c, SoundEvents.SLIME_BLOCK_BREAK, 1.2F, 0.6F);
-            SpellKit.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.4F, 1.6F);
         }
     }
 

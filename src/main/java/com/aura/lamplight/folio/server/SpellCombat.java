@@ -59,7 +59,7 @@ public final class SpellCombat {
             && living.isAlive()
             && !living.isSpectator()
             && !(living instanceof ArmorStand)
-            && isFriendly(caster, living);
+            && (isFriendly(caster, living) || TrustList.trusts(caster, living));
     }
 
 
@@ -72,6 +72,23 @@ public final class SpellCombat {
         final int stacks
     ) {
         if (!SideDamage.deal(level, target, FolioDamageTypes.of(school), caster, amount)) {
+            return false;
+        }
+        if (stacks > 0 && target.isAlive()) {
+            SchoolEffects.onSpellDamage(school, caster, target, stacks);
+        }
+        return true;
+    }
+
+    public static boolean damageNoKnockback(
+        final ServerLevel level,
+        final @Nullable LivingEntity caster,
+        final LivingEntity target,
+        final SpellSchool school,
+        final float amount,
+        final int stacks
+    ) {
+        if (!SideDamage.dealNoKnockback(level, target, FolioDamageTypes.of(school), caster, amount)) {
             return false;
         }
         if (stacks > 0 && target.isAlive()) {

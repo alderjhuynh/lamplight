@@ -7,6 +7,7 @@ import com.aura.lamplight.folio.effect.ProjectileBlockers;
 import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.effect.SchoolStatus;
 import com.aura.lamplight.folio.fx.Fx;
+import com.aura.lamplight.folio.fx.SpellOutline;
 import com.aura.lamplight.folio.fx.FxSprite;
 import com.aura.lamplight.folio.fx.HullFx;
 import com.aura.lamplight.folio.server.SpellCombat;
@@ -120,6 +121,7 @@ public final class ArcaneSpells {
         Fx fx = Fx.on(level);
         Vec3 view = player.getViewVector(1.0F);
         fx.slash(FxSprite.SLASH, center(entity), view, (float) (level.getRandom().nextDouble() * Math.PI), Fx.Palette.ARCANE.primary(), 0.8F, 6);
+        fx.sparks(center(entity), 4, 0.15D, Fx.Palette.ARCANE.highlight(), 0.08F, 8);
         SpellKit.later(10, () -> {
             if (!entity.isAlive() || !player.isAlive()) {
                 return;
@@ -129,6 +131,11 @@ public final class ArcaneSpells {
             fx.slash(FxSprite.SLASH, c, view, (float) (level.getRandom().nextDouble() * Math.PI), Fx.Palette.ARCANE.highlight(), 3.4F, 9);
             fx.slash(FxSprite.SLASH, c, view, 0.5F, Fx.Palette.ARCANE.primary(), 2.4F, 11);
             fx.sparks(c, 6, 0.2D, Fx.Palette.ARCANE.primary(), 0.1F, 10);
+            fx.flash(c, Fx.Palette.ARCANE.highlight(), 2.2F, 4);
+            fx.burst(c, Fx.Palette.ARCANE.primary(), 1.1F);
+            fx.ring(FxSprite.RING_THIN, c, view, Fx.Palette.ARCANE.highlight(), 2.2F, 8);
+            fx.slash(FxSprite.SLASH, c, view, (float) (Math.PI * 0.5D), Fx.Palette.ARCANE.deep(), 3.0F, 10);
+            fx.glyph(FxSprite.GLYPH_ARCANE, entity.position().add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.ARCANE.primary(), 1.0F, 10);
             SpellKit.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 0.6F);
             SpellKit.sound(level, c, SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.6F);
         });
@@ -250,6 +257,8 @@ public final class ArcaneSpells {
     private static final Map<UUID, ServerPlayer> NULLIFY_ACTIVE = new HashMap<>();
 
     public static final class Nullify extends Spell {
+        private static final net.minecraft.resources.Identifier NULLIFY_OUTLINE = Folio.id("nullify");
+
         public Nullify() {
             super(Folio.id("nullify"), Component.translatable("spell.lamplight.nullify"),
                 SpellSchool.ARCANE, 20, 0, 20 * 18, true);
@@ -276,6 +285,15 @@ public final class ArcaneSpells {
             TimedBuffs.start(player, this, spellLevel, window(spellLevel), true, new TimedBuffs.Listener() {
                 @Override
                 public void onTick(final ServerPlayer p, final TimedBuffs.Buff buff) {
+                    SpellOutline.apply(p, NULLIFY_OUTLINE, Fx.Palette.ARCANE.primary() & 0xFFFFFF, 10);
+                    if (p.tickCount % 20 == 0) {
+                        fx.glyph(FxSprite.RING_RUNIC, p.position().add(0.0D, 0.06D, 0.0D), UP, Fx.Palette.ARCANE.primary(), 1.6F, 24);
+                        fx.ring(FxSprite.RING_SOFT, p.position().add(0.0D, 1.0D, 0.0D), UP, Fx.Palette.ARCANE.deep(), 2.8F, 20);
+                    }
+                    if (p.tickCount % 4 == 0) {
+                        fx.glow(p.position().add(Fx.randomDirection(level.getRandom()).scale(1.4D)).add(0.0D, 1.0D, 0.0D),
+                            Fx.Palette.ARCANE.highlight(), 0.2F, 8, Vec3.ZERO);
+                    }
                     if (p.tickCount % 2 == 0) {
                         double a = p.tickCount * 0.35D;
                         for (int i = 0; i < 3; i++) {
@@ -289,6 +307,7 @@ public final class ArcaneSpells {
                 @Override
                 public void onEnd(final ServerPlayer p, final TimedBuffs.Buff buff, final boolean expired) {
                     NULLIFY_ACTIVE.remove(p.getUUID());
+                    SpellOutline.remove(p, NULLIFY_OUTLINE);
                     if (expired) {
                         fx.ring(FxSprite.RING_SOFT, p.position().add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.ARCANE.deep(), 1.8F, 8);
                     }

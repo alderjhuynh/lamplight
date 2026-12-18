@@ -34,6 +34,16 @@ public class FxParticle extends SingleQuadParticle {
     private final float param;
     private final float spin;
 
+    private final double ox;
+    private final double oy;
+    private final double oz;
+    private final Vec3 axisDir;
+    private final Vec3 side;
+    private final Vec3 up;
+    private final double axisSpeed;
+    private final double radiusRate;
+    private final double phase;
+
     protected FxParticle(
         final ClientLevel level, final double x, final double y, final double z,
         final FxParticleOptions options, final SpriteSet sprites
@@ -56,6 +66,17 @@ public class FxParticle extends SingleQuadParticle {
         this.spin = (this.random.nextFloat() - 0.5F) * 0.5F;
         this.roll = this.kind == FxKind.SLASH ? options.param() : this.random.nextFloat() * Mth.TWO_PI;
         this.oRoll = this.roll;
+
+        this.ox = x;
+        this.oy = y;
+        this.oz = z;
+        this.axisSpeed = this.vec.length();
+        this.axisDir = this.axisSpeed < 1.0E-6D ? new Vec3(0.0D, 1.0D, 0.0D) : this.vec.scale(1.0D / this.axisSpeed);
+        Vec3 ref = Math.abs(this.axisDir.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+        this.side = this.axisDir.cross(ref).normalize();
+        this.up = this.axisDir.cross(this.side).normalize();
+        this.radiusRate = (0.25D + this.random.nextDouble() * 0.75D) * Math.tan(Math.toRadians(24.0D));
+        this.phase = this.random.nextDouble() * Mth.TWO_PI;
 
         switch (this.kind) {
             case BILLBOARD, TUMBLE, PUFF -> {
@@ -81,6 +102,26 @@ public class FxParticle extends SingleQuadParticle {
 
     @Override
     public void tick() {
+        if (this.kind == FxKind.SPIRAL) {
+            this.xo = this.x;
+            this.yo = this.y;
+            this.zo = this.z;
+            this.oRoll = this.roll;
+            this.roll += this.spin;
+            if (this.age++ >= this.lifetime) {
+                this.remove();
+                return;
+            }
+            double d = this.axisSpeed * this.age;
+            double r = this.radiusRate * d;
+            double theta = this.phase + this.param * this.age;
+            double c = Math.cos(theta) * r;
+            double sn = Math.sin(theta) * r;
+            this.x = this.ox + this.axisDir.x * d + this.side.x * c + this.up.x * sn;
+            this.y = this.oy + this.axisDir.y * d + this.side.y * c + this.up.y * sn;
+            this.z = this.oz + this.axisDir.z * d + this.side.z * c + this.up.z * sn;
+            return;
+        }
         super.tick();
         if (this.kind == FxKind.TUMBLE || this.kind == FxKind.BILLBOARD || this.kind == FxKind.PUFF) {
             this.oRoll = this.roll;
@@ -127,6 +168,7 @@ public class FxParticle extends SingleQuadParticle {
             case STREAK -> 1.0F - 0.5F * t;
             case SLASH -> 0.85F + 0.25F * smooth(t / 0.5F);
             case WIND -> 1.0F;
+            case SPIRAL -> 0.7F + 0.3F * smooth(t / 0.3F);
         };
     }
 

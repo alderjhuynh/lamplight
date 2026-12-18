@@ -6,6 +6,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -22,12 +24,34 @@ public final class SideDamage {
         final @Nullable LivingEntity attacker,
         final float amount
     ) {
+        return deal(level, target, type, attacker, amount, false);
+    }
+
+    public static boolean dealNoKnockback(
+        final ServerLevel level,
+        final LivingEntity target,
+        final ResourceKey<DamageType> type,
+        final @Nullable LivingEntity attacker,
+        final float amount
+    ) {
+        return deal(level, target, type, attacker, amount, true);
+    }
+
+    private static boolean deal(
+        final ServerLevel level,
+        final LivingEntity target,
+        final ResourceKey<DamageType> type,
+        final @Nullable LivingEntity attacker,
+        final float amount,
+        final boolean noKnockback
+    ) {
         if (!target.isAlive() || amount <= 0.0F) {
             return false;
         }
-         DamageSource source = new CreditedSource(
+        DamageSource source = new CreditedSource(
             level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type),
-            attacker);
+            attacker,
+            noKnockback);
 
         LivingEntityLastHurtAccessor accessor = (LivingEntityLastHurtAccessor) target;
         int invulnerableTime = target.invulnerableTime;
@@ -42,8 +66,16 @@ public final class SideDamage {
     }
 
     private static final class CreditedSource extends DamageSource {
-        private CreditedSource(final Holder<DamageType> type, final @Nullable LivingEntity attacker) {
+        private final boolean noKnockback;
+
+        private CreditedSource(final Holder<DamageType> type, final @Nullable LivingEntity attacker, final boolean noKnockback) {
             super(type, null, attacker);
+            this.noKnockback = noKnockback;
+        }
+
+        @Override
+        public boolean is(final TagKey<DamageType> tag) {
+            return (this.noKnockback && DamageTypeTags.NO_KNOCKBACK.equals(tag)) || super.is(tag);
         }
 
         @Override

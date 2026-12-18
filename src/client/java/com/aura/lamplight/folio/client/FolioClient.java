@@ -29,6 +29,7 @@ public class FolioClient implements ClientModInitializer {
 		EntityRenderers.register(ModEntityTypes.BLOOD_THRALL, ZombieRenderer::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_CHARGE, FlameOrbParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.BLASTWAVE, BlastwaveParticle.Provider::new);
+		ParticleProviderRegistry.getInstance().register(ModParticles.GROUND_WAVE, GroundWaveParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FIERY_SMOKE, FierySmokeParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.FLAME_STRIKE, FlameStrikeParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(ModParticles.SHIELD, ShieldParticle.Provider::new);

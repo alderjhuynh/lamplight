@@ -70,7 +70,7 @@ public final class ArcaneSpells {
         @Override public int defaultLevel() { return 3; }
         @Override public CastPose pose() { return CastPose.SIGIL; }
         @Override public TargetProfile targeting(final int level) { return TargetProfile.harm(32.0D); }
-        static int stacks(final int level) { return tier(level, 3, 4, 5, 6, 8); }
+        static int stacks(final int level) { return tier(level, 2, 2, 3, 3, 4); }
 
         @Override
         public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {

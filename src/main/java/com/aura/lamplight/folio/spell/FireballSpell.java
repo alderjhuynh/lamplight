@@ -24,12 +24,12 @@ public final class FireballSpell extends ChargeSpell {
 
     private static final int MAX_LEVEL = 5;
     private static final int FULL_CHARGE_HOLD_TICKS = 100;
-    private static final double CHARGE_MANA_PER_TICK = 0.4D;
+    private static final double CHARGE_MANA_PER_TICK = 0.8D;
 
     private static final Map<UUID, FireballEntity> ORBS = new HashMap<>();
 
     public FireballSpell() {
-        super(ID, Component.translatable("spell.lamplight.fireball"), SpellSchool.FLAME, 10, 40, false);
+        super(ID, Component.translatable("spell.lamplight.fireball"), SpellSchool.FLAME, 20, 40, false);
     }
 
     @Override

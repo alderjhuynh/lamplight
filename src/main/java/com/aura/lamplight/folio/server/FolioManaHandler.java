@@ -25,8 +25,8 @@ public final class FolioManaHandler {
     private static final Holder<Attribute> MANA = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MANA);
     private static final Holder<Attribute> MAX_MANA = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MAX_MANA);
 
-    private static final double OUT_OF_COMBAT_REGEN = 0.20D;
-    private static final double IN_COMBAT_REGEN = 0.06D;
+    private static final double OUT_OF_COMBAT_REGEN = 0.10D;
+    private static final double IN_COMBAT_REGEN = 0.03D;
     private static final long COMBAT_MEMORY_TICKS = 100L;
 
     private static final Holder<Attribute> MANA_REGEN = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MANA_REGEN);

@@ -2097,7 +2097,7 @@
   "message.lamplight.spell.binding.no_target": "Nothing to bind.",
   "message.lamplight.spell.binding.immune": "That target cannot be bound.",
   "spell.lamplight.shock": "Shock",
-  "spell.lamplight.shock.desc": "Wreathe an enemy in crackling current. Every other second it seizes up, stunned and blazing white, for as long as the shock lasts.",
+  "spell.lamplight.shock.desc": "Channel a crackling current into an enemy and stun them.",
   "message.lamplight.spell.shock.no_target": "Nothing to shock.",
   "message.lamplight.spell.shock.immune": "That target cannot be stunned.",
   "spell.lamplight.retribution": "Retribution",

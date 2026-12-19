@@ -177,6 +177,7 @@
     "panacea.SinkingMixin",
     "panacea.UndyingMixin",
     "panacea.VulnerabilityMixin",
+    "patchwork.sit.PlayerSittingPoseMixin",
     "safeguard.GlowSquidDropGateMixin",
     "safeguard.GlowSquidSpawnGateMixin",
     "tinkerer.CharmHurtServerMixin",

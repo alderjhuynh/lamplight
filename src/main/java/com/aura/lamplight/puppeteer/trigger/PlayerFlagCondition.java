@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Pose;
 
 public record PlayerFlagCondition(Flag flag, boolean match) implements TriggerCondition {
 
@@ -39,7 +40,7 @@ public record PlayerFlagCondition(Flag flag, boolean match) implements TriggerCo
         USING_ITEM("using_item", p -> p.isUsingItem()),
         USING_MAIN_HAND("using_main_hand", p -> p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND),
         USING_OFF_HAND("using_off_hand", p -> p.isUsingItem() && p.getUsedItemHand() == InteractionHand.OFF_HAND),
-        PASSENGER("passenger", p -> p.isPassenger()),
+        PASSENGER("passenger", p -> p.isPassenger() || p.getPose() == Pose.SITTING),
         CRAWLING("crawling", p -> !p.isInWater() && p.isVisuallySwimming());
 
         public static final Codec<Flag> CODEC = Codec.STRING.comapFlatMap(

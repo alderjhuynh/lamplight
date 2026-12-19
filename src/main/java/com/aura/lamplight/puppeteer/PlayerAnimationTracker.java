@@ -34,6 +34,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -526,8 +527,41 @@ public final class PlayerAnimationTracker {
 
     private static final int SIT_ROLL_WEIGHTS = 10;
 
+    public static boolean isSitAnimation(final @Nullable Identifier animationId) {
+        return animationId != null && SIT_FAMILY.contains(animationId);
+    }
+
+    public static List<Identifier> sitAnimationIds() {
+        return SIT_FAMILY.stream()
+            .sorted(java.util.Comparator.comparing(Identifier::toString))
+            .toList();
+    }
+
+    public static Identifier rollSitAnimation() {
+        int roll = RANDOM.nextInt(SIT_ROLL_WEIGHTS);
+        if (roll < 6) {
+            return Puppeteer.id("sit");
+        }
+        if (roll < 8) {
+            return Puppeteer.id("sit2");
+        }
+        return Puppeteer.id("sit3");
+    }
+
+    public static void setSitAnimation(final ServerPlayer player, final Identifier animationId) {
+        if (!SIT_FAMILY.contains(animationId)) {
+            throw new IllegalArgumentException("Not a sit animation: " + animationId);
+        }
+        SIT_ROLL.put(player.getUUID(), animationId);
+    }
+
+    public static void clearSitAnimation(final ServerPlayer player) {
+        SIT_ROLL.remove(player.getUUID());
+    }
+
     private static @Nullable Identifier puppeteer$refreshSitRoll(final ServerPlayer player, final UUID uuid) {
-        if (!player.isPassenger()) {
+        boolean sitting = player.getPose() == Pose.SITTING;
+        if (!player.isPassenger() && !sitting) {
             SIT_ROLL.remove(uuid);
             return null;
         }
@@ -535,15 +569,7 @@ public final class PlayerAnimationTracker {
         if (existing != null) {
             return existing;
         }
-        int roll = RANDOM.nextInt(SIT_ROLL_WEIGHTS);
-        Identifier chosen;
-        if (roll < 6) {
-            chosen = Puppeteer.id("sit");
-        } else if (roll < 8) {
-            chosen = Puppeteer.id("sit2");
-        } else {
-            chosen = Puppeteer.id("sit3");
-        }
+        Identifier chosen = rollSitAnimation();
         SIT_ROLL.put(uuid, chosen);
         return chosen;
     }

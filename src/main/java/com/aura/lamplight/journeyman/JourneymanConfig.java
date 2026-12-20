@@ -134,6 +134,7 @@ public final class JourneymanConfig {
 
 	public double salvageBaseYield = 0.40;
 	public double salvageMaxYield = 0.90;
+	public double[] salvageQualityBand = {-0.15, 0.0, 0.15, 0.30, 0.50, 0.75};
 
 	public boolean allowSelfRespec = true;
 	public int respecCostLevels = 30;
@@ -214,6 +215,10 @@ public final class JourneymanConfig {
 		return qualityRequirementScale[clampIndex(tierIndex, qualityRequirementScale.length)];
 	}
 
+	public double salvageQuality(final int tierIndex) {
+		return salvageQualityBand[clampIndex(tierIndex, salvageQualityBand.length)];
+	}
+
 	private static int clampIndex(final int i, final int length) {
 		return Math.max(0, Math.min(length - 1, i));
 	}
@@ -246,6 +251,7 @@ public final class JourneymanConfig {
 		qualityDurabilityBand = fit(qualityDurabilityBand, d.qualityDurabilityBand);
 		qualityRequirementScale = fit(qualityRequirementScale, d.qualityRequirementScale);
 		lootQualityWeights = fit(lootQualityWeights, d.lootQualityWeights);
+		salvageQualityBand = fit(salvageQualityBand, d.salvageQualityBand);
 		abilityCooldownMultiplier = Math.max(0.0, abilityCooldownMultiplier);
 		abilityManaMultiplier = Math.max(0.0, abilityManaMultiplier);
 		abilityReadyTicks = Math.max(20, abilityReadyTicks);

@@ -24,6 +24,7 @@ public class Cairn implements ModInitializer {
 		BandAssigner.register();
 		BandHealthBars.register();
 		PlayerMotion.register();
+		StructureGridCommand.register();
 		LOGGER.info("Cairn initialised");
 	}
 

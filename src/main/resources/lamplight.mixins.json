@@ -142,6 +142,7 @@
     "journeyman.EnchantQualityMixin",
     "journeyman.FishingHookSpeedMixin",
     "journeyman.FurnaceFuelMixin",
+    "journeyman.GrindstoneInputSlotMixin",
     "journeyman.GrindstoneResultSlotMixin",
     "journeyman.GrindstoneSalvageMixin",
     "journeyman.ItemCombinerPlayerAccessor",

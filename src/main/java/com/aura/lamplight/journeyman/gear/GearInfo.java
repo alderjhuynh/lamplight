@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -55,6 +56,9 @@ public final class GearInfo {
 		Item item = stack.getItem();
 		if (item instanceof BowItem || item instanceof CrossbowItem) {
 			return GearKind.RANGED;
+		}
+		if (item instanceof FishingRodItem) {
+			return GearKind.TOOL;
 		}
 		if (stack.has(DataComponents.WEAPON)) {
 			return GearKind.WEAPON;

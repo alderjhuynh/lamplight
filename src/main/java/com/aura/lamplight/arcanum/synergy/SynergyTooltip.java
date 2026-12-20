@@ -40,6 +40,15 @@ public final class SynergyTooltip {
         return null;
     }
 
+    public static boolean rendersHint(ItemStack stack, @Nullable Player player) {
+        if (stack.isEmpty() || stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)) return false;
+        if (com.aura.lamplight.arcanum.enchantment.ArcanumEnchantmentHelper.getSlotsForItem(stack).isEmpty()) return false;
+        for (Synergy synergy : Synergies.ALL) {
+            if (isVisible(synergy, stack, player)) return true;
+        }
+        return false;
+    }
+
     public static void append(ItemStack stack, @Nullable Player player, List<Component> lines) {
         List<Synergy> shown = new ArrayList<>();
         for (Synergy synergy : Synergies.ALL) {

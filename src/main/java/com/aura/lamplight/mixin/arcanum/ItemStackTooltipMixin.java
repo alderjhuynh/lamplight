@@ -19,8 +19,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -31,21 +30,21 @@ import java.util.Set;
 @Mixin(ItemStack.class)
 public class ItemStackTooltipMixin {
 
-    @Inject(method = "getTooltipLines", at = @At("RETURN"), cancellable = true)
-    private void arcanum$injectSlotTooltip(Item.TooltipContext tooltipContext, Player player,
-                                           net.minecraft.world.item.TooltipFlag tooltipFlag,
-                                           CallbackInfoReturnable<List<Component>> cir) {
+    // ModifyReturnValue (not a cancellable Inject): a cancelling Inject at RETURN makes
+    // Mixin skip every later handler on getTooltipLines, which silently dropped the
+    // journeyman / almanac tooltip lines on anything arcanum touches.
+    @ModifyReturnValue(method = "getTooltipLines", at = @At("RETURN"))
+    private List<Component> arcanum$injectSlotTooltip(List<Component> original, Item.TooltipContext tooltipContext, Player player,
+                                                      net.minecraft.world.item.TooltipFlag tooltipFlag) {
         ItemStack self = (ItemStack) (Object) this;
 
         if (self.is(Items.ENCHANTED_BOOK)) {
-            arcanum$bookTooltip(self, cir);
-            return;
+            return arcanum$bookTooltip(self, original);
         }
 
         List<SlotType> slots = ArcanumEnchantmentHelper.getSlotsForItem(self);
-        if (slots.isEmpty()) return;
+        if (slots.isEmpty()) return original;
 
-        List<Component> original = cir.getReturnValue();
         List<Component> modified = new ArrayList<>(original);
 
         List<Component> slotLines = new ArrayList<>();
@@ -79,14 +78,13 @@ public class ItemStackTooltipMixin {
 
         SynergyTooltip.append(self, player, modified);
 
-        cir.setReturnValue(modified);
+        return modified;
     }
 
-    private static void arcanum$bookTooltip(ItemStack self, CallbackInfoReturnable<List<Component>> cir) {
+    private static List<Component> arcanum$bookTooltip(ItemStack self, List<Component> original) {
         ItemEnchantments stored = ArcanumEnchantmentHelper.getStoredEnchantments(self);
-        if (stored.isEmpty()) return;
+        if (stored.isEmpty()) return original;
 
-        List<Component> original = cir.getReturnValue();
         List<Component> modified = new ArrayList<>(original);
         List<Holder<Enchantment>> holders = new ArrayList<>(stored.keySet());
 
@@ -127,7 +125,7 @@ public class ItemStackTooltipMixin {
             }
         }
 
-        cir.setReturnValue(modified);
+        return modified;
     }
 
     private static Component arcanum$displayName(Holder<Enchantment> holder, int level, ItemStack stack, Player player) {

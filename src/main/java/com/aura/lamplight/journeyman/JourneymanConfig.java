@@ -111,6 +111,9 @@ public final class JourneymanConfig {
 	public boolean randomizeCraftQuality = false;
 	public double randomDropOneTier = 0.25;
 	public double randomDropTwoTiers = 0.05;
+	public boolean qualityOnLoot = true;
+	public boolean qualityOnTrades = true;
+	public double[] lootQualityWeights = {10.0, 55.0, 25.0, 9.0, 1.0};
 
 	public double refineBaseMaterials = 2.0;
 	public double refineMaterialsPerTier = 2.0;
@@ -242,6 +245,7 @@ public final class JourneymanConfig {
 		qualityStatBand = fit(qualityStatBand, d.qualityStatBand);
 		qualityDurabilityBand = fit(qualityDurabilityBand, d.qualityDurabilityBand);
 		qualityRequirementScale = fit(qualityRequirementScale, d.qualityRequirementScale);
+		lootQualityWeights = fit(lootQualityWeights, d.lootQualityWeights);
 		abilityCooldownMultiplier = Math.max(0.0, abilityCooldownMultiplier);
 		abilityManaMultiplier = Math.max(0.0, abilityManaMultiplier);
 		abilityReadyTicks = Math.max(20, abilityReadyTicks);

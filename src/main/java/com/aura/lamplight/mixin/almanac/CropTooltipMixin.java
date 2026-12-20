@@ -8,8 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,15 +16,15 @@ import java.util.List;
 @Mixin(ItemStack.class)
 public abstract class CropTooltipMixin {
 
-	@Inject(method = "getTooltipLines", at = @At("RETURN"), cancellable = true)
-	private void almanac$cropSeasons(final Item.TooltipContext tooltipContext, final Player player,
-			final TooltipFlag tooltipFlag, final CallbackInfoReturnable<List<Component>> cir) {
+	@ModifyReturnValue(method = "getTooltipLines", at = @At("RETURN"))
+	private List<Component> almanac$cropSeasons(final List<Component> original, final Item.TooltipContext tooltipContext,
+			final Player player, final TooltipFlag tooltipFlag) {
 		final List<Component> lines = CropTooltip.linesFor((ItemStack) (Object) this);
 		if (lines.isEmpty()) {
-			return;
+			return original;
 		}
-		final List<Component> modified = new ArrayList<>(cir.getReturnValue());
+		final List<Component> modified = new ArrayList<>(original);
 		modified.addAll(Math.min(1, modified.size()), lines);
-		cir.setReturnValue(modified);
+		return modified;
 	}
 }

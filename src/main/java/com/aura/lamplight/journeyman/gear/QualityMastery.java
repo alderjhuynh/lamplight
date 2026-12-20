@@ -3,6 +3,7 @@ package com.aura.lamplight.journeyman.gear;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.skill.Skills;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,6 +41,33 @@ public final class QualityMastery {
 			result = cap.lower();
 		}
 		return result;
+	}
+
+	public static Quality rollLootTier(final RandomSource random) {
+		double[] weights = JourneymanConfig.get().lootQualityWeights;
+		double total = 0.0;
+		for (double w : weights) {
+			total += Math.max(0.0, w);
+		}
+		if (total <= 0.0) {
+			return Quality.PLAIN;
+		}
+		double roll = random.nextDouble() * total;
+		for (int i = 0; i < weights.length; i++) {
+			roll -= Math.max(0.0, weights[i]);
+			if (roll < 0.0) {
+				return Quality.values()[Math.min(i, Quality.MASTERWORK.ordinal())];
+			}
+		}
+		return Quality.PLAIN;
+	}
+
+	public static ItemStack stampFound(final ItemStack stack, final RandomSource random) {
+		if (stack.isEmpty() || !GearInfo.kind(stack).hasQuality() || stack.has(JourneymanComponents.QUALITY)) {
+			return stack;
+		}
+		stack.set(JourneymanComponents.QUALITY, new GearQuality(rollLootTier(random), "", null, false, 0.0F));
+		return stack;
 	}
 
 	public static ItemStack stamp(final ServerPlayer player, final ItemStack crafted) {

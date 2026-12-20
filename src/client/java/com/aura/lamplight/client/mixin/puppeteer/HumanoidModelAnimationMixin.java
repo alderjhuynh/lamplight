@@ -146,8 +146,13 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
 
         float tick = phase;
         float length = definition.lengthTicks();
-        if (definition.loop() && !definition.holdLastFrame()) {
-            if (length > 0.0F) {
+        boolean cycling = definition.loop() && !definition.holdLastFrame();
+        float loopStart = AnimationClientState.loopStart(definition);
+        boolean hasIntro = cycling && loopStart > 0.0F && loopStart < length;
+        if (cycling) {
+            if (hasIntro) {
+                tick = phase < length ? phase : loopStart + (phase - loopStart) % (length - loopStart);
+            } else if (length > 0.0F) {
                 tick = phase % length;
             }
         } else {
@@ -155,8 +160,7 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         }
 
         for (AnimationChannel channel : definition.channels()) {
-            Vector3[] sampled = channel.sample(tick,
-                definition.loop() && !definition.holdLastFrame() ? definition.lengthTicks() : 0.0F);
+            Vector3[] sampled = channel.sample(tick, cycling && !hasIntro ? definition.lengthTicks() : 0.0F);
             for (ModelPart part : puppeteer$partsFor(channel.part())) {
                 if (part == null) {
                     continue;

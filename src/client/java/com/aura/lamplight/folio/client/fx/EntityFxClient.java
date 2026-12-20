@@ -46,6 +46,7 @@ public final class EntityFxClient {
     private static final Map<Integer, List<Layer>> LAYERS = new HashMap<>();
 
     private static final Identifier CHAIN_TEXTURE = Folio.id("textures/entity/holy_chain.png");
+    private static final Identifier EYE_TEXTURE = Folio.id("textures/entity/astral_eye.png");
     private static final float TILE = 0.64F;
     private static final float SPIN_DEGREES_PER_TICK = 1.8F;
     private static final float TILT_DEGREES = 0F;
@@ -165,6 +166,8 @@ public final class EntityFxClient {
             for (Layer layer : live(id)) {
                 if (layer.kind == EntityFx.Kind.CHAINS) {
                     drawChains(layer, entity, (now - layer.born) + partial, partial, pose, collector, camera);
+                } else if (layer.kind == EntityFx.Kind.ASTRAL_EYE) {
+                    drawEye(layer, entity, (now - layer.born) + partial, partial, now, pose, collector, camera);
                 }
             }
         }
@@ -196,6 +199,51 @@ public final class EntityFxClient {
             }
         });
         pose.popPose();
+    }
+
+    private static void drawEye(final Layer layer, final Entity entity, final float age, final float partial, final long now,
+                                final PoseStack pose, final SubmitNodeCollector collector, final CameraRenderState camera) {
+        double x = Mth.lerp(partial, entity.xo, entity.getX());
+        double y = Mth.lerp(partial, entity.yo, entity.getY());
+        double z = Mth.lerp(partial, entity.zo, entity.getZ());
+        float bodyYaw = entity instanceof LivingEntity living
+            ? Mth.rotLerp(partial, living.yBodyRotO, living.yBodyRot) : entity.getYRot();
+
+        float appear = Mth.clamp(age / 12.0F, 0.0F, 1.0F);
+        appear = appear * appear * (3.0F - 2.0F * appear);
+        float left = (layer.expires - 2) - (now + partial);
+        float fade = Mth.clamp(left / 8.0F, 0.0F, 1.0F);
+        float visible = appear * fade;
+        if (visible <= 0.0F) {
+            return;
+        }
+
+        float pulse = 1.0F + 0.045F * Mth.sin(age * 0.16F);
+        float bob = Mth.sin(age * 0.1F) * 0.05F;
+        float rock = Mth.sin(age * 0.07F) * 3.5F;
+        float half = 1.05F * pulse * (0.7F + 0.3F * appear);
+
+        double yawRad = Math.toRadians(bodyYaw);
+        double behind = 0.9D;
+        float cx = (float) (x + Math.sin(yawRad) * behind - camera.pos.x);
+        float cy = (float) (y + entity.getBbHeight() * 0.62D + bob - camera.pos.y);
+        float cz = (float) (z - Math.cos(yawRad) * behind - camera.pos.z);
+
+        RenderType type = RenderTypes.entityTranslucentEmissive(EYE_TEXTURE);
+        float[] sizes = {half * 1.65F, half};
+        float[] strength = {0.2F, 1.0F};
+        float[] sway = {-rock * 0.6F, rock};
+        for (int i = 0; i < 2; i++) {
+            final float h = sizes[i];
+            final int color = (Math.round(255.0F * visible * strength[i]) << 24) | 0xFFFFFF;
+            pose.pushPose();
+            pose.translate(cx, cy, cz);
+            pose.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+            pose.mulPose(Axis.ZP.rotationDegrees(sway[i]));
+            collector.order(1 + i).submitCustomGeometry(pose, type, (pp, vc) ->
+                quad(vc, pp, -h, -h, 0.0F, h, -h, 0.0F, h, h, 0.0F, -h, h, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, color));
+            pose.popPose();
+        }
     }
 
     private static void edge(final VertexConsumer vc, final PoseStack.Pose pp,

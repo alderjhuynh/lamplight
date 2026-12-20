@@ -169,6 +169,7 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> SIFTER = key("sifter");
     public static final ResourceKey<Enchantment> SKEWER = key("skewer");
     public static final ResourceKey<Enchantment> SLIDE = key("slide");
+    public static final ResourceKey<Enchantment> SPELLGUARD = key("spellguard");
     public static final ResourceKey<Enchantment> SPLITTER = key("splitter");
     public static final ResourceKey<Enchantment> STAGGER = key("stagger");
     public static final ResourceKey<Enchantment> STOCCATA = key("stoccata");

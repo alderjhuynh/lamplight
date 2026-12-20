@@ -27,7 +27,7 @@ public final class SpellTargeting {
 
     public static Predicate<LivingEntity> filterFor(final LivingEntity caster, final TargetProfile profile) {
         return profile.mode() == TargetProfile.Mode.HARM
-            ? e -> SpellCombat.canHarm(caster, e)
+            ? e -> SpellCombat.canHarm(caster, e) && !com.aura.lamplight.folio.server.BloodveilState.isVeiled(e)
             : e -> SpellCombat.canHelp(caster, e);
     }
 

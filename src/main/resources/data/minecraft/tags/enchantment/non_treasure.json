@@ -159,6 +159,7 @@
     "lamplight:stored_blow",
     "lamplight:swath",
     "lamplight:tunneler",
-    "lamplight:borrowed_time"
+    "lamplight:borrowed_time",
+    "lamplight:spellguard"
   ]
 }

@@ -118,6 +118,8 @@
     "folio.BloodhoundLocatorBarMixin",
     "folio.BloodhoundCullMixin",
     "folio.BloodhoundGradeMixin",
+    "folio.LocalPlayerPhaseMixin",
+    "folio.ScreenEffectPhaseMixin",
     "folio.SketchOutlineChainMixin",
     "puppeteer.EntityRenderStateAnimationMixin",
     "puppeteer.fpanims.HeldItemsMixin",

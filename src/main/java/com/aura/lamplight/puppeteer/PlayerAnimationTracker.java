@@ -34,7 +34,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -62,6 +61,7 @@ public final class PlayerAnimationTracker {
     ) {}
 
     private static final ConcurrentHashMap<UUID, State> STATES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, Set<Identifier>> HELD = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Map<String, Long>> LAST_EVENT_AT = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Boolean> WAS_IN_WATER = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, EquipSnapshot> EQUIP_SNAPSHOTS = new ConcurrentHashMap<>();
@@ -90,6 +90,7 @@ public final class PlayerAnimationTracker {
         ServerPlayConnectionEvents.DISCONNECT.register(
             (handler, server) -> {
                 STATES.remove(handler.getPlayer().getUUID());
+                HELD.remove(handler.getPlayer().getUUID());
                 LAST_EVENT_AT.remove(handler.getPlayer().getUUID());
                 WAS_IN_WATER.remove(handler.getPlayer().getUUID());
                 EQUIP_SNAPSHOTS.remove(handler.getPlayer().getUUID());
@@ -221,6 +222,45 @@ public final class PlayerAnimationTracker {
         startOverlay(player, definition, player.level().getGameTime());
     }
 
+    public static void hold(final ServerPlayer player, final Identifier animationId) {
+        AnimationDefinition definition = AnimationDefinitions.byId(animationId);
+        if (definition == null) {
+            Puppeteer.LOGGER.warn("hold() called with unknown animation id {}", animationId);
+            return;
+        }
+        HELD.computeIfAbsent(player.getUUID(), id -> ConcurrentHashMap.newKeySet()).add(animationId);
+        startOverlay(player, definition, player.level().getGameTime());
+    }
+
+    public static void release(final ServerPlayer player, final Identifier animationId) {
+        UUID uuid = player.getUUID();
+        Set<Identifier> held = HELD.get(uuid);
+        if (held != null) {
+            held.remove(animationId);
+            if (held.isEmpty()) {
+                HELD.remove(uuid);
+            }
+        }
+        State state = STATES.get(uuid);
+        if (state == null) {
+            return;
+        }
+        List<Layer> kept = new ArrayList<>();
+        for (Layer layer : state.overlays()) {
+            if (!layer.animationId().equals(animationId)) {
+                kept.add(layer);
+            }
+        }
+        STATES.put(uuid, new State(state.continuous(), kept, state.lastBroadcast(), state.broadcastedRate(),
+            state.measuredSpeed(), state.gateSpeed(), state.lastInstant(), state.previousInstant(),
+            state.nextAmbientAt(), state.lastX(), state.lastZ()));
+    }
+
+    private static boolean isHeld(final UUID uuid, final Identifier animationId) {
+        Set<Identifier> held = HELD.get(uuid);
+        return held != null && held.contains(animationId);
+    }
+
     private static void startOverlay(final ServerPlayer player, final AnimationDefinition definition, final long gameTime) {
         UUID uuid = player.getUUID();
         State state = STATES.get(uuid);
@@ -350,6 +390,10 @@ public final class PlayerAnimationTracker {
                 continue;
             }
             if (puppeteer$isStaleHold(layer.animationId(), player)) {
+                continue;
+            }
+            if (isHeld(player.getUUID(), layer.animationId())) {
+                overlays.add(layer);
                 continue;
             }
             long elapsed = gameTime - layer.startGameTime();
@@ -527,41 +571,8 @@ public final class PlayerAnimationTracker {
 
     private static final int SIT_ROLL_WEIGHTS = 10;
 
-    public static boolean isSitAnimation(final @Nullable Identifier animationId) {
-        return animationId != null && SIT_FAMILY.contains(animationId);
-    }
-
-    public static List<Identifier> sitAnimationIds() {
-        return SIT_FAMILY.stream()
-            .sorted(java.util.Comparator.comparing(Identifier::toString))
-            .toList();
-    }
-
-    public static Identifier rollSitAnimation() {
-        int roll = RANDOM.nextInt(SIT_ROLL_WEIGHTS);
-        if (roll < 6) {
-            return Puppeteer.id("sit");
-        }
-        if (roll < 8) {
-            return Puppeteer.id("sit2");
-        }
-        return Puppeteer.id("sit3");
-    }
-
-    public static void setSitAnimation(final ServerPlayer player, final Identifier animationId) {
-        if (!SIT_FAMILY.contains(animationId)) {
-            throw new IllegalArgumentException("Not a sit animation: " + animationId);
-        }
-        SIT_ROLL.put(player.getUUID(), animationId);
-    }
-
-    public static void clearSitAnimation(final ServerPlayer player) {
-        SIT_ROLL.remove(player.getUUID());
-    }
-
     private static @Nullable Identifier puppeteer$refreshSitRoll(final ServerPlayer player, final UUID uuid) {
-        boolean sitting = player.getPose() == Pose.SITTING;
-        if (!player.isPassenger() && !sitting) {
+        if (!player.isPassenger()) {
             SIT_ROLL.remove(uuid);
             return null;
         }
@@ -569,7 +580,15 @@ public final class PlayerAnimationTracker {
         if (existing != null) {
             return existing;
         }
-        Identifier chosen = rollSitAnimation();
+        int roll = RANDOM.nextInt(SIT_ROLL_WEIGHTS);
+        Identifier chosen;
+        if (roll < 6) {
+            chosen = Puppeteer.id("sit");
+        } else if (roll < 8) {
+            chosen = Puppeteer.id("sit2");
+        } else {
+            chosen = Puppeteer.id("sit3");
+        }
         SIT_ROLL.put(uuid, chosen);
         return chosen;
     }
@@ -620,35 +639,115 @@ public final class PlayerAnimationTracker {
     }
 
     private static final class AnimationCommand {
+        private static @Nullable Identifier resolve(final com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+            Identifier requested = Identifier.tryParse(StringArgumentType.getString(context, "animation"));
+            if (requested == null) {
+                context.getSource().sendFailure(Component.literal("Not a valid animation id"));
+                return null;
+            }
+            Identifier id = requested.getNamespace().equals("minecraft") ? Puppeteer.id(requested.getPath()) : requested;
+            if (AnimationDefinitions.byId(id) == null) {
+                context.getSource().sendFailure(Component.literal("Unknown animation " + id));
+                return null;
+            }
+            return id;
+        }
+
+        private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> animationArgument() {
+            return Commands.argument("animation", StringArgumentType.string())
+                .suggests((context, builder) -> {
+                    for (AnimationDefinition definition : AnimationDefinitions.all()) {
+                        builder.suggest(definition.id().toString());
+                    }
+                    return builder.buildFuture();
+                });
+        }
+
+        private static int broadcastLoop(final CommandSourceStack source, final Identifier id, final int tick) {
+            for (ServerPlayer online : source.getServer().getPlayerList().getPlayers()) {
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(online,
+                    new com.aura.lamplight.puppeteer.network.AnimationLoopPayload(id, tick));
+            }
+            return 1;
+        }
+
         private static void register(final com.mojang.brigadier.CommandDispatcher<CommandSourceStack> dispatcher) {
             dispatcher.register(Commands.literal("animation")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("play")
-                    .then(Commands.argument("animation", StringArgumentType.string())
-                        .suggests((context, builder) -> {
-                            for (AnimationDefinition definition : AnimationDefinitions.all()) {
-                                builder.suggest(definition.id().toString());
-                            }
-                            return builder.buildFuture();
-                        })
+                    .then(animationArgument().executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        Identifier id = resolve(context);
+                        if (id == null) {
+                            return 0;
+                        }
+                        playOnce(player, id);
+                        context.getSource().sendSuccess(() -> Component.literal("Playing animation " + id), false);
+                        return 1;
+                    }))
+                )
+                .then(Commands.literal("hold")
+                    .then(animationArgument().executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        Identifier id = resolve(context);
+                        if (id == null) {
+                            return 0;
+                        }
+                        hold(player, id);
+                        context.getSource().sendSuccess(() -> Component.literal(
+                            "Holding animation " + id + " (use /animation stop " + id + " to end it)"), false);
+                        return 1;
+                    }))
+                )
+                .then(Commands.literal("stop")
+                    .then(animationArgument().executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        Identifier id = resolve(context);
+                        if (id == null) {
+                            return 0;
+                        }
+                        release(player, id);
+                        context.getSource().sendSuccess(() -> Component.literal("Stopped animation " + id), false);
+                        return 1;
+                    }))
+                )
+                .then(Commands.literal("loop")
+                    .then(animationArgument()
                         .executes(context -> {
-                            ServerPlayer player = context.getSource().getPlayerOrException();
-                            Identifier requested = Identifier.tryParse(StringArgumentType.getString(context, "animation"));
-                            if (requested == null) {
-                                context.getSource().sendFailure(Component.literal("Not a valid animation id"));
+                            Identifier id = resolve(context);
+                            if (id == null) {
                                 return 0;
                             }
-                            Identifier id = requested.getNamespace().equals("minecraft")
-                                ? Puppeteer.id(requested.getPath()) : requested;
-                            if (AnimationDefinitions.byId(id) == null) {
-                                context.getSource().sendFailure(Component.literal("Unknown animation " + id));
-                                return 0;
-                            }
-                            playOnce(player, id);
-                            context.getSource().sendSuccess(
-                                () -> Component.literal("Playing animation " + id), false);
+                            AnimationDefinition definition = AnimationDefinitions.byId(id);
+                            context.getSource().sendSuccess(() -> Component.literal(id + ": length " + definition.lengthTicks()
+                                + " ticks, loop=" + definition.loop() + ", loop_start_tick in file = " + definition.loopStartTick()), false);
                             return 1;
                         })
+                        .then(Commands.argument("tick", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                            .executes(context -> {
+                                Identifier id = resolve(context);
+                                if (id == null) {
+                                    return 0;
+                                }
+                                AnimationDefinition definition = AnimationDefinitions.byId(id);
+                                int tick = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "tick");
+                                if (tick >= definition.lengthTicks()) {
+                                    context.getSource().sendFailure(Component.literal(
+                                        "Loop start must be below the clip length (" + definition.lengthTicks() + ")"));
+                                    return 0;
+                                }
+                                context.getSource().sendSuccess(() -> Component.literal("Loop for " + id + " now wraps to tick " + tick
+                                    + " (temporary; put it in loop_start_tick in the animation JSON to keep it)"), true);
+                                return broadcastLoop(context.getSource(), id, tick);
+                            }))
+                        .then(Commands.literal("reset").executes(context -> {
+                            Identifier id = resolve(context);
+                            if (id == null) {
+                                return 0;
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal("Loop for " + id + " reset to the file value"), true);
+                            return broadcastLoop(context.getSource(), id, -1);
+                        }))
                     )
                 )
             );

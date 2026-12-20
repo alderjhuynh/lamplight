@@ -3,6 +3,7 @@ package com.aura.lamplight.puppeteer.client;
 import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
+import com.aura.lamplight.puppeteer.network.AnimationLoopPayload;
 import com.aura.lamplight.puppeteer.network.AnimationStatePayload;
 import java.util.HashMap;
 import java.util.List;
@@ -33,10 +34,24 @@ public final class AnimationClientState {
     );
 
     private static final Map<Integer, ActiveSet> BY_ENTITY_ID = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Integer> LOOP_OVERRIDES = new ConcurrentHashMap<>();
     private static final Map<Integer, Map<Identifier, Seen>> LAYER_SEEN = new HashMap<>();
     private static final Map<Integer, Map<Identifier, PhaseState>> LAYER_PHASE = new HashMap<>();
 
+    public static int loopStart(final AnimationDefinition definition) {
+        Integer override = LOOP_OVERRIDES.get(definition.id());
+        return override != null ? override : definition.loopStartTick();
+    }
+
     public static void initialize() {
+        ClientPlayNetworking.registerGlobalReceiver(AnimationLoopPayload.TYPE, (payload, context) ->
+            context.client().execute(() -> {
+                if (payload.startTick() < 0) {
+                    LOOP_OVERRIDES.remove(payload.animationId());
+                } else {
+                    LOOP_OVERRIDES.put(payload.animationId(), payload.startTick());
+                }
+            }));
         ClientPlayNetworking.registerGlobalReceiver(AnimationStatePayload.TYPE, (payload, context) -> {
             context.client().execute(() -> {
                 List<Layer> layers = payload.entries().stream()

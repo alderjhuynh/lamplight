@@ -56,6 +56,7 @@ public class Arcanum implements ModInitializer {
 		RebuildHandler.register();
 		com.aura.lamplight.arcanum.server.BorrowedTimeHandler.register();
 		com.aura.lamplight.arcanum.server.ArsenalHandler.register();
+		com.aura.lamplight.arcanum.server.SpellguardHandler.register();
 		com.aura.lamplight.arcanum.server.ResonanceProbeHandler.register();
 		ArcanumTestCommand.register();
 

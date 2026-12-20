@@ -15,7 +15,6 @@ import com.aura.lamplight.armory.Armory;
 import com.aura.lamplight.folio.Folio;
 import com.aura.lamplight.journeyman.JourneymanInit;
 import com.aura.lamplight.wayfarer.Wayfarer;
-import com.aura.lamplight.patchwork.sit.SitManager;
 import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.picturesque.Picturesque;
 import com.aura.lamplight.apostasy.Apostasy;
@@ -48,7 +47,6 @@ public class Lamplight implements ModInitializer {
 		new Folio().onInitialize();
 		new Wayfarer().onInitialize();
 		new Puppeteer().onInitialize();
-		SitManager.initialize();
 		new Picturesque().onInitialize();
 		new Apostasy().onInitialize();
 		new Courier().onInitialize();

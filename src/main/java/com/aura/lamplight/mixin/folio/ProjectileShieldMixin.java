@@ -14,7 +14,7 @@ public abstract class ProjectileShieldMixin {
 
     @Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
     private void lamplight$shieldBlock(final HitResult hitResult, final CallbackInfoReturnable<ProjectileDeflection> cir) {
-        if (ProjectileBlockers.tryBlock((Projectile) (Object) this)) {
+        if (ProjectileBlockers.tryBlock((Projectile) (Object) this, hitResult)) {
             cir.setReturnValue(ProjectileDeflection.NONE);
         }
     }

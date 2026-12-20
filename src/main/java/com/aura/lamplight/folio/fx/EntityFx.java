@@ -23,7 +23,8 @@ public final class EntityFx {
     public enum Kind {
         OUTLINE,
         WHITEOUT,
-        CHAINS;
+        CHAINS,
+        ASTRAL_EYE;
 
         public static Kind byOrdinal(final int ordinal) {
             Kind[] all = values();

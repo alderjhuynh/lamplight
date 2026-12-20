@@ -41,6 +41,8 @@ public final class ArcaneSpells {
     public static final Spell WAYMARK = Spells.register(new Waymark());
     public static final Spell NULLIFY = Spells.register(new Nullify());
     public static final Spell RECALL = Spells.register(new Recall());
+    public static final Spell PHASEWALK = Spells.register(new PhasewalkSpell());
+    public static final Spell ASTRAL_PROJECTION = Spells.register(new AstralProjectionSpell());
 
     public static void init() {
     }
@@ -54,6 +56,8 @@ public final class ArcaneSpells {
             NULLIFY_ACTIVE.remove(handler.getPlayer().getUUID());
         });
         ProjectileBlockers.register(Nullify::tryBlock);
+        PhasewalkSpell.registerHooks();
+        com.aura.lamplight.folio.server.AstralHandler.registerHooks();
     }
 
     private static Vec3 center(final LivingEntity e) {

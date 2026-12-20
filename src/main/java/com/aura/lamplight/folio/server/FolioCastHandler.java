@@ -137,6 +137,11 @@ public final class FolioCastHandler {
             return;
         }
 
+        if (AstralHandler.blocksCasting(player, spell)) {
+            message(player, "message.lamplight.spellbook.astral", ChatFormatting.GRAY);
+            return;
+        }
+
         UUID uuid = player.getUUID();
         if (CASTING.containsKey(uuid) || HOLDING.containsKey(uuid)) {
             message(player, "message.lamplight.spellbook.busy", ChatFormatting.GRAY);
@@ -319,6 +324,17 @@ public final class FolioCastHandler {
         if (castScope != null && castScope.equals(player.getUUID())) {
             castFizzled = true;
         }
+    }
+
+    /** Sets a spell's cooldown outright, for spells that only know how long it should be once they have ended. */
+    public static void setCooldown(final ServerPlayer player, final Spell spell, final int ticks) {
+        int scaled = (int) Math.round(ticks * FolioHooks.spell().cooldownScale(player));
+        if (scaled <= 0) {
+            return;
+        }
+        COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>())
+            .put(spell.id(), new Cooldown(player.level().getGameTime() + scaled, scaled));
+        ServerPlayNetworking.send(player, new SpellCooldownPayload(spell.id().toString(), scaled, scaled));
     }
 
     private static void startLockout(final ServerPlayer player, final Spell spell, final long now) {

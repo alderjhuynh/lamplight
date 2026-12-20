@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1459031311,
+    "spacing": 14,
+    "separation": 5
+  },
+  "structures": [
+    {
+      "structure": "lamplight:nether/cook_house_hoglin",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:nether/cook_house_salad",
+      "weight": 1
+    }
+  ]
+}

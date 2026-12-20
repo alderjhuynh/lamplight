@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1459031277,
+    "spacing": 20,
+    "separation": 8
+  },
+  "structures": [
+    {
+      "structure": "lamplight:cook_hamlet",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:cook_hamlet_mossy",
+      "weight": 1
+    }
+  ]
+}

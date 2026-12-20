@@ -11,6 +11,7 @@ import com.aura.lamplight.ambrosia.food.VanillaFoodEffects;
 import com.aura.lamplight.ambrosia.item.ModCreativeTab;
 import com.aura.lamplight.ambrosia.item.ModItems;
 import com.aura.lamplight.ambrosia.item.ModLoot;
+import com.aura.lamplight.ambrosia.structure.HamletLoot;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -37,6 +38,7 @@ public class Ambrosia implements ModInitializer {
 		ModCreativeTab.register();
 		ModFoods.register();
 		ModLoot.register();
+		HamletLoot.register();
 
 		LOGGER.info("Ambrosia registered");
 	}

@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_nether/farmer_house_nether_salad",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "values": [
+    "minecraft:dark_forest",
+    "minecraft:swamp",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:cherry_grove",
+    "minecraft:flower_forest",
+    "minecraft:forest",
+    "minecraft:taiga",
+    "lamplight:lush_valley",
+    "lamplight:cloud_forest",
+    "lamplight:moonlight_grove",
+    "lamplight:orchid_swamp",
+    "lamplight:lavender_forest",
+    "lamplight:coniferous_thicket",
+    "lamplight:forested_highlands",
+    "lamplight:mountain_grove",
+    "lamplight:sakura_grove",
+    "lamplight:birch_taiga"
+  ]
+}

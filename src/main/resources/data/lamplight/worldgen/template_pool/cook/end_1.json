@@ -1,0 +1,284 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_1",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_10",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_11",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_12",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_13",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_14",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_16",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_17",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_18",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_19",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_2",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_20",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_21",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_22",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_22w",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_23",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_24",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_25",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_26",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_27",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_28",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_29",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_3",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_30",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_31",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_4",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_5",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_6",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_7",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_8",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "lamplight:cook_houses/cook_end_1_9",
+        "processors": "lamplight:cook/random_contents",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

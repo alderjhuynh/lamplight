@@ -1,7 +1,7 @@
 {
-  "stations.focus": "У блока",
-  "stations.debug.on": "Хитбоксы Stations видны",
-  "stations.debug.off": "Хитбоксы Stations скрыты",
+  "ambrosia.stations.focus": "У блока",
+  "ambrosia.stations.debug.on": "Хитбоксы Stations видны",
+  "ambrosia.stations.debug.off": "Хитбоксы Stations скрыты",
   "handson_delight.pot.ready": "%s x %s",
   "handson_delight.pot.cooking": "%s через %s с",
   "handson_delight.melting_pot.left": "%s: осталось %s",

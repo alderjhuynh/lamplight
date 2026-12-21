@@ -18,8 +18,6 @@
     "apostasy.SkyRendererCataclysmMixin",
     "apostasy.HudMissingHeartMixin",
     "apostasy.SoulboundClientDropMixin",
-    "ambrosia.FryingPanFirstPersonMixin",
-    "ambrosia.FryingPanThirdPersonMixin",
     "ambrosia.appleskin.ClientTooltipComponentMixin",
     "ambrosia.appleskin.FoodDataAccessor",
     "ambrosia.appleskin.HudMixin",

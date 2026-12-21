@@ -20,7 +20,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class Hands {
-   private static final boolean ENABLED = !"false".equalsIgnoreCase(System.getProperty("stations.hands"));
+   private static final boolean ENABLED = !"false".equalsIgnoreCase(System.getProperty("ambrosia.stations.hands"));
    private static final float BEHIND = 2.0F;
    private static final float AHEAD = 3.0F;
    private static final double NEAR = 2.5;

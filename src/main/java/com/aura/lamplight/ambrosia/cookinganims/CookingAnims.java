@@ -3,6 +3,7 @@ package com.aura.lamplight.ambrosia.cookinganims;
 import com.aura.lamplight.ambrosia.cookinganims.assembly.BoardDishes;
 import com.aura.lamplight.ambrosia.cookinganims.delight.ModRecipeTypes;
 import com.aura.lamplight.ambrosia.cookinganims.station.CuttingBoardStation;
+import com.aura.lamplight.ambrosia.cookinganims.station.SkilletStation;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -25,6 +26,10 @@ public final class CookingAnims {
       PayloadTypeRegistry.clientboundPlay().register(KitchenRecipes.Payload.TYPE, KitchenRecipes.Payload.CODEC);
       if (CookingAnimsConfig.cuttingBoard()) {
          CuttingBoardStation.register();
+      }
+
+      if (CookingAnimsConfig.skillet()) {
+         SkilletStation.register();
       }
 
       ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {

@@ -93,6 +93,14 @@ public final class ModBlocks {
                     .lightLevel(state -> state.getValue(CampfireCookingPotBlock.LIT) ? 10 : 0)
                     .setId(SOUL_CAMPFIRE_COOKING_POT_KEY)));
 
+    public static final Block FRYING_PAN = register("frying_pan", new com.aura.lamplight.ambrosia.cookinganims.delight.SkilletBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(1.0F)
+                    .sound(net.minecraft.world.level.block.SoundType.LANTERN)
+                    .noOcclusion()
+                    .setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, Ambrosia.id("frying_pan")))));
+
     public static final Block CUTTING_BOARD = register("cutting_board", new CuttingBoardBlock(
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)

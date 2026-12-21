@@ -7,6 +7,7 @@ import com.aura.lamplight.ambrosia.cookinganims.CookingAnims;
 import com.aura.lamplight.ambrosia.cookinganims.KitchenRecipes;
 import com.aura.lamplight.ambrosia.cookinganims.assembly.BoardDishes;
 import com.aura.lamplight.ambrosia.cookinganims.station.CuttingBoardStation;
+import com.aura.lamplight.ambrosia.cookinganims.station.SkilletStation;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public final class CookingAnimsClient {
 
    public static void init() {
       StationsClient.registerBehavior(CuttingBoardStation.ID, BoardBehavior::new);
+      StationsClient.registerBehavior(SkilletStation.ID, SkilletBehavior::new);
       registerParticles();
       ClientPlayNetworking.registerGlobalReceiver(BoardDishes.Payload.TYPE, (payload, context) -> BoardDishes.receive(payload));
       ClientPlayNetworking.registerGlobalReceiver(KitchenRecipes.Payload.TYPE, (payload, context) -> KitchenRecipes.receive(payload));

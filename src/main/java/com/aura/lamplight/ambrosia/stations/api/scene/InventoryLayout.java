@@ -30,7 +30,7 @@ public record InventoryLayout(
          )
          .apply(instance, InventoryLayout::new)
    );
-   
+
    @SuppressWarnings("unused")
    public InventoryLayout {
       Vector3fc var8 = new Vector3f(pos);

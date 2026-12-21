@@ -23,6 +23,11 @@ public final class ModBlockEntities {
             FabricBlockEntityTypeBuilder.create(com.aura.lamplight.ambrosia.cookinganims.delight.CuttingBoardBlockEntity::new,
                     ModBlocks.CUTTING_BOARD).build());
 
+    public static final BlockEntityType<com.aura.lamplight.ambrosia.cookinganims.delight.SkilletBlockEntity> FRYING_PAN = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, Ambrosia.id("frying_pan"),
+            FabricBlockEntityTypeBuilder.create(com.aura.lamplight.ambrosia.cookinganims.delight.SkilletBlockEntity::new,
+                    ModBlocks.FRYING_PAN).build());
+
     public static void register() {
         Ambrosia.LOGGER.info("Registering block entities for {}", Ambrosia.MOD_ID);
     }

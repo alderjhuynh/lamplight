@@ -59,7 +59,7 @@ public final class DebugView {
       forced = !forced;
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player != null) {
-         minecraft.player.sendOverlayMessage(Component.translatable(forced ? "stations.debug.on" : "stations.debug.off"));
+         minecraft.player.sendOverlayMessage(Component.translatable(forced ? "ambrosia.stations.debug.on" : "ambrosia.stations.debug.off"));
       }
    }
 

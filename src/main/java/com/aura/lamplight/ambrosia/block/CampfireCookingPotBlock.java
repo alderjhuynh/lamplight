@@ -154,7 +154,7 @@ public class CampfireCookingPotBlock extends CookingPotBlock implements EntityBl
             if (!level.isClientSide()) {
                 pot.addIngredient(stack);
                 player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                stack.consume(1, player);
+                stack.consume(1, player); // respects creative mode
                 level.playSound(null, pos, AmbrosiaSounds.COOKING_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             return InteractionResult.SUCCESS;

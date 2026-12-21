@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Block;
 public final class ModItems {
     private ModItems() {}
 
-    public static final Item FRYING_PAN = register("frying_pan", FryingPanItem::new, new Item.Properties().stacksTo(1));
+    public static final Item FRYING_PAN = register("frying_pan", properties -> new BlockItem(ModBlocks.FRYING_PAN, properties), new Item.Properties().stacksTo(1));
     public static final Item COOKING_POT = register("cooking_pot",
             properties -> new CookingPotItem(ModBlocks.COOKING_POT, ModBlocks.CAMPFIRE_COOKING_POT,
                     ModBlocks.SOUL_CAMPFIRE_COOKING_POT, properties),

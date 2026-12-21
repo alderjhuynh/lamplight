@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,support=false": {
+   "model": "lamplight:block/frying_pan"
+  },
+  "facing=north,support=true": {
+   "model": "lamplight:block/frying_pan_support"
+  },
+  "facing=east,support=false": {
+   "model": "lamplight:block/frying_pan",
+   "y": 90
+  },
+  "facing=east,support=true": {
+   "model": "lamplight:block/frying_pan_support",
+   "y": 90
+  },
+  "facing=south,support=false": {
+   "model": "lamplight:block/frying_pan",
+   "y": 180
+  },
+  "facing=south,support=true": {
+   "model": "lamplight:block/frying_pan_support",
+   "y": 180
+  },
+  "facing=west,support=false": {
+   "model": "lamplight:block/frying_pan",
+   "y": 270
+  },
+  "facing=west,support=true": {
+   "model": "lamplight:block/frying_pan_support",
+   "y": 270
+  }
+ }
+}

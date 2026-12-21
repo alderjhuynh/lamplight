@@ -2140,9 +2140,9 @@
   "message.lamplight.spell.astral_projection.expired": "Your spirit is called home.",
   "message.lamplight.spell.astral_projection.marked": "Parting gaze: %s marked",
   "message.lamplight.spellbook.astral": "You can't cast while your spirit is out of your body.",
-  "stations.focus": "At the block",
-  "stations.debug.on": "Stations hit boxes shown",
-  "stations.debug.off": "Stations hit boxes hidden",
+  "ambrosia.stations.focus": "At the block",
+  "ambrosia.stations.debug.on": "Stations hit boxes shown",
+  "ambrosia.stations.debug.off": "Stations hit boxes hidden",
   "handson_delight.pot.ready": "%s x %s",
   "handson_delight.pot.cooking": "%s in %s s",
   "handson_delight.melting_pot.left": "%s: %s left",
@@ -2193,5 +2193,6 @@
   "tag.item.handson_delight.arranged": "Arranged Dishes",
   "tag.item.handson_delight.assembled": "Dishes Made on the Board",
   "tag.item.handson_delight.not_assembled": "Dishes Not Made on the Board",
-  "tag.item.handson_delight.workshop": "Workshop Materials"
+  "tag.item.handson_delight.workshop": "Workshop Materials",
+  "block.lamplight.frying_pan": "Frying Pan"
 }

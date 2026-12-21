@@ -36,7 +36,11 @@ public final class Platform {
         return FabricLoader.getInstance().isModLoaded(modId);
     }
 
-    public Path configDir() {
+    public void setItem(com.aura.lamplight.ambrosia.cookinganims.delight.SkilletBlockEntity pan, net.minecraft.world.item.ItemStack stack) {
+      pan.setStoredStack(stack);
+   }
+
+   public Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
     }
 

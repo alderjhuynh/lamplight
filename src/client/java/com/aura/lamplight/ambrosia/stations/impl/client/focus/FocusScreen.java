@@ -129,7 +129,7 @@ public final class FocusScreen extends Screen {
    }
 
    public FocusScreen() {
-      super(Component.translatable("stations.focus"));
+      super(Component.translatable("ambrosia.stations.focus"));
    }
 
    static boolean isOverWorld(double mouseX, double mouseY) {

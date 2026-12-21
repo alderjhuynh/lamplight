@@ -10,7 +10,6 @@
     "almanac.SeasonalGrowthMixin",
     "almanac.ServerLevelPrecipitationMixin",
     "almanac.SnowLayerThawMixin",
-    "ambrosia.CampfirePanCooldownMixin",
     "ambrosia.FamishedCanEatMixin",
     "ambrosia.FoodDataMixin",
     "ambrosia.NourishmentExhaustionMixin",

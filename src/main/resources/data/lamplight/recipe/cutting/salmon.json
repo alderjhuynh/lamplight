@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:salmon",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:salmon_fillets",
+        "count": 2
+      }
+    }
+  ]
+}

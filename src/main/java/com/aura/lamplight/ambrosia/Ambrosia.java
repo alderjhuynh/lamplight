@@ -12,6 +12,7 @@ import com.aura.lamplight.ambrosia.item.ModCreativeTab;
 import com.aura.lamplight.ambrosia.item.ModItems;
 import com.aura.lamplight.ambrosia.item.ModLoot;
 import com.aura.lamplight.ambrosia.structure.HamletLoot;
+import com.aura.lamplight.ambrosia.cookinganims.CookingAnims;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -35,6 +36,7 @@ public class Ambrosia implements ModInitializer {
 		PotParticles.register();
 		CookingPotRecipes.initialize();
 		ModItems.initialize();
+		CookingAnims.init();
 		ModCreativeTab.register();
 		ModFoods.register();
 		ModLoot.register();
@@ -42,6 +44,9 @@ public class Ambrosia implements ModInitializer {
 
 		LOGGER.info("Ambrosia registered");
 	}
+
+	// why do I even try to develop anymore; what's the point?
+	// at least this is a hobby and not my work or source of income
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);

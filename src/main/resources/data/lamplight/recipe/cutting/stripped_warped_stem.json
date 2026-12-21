@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:warped_stem",
+  "tool": "#minecraft:axes",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:stripped_warped_stem",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -27,6 +27,7 @@ import net.fabricmc.api.ClientModInitializer;
 public class LamplightClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		com.aura.lamplight.ambrosia.cookinganims.client.CookingAnimsClient.init();
 		new VantageClient().onInitializeClient();
 		new CairnClient().onInitializeClient();
 		new AlmanacClient().onInitializeClient();

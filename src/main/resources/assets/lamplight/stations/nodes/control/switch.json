@@ -1,0 +1,10 @@
+{
+  "visual": {"model": "lamplight:stations/control/switch"},
+  "control": {
+    "type": "toggle",
+    "axis": [1, 0, 0],
+    "range": [-12, 12],
+    "pivot": [0, 2, 0],
+    "base": {"model": "lamplight:stations/control/switch_base"}
+  }
+}

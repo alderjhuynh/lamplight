@@ -5,15 +5,51 @@
   },
   "elements": [
     {
-      "from": [1, 0, 2],
-      "to": [15, 1, 14],
+      "name": "base",
+      "from": [1, 0, 1],
+      "to": [12, 1, 15],
       "faces": {
-        "north": { "texture": "#board" },
-        "south": { "texture": "#board" },
-        "east": { "texture": "#board" },
-        "west": { "texture": "#board" },
-        "up": { "texture": "#board" },
-        "down": { "texture": "#board", "cullface": "down" }
+        "north": { "uv": [1, 15, 12, 16], "texture": "#board" },
+        "east": { "uv": [1, 15, 15, 16], "texture": "#board" },
+        "south": { "uv": [1, 15, 12, 16], "texture": "#board" },
+        "west": { "uv": [1, 15, 15, 16], "texture": "#board" },
+        "up": { "uv": [1, 1, 12, 15], "texture": "#board" },
+        "down": { "uv": [1, 1, 12, 15], "texture": "#board", "cullface": "down" }
+      }
+    },
+    {
+      "name": "handle",
+      "from": [13, 0, 1],
+      "to": [15, 1, 15],
+      "faces": {
+        "north": { "uv": [1, 15, 3, 16], "texture": "#board" },
+        "east": { "uv": [1, 15, 15, 16], "texture": "#board" },
+        "south": { "uv": [13, 15, 15, 16], "texture": "#board" },
+        "west": { "uv": [1, 15, 15, 16], "texture": "#board" },
+        "up": { "uv": [13, 1, 15, 15], "texture": "#board" },
+        "down": { "uv": [13, 1, 15, 15], "texture": "#board", "cullface": "down" }
+      }
+    },
+    {
+      "name": "north_gap",
+      "from": [12, 0, 1],
+      "to": [13, 1, 6],
+      "faces": {
+        "north": { "uv": [3, 15, 4, 16], "texture": "#board" },
+        "south": { "uv": [12, 15, 13, 16], "texture": "#board" },
+        "up": { "uv": [12, 1, 13, 6], "texture": "#board" },
+        "down": { "uv": [12, 10, 13, 15], "texture": "#board", "cullface": "down" }
+      }
+    },
+    {
+      "name": "south_gap",
+      "from": [12, 0, 10],
+      "to": [13, 1, 15],
+      "faces": {
+        "north": { "uv": [3, 15, 4, 16], "texture": "#board" },
+        "south": { "uv": [12, 15, 13, 16], "texture": "#board" },
+        "up": { "uv": [12, 10, 13, 15], "texture": "#board" },
+        "down": { "uv": [12, 1, 13, 6], "texture": "#board", "cullface": "down" }
       }
     }
   ]

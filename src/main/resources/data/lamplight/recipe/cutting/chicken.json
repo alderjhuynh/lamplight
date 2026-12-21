@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:chicken",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:chicken_cutlets",
+        "count": 2
+      }
+    }
+  ]
+}

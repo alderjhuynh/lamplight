@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:cornflower",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:blue_dye",
+        "count": 2
+      }
+    }
+  ]
+}

@@ -193,7 +193,17 @@
     "tinkerer.PlayerCharmAttributesMixin",
     "tinkerer.PlayerInventoryMenuAccessor",
     "tinkerer.ServerPlayerInitMenuInvoker",
-    "wayfarer.InventoryMenuBackpackAddonMixin"
+    "wayfarer.InventoryMenuBackpackAddonMixin",
+    "ambrosia.stations.BodyRotationControlMixin",
+    "ambrosia.stations.EntityMixin",
+    "ambrosia.stations.LivingEntityInvoker",
+    "ambrosia.stations.MobInvoker",
+    "ambrosia.stations.MobMixin",
+    "ambrosia.stations.MountMenuAccessor",
+    "ambrosia.cookinganims.RecipeManagerAccessor",
+    "ambrosia.cookinganims.ShapedRecipeAccessor",
+    "ambrosia.cookinganims.ShapelessRecipeAccessor",
+    "ambrosia.cookinganims.SingleItemRecipeAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

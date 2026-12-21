@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:mangrove_log",
+  "tool": "#minecraft:axes",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:stripped_mangrove_log",
+        "count": 1
+      }
+    }
+  ]
+}

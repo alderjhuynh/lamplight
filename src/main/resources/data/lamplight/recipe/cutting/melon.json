@@ -1,0 +1,14 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:melon",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:melon_slice",
+        "count": 9
+      },
+      "chance": 0.8
+    }
+  ]
+}

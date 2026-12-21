@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "#c:crops/rice",
+      "required": false
+    },
+    {
+      "id": "#c:grains",
+      "required": false
+    },
+    {
+      "id": "#c:crops/grain",
+      "required": false
+    },
+    {
+      "id": "#c:seeds",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:mutton",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:mutton_cutlets",
+        "count": 2
+      }
+    }
+  ]
+}

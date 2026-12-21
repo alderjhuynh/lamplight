@@ -1,0 +1,14 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "lamplight:tomato",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:tomato_seeds",
+        "count": 2
+      },
+      "chance": 0.75
+    }
+  ]
+}

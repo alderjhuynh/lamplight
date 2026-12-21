@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:allium",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:magenta_dye",
+        "count": 2
+      }
+    }
+  ]
+}

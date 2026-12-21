@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:cherry_log",
+  "tool": "#minecraft:axes",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:stripped_cherry_log",
+        "count": 1
+      }
+    }
+  ]
+}

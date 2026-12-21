@@ -1,0 +1,13 @@
+{
+  "values": [
+    {
+      "id": "#c:dough",
+      "required": false
+    },
+    {
+      "id": "#c:foods/dough",
+      "required": false
+    },
+    "lamplight:dough"
+  ]
+}

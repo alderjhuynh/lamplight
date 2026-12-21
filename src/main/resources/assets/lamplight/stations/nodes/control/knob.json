@@ -1,0 +1,9 @@
+{
+  "visual": {"model": "lamplight:stations/control/knob"},
+  "control": {
+    "type": "knob",
+    "axis": [0, 1, 0],
+    "range": [135, -135],
+    "base": {"model": "lamplight:stations/control/knob_base"}
+  }
+}

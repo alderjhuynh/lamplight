@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:dark_oak_log",
+  "tool": "#minecraft:axes",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:stripped_dark_oak_log",
+        "count": 1
+      }
+    }
+  ]
+}

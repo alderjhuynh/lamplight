@@ -1,0 +1,25 @@
+{
+  "values": [
+    "minecraft:milk_bucket",
+    "minecraft:water_bucket",
+    "minecraft:honey_bottle",
+    {
+      "id": "#c:milk",
+      "required": false
+    },
+    {
+      "id": "#c:milks",
+      "required": false
+    },
+    {
+      "id": "#c:drinks/milk",
+      "required": false
+    },
+    "minecraft:dragon_breath",
+    "minecraft:lava_bucket",
+    {
+      "id": "#c:drinks/alcohol",
+      "required": false
+    }
+  ]
+}

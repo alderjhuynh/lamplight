@@ -1,0 +1,23 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets",
+      "required": false
+    },
+    {
+      "id": "#c:gems",
+      "required": false
+    },
+    {
+      "id": "#c:obsidians",
+      "required": false
+    },
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:end_crystal"
+  ]
+}

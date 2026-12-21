@@ -18,6 +18,11 @@ public final class ModBlockEntities {
             FabricBlockEntityTypeBuilder.create(CookingPotBlockEntity::new,
                     ModBlocks.CAMPFIRE_COOKING_POT, ModBlocks.SOUL_CAMPFIRE_COOKING_POT).build());
 
+    public static final BlockEntityType<com.aura.lamplight.ambrosia.cookinganims.delight.CuttingBoardBlockEntity> CUTTING_BOARD = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, Ambrosia.id("cutting_board"),
+            FabricBlockEntityTypeBuilder.create(com.aura.lamplight.ambrosia.cookinganims.delight.CuttingBoardBlockEntity::new,
+                    ModBlocks.CUTTING_BOARD).build());
+
     public static void register() {
         Ambrosia.LOGGER.info("Registering block entities for {}", Ambrosia.MOD_ID);
     }

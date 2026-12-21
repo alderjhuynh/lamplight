@@ -1,0 +1,14 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "lamplight:grapes",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:grape_seeds",
+        "count": 2
+      },
+      "chance": 0.75
+    }
+  ]
+}

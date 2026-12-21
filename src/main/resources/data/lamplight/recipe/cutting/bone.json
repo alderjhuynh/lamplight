@@ -1,0 +1,20 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:bone",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:bone_meal",
+        "count": 4
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:white_dye",
+        "count": 1
+      },
+      "chance": 0.1
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lamplight:cutting_board"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "lamplight:blocks/cutting_board"
+}

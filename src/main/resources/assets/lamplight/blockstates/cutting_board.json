@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "lamplight:block/cutting_board" },
+    "facing=east": { "model": "lamplight:block/cutting_board", "y": 90 },
+    "facing=south": { "model": "lamplight:block/cutting_board", "y": 180 },
+    "facing=west": { "model": "lamplight:block/cutting_board", "y": 270 }
+  }
+}

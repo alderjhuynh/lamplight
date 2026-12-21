@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "lamplight:jeweling_table"
+    "lamplight:jeweling_table",
+    "lamplight:cutting_board"
   ]
 }

@@ -35,6 +35,7 @@ public final class ModItems {
             register("seeds_soul_pepper", properties -> new BlockItem(ModBlocks.SOUL_PEPPER_CROP, properties), new Item.Properties());
 
     public static final Item WINE_RACK = blockItem("wine_rack", ModBlocks.WINE_RACK);
+    public static final Item CUTTING_BOARD = blockItem("cutting_board", ModBlocks.CUTTING_BOARD);
 
     public static final Item WOODEN_KNIFE = knife("wooden_knife", net.minecraft.world.item.ToolMaterial.WOOD);
     public static final Item STONE_KNIFE = knife("stone_knife", net.minecraft.world.item.ToolMaterial.STONE);

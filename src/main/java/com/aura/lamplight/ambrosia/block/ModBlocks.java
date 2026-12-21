@@ -30,6 +30,7 @@ public final class ModBlocks {
     public static final ResourceKey<Block> COOKING_POT_KEY = blockKey("cooking_pot");
     public static final ResourceKey<Block> CAMPFIRE_COOKING_POT_KEY = blockKey("campfire_cooking_pot");
     public static final ResourceKey<Block> SOUL_CAMPFIRE_COOKING_POT_KEY = blockKey("soul_campfire_cooking_pot");
+    public static final ResourceKey<Block> CUTTING_BOARD_KEY = blockKey("cutting_board");
     public static final ResourceKey<Block> CARROT_CAKE_KEY = blockKey("carrot_cake");
     public static final ResourceKey<Block> CHOCOLATE_CAKE_KEY = blockKey("chocolate_cake");
 
@@ -92,6 +93,14 @@ public final class ModBlocks {
                     .lightLevel(state -> state.getValue(CampfireCookingPotBlock.LIT) ? 10 : 0)
                     .setId(SOUL_CAMPFIRE_COOKING_POT_KEY)));
 
+    public static final Block CUTTING_BOARD = register("cutting_board", new CuttingBoardBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)
+                    .setId(CUTTING_BOARD_KEY)));
 
     public static final Block CARROT_CAKE = register("carrot_cake", new CakeBlock(
             BlockBehaviour.Properties.of()
@@ -130,6 +139,6 @@ public final class ModBlocks {
 
     public static void register() {
         TillableBlockRegistry.register(Blocks.SOUL_SOIL, HoeItem::onlyIfAirAbove, SOUL_FARMLAND.defaultBlockState());
-        Ambrosia.LOGGER.info("Registering {} blocks for {}", 14, Ambrosia.MOD_ID);
+        Ambrosia.LOGGER.info("Registering {} blocks for {}", 15, Ambrosia.MOD_ID);
     }
 }

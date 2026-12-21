@@ -7,6 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import com.aura.lamplight.ambrosia.AmbrosiaSounds;
+import com.aura.lamplight.ambrosia.handson.HandsOn;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.stats.Stats;
 import net.minecraft.sounds.SoundSource;
@@ -115,6 +118,16 @@ public class CampfireCookingPotBlock extends CookingPotBlock implements EntityBl
             return InteractionResult.SUCCESS;
         }
         CookingPotBlockEntity pot = level.getBlockEntity(pos) instanceof CookingPotBlockEntity blockEntity ? blockEntity : null;
+        if (HandsOn.isSpoon(stack) && pot != null && !pot.isEmpty()) {
+            if (level instanceof ServerLevel server && player instanceof ServerPlayer cook) {
+                if (pot.stir(server, state)) {
+                    HandsOn.fx().potStirred(server, cook, pos, state, pot.cookFraction(state));
+                } else {
+                    HandsOn.fx().potNotCooking(server, cook, pos);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         ItemStack scooped = fluid.scoopWith(stack);
         if (scooped != null) {
             if (pot != null && !pot.isEmpty()) {
@@ -141,7 +154,7 @@ public class CampfireCookingPotBlock extends CookingPotBlock implements EntityBl
             if (!level.isClientSide()) {
                 pot.addIngredient(stack);
                 player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                stack.consume(1, player); // respects creative mode
+                stack.consume(1, player);
                 level.playSound(null, pos, AmbrosiaSounds.COOKING_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             return InteractionResult.SUCCESS;

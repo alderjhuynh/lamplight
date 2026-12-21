@@ -13,7 +13,7 @@ public final class ModCreativeTab {
     private ModCreativeTab() {}
 
     private static final net.minecraft.world.item.Item[] STATIONS = {
-            ModItems.WINE_RACK, ModItems.COOKING_POT,
+            ModItems.WINE_RACK, ModItems.COOKING_POT, ModItems.CUTTING_BOARD,
     };
 
     private static final net.minecraft.world.item.Item[] KNIVES = {

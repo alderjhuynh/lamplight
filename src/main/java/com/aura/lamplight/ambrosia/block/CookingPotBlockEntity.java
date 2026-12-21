@@ -22,10 +22,12 @@ import org.jspecify.annotations.Nullable;
 
 public class CookingPotBlockEntity extends BlockEntity {
     public static final int MAX_INGREDIENTS = 4;
+    public static final int STIR_BOOST = 6;
+    public static final int STIR_COOLDOWN = 6;
 
     private final List<ItemStack> ingredients = new ArrayList<>();
     private int cookProgress;
-    /** Effects to stamp onto suspicious stew when it is scooped out. */
+    private long lastStir = Long.MIN_VALUE / 2;
     @Nullable
     private SuspiciousStewEffects stewEffects;
 
@@ -43,6 +45,33 @@ public class CookingPotBlockEntity extends BlockEntity {
 
     public boolean isEmpty() {
         return this.ingredients.isEmpty();
+    }
+
+    public boolean stir(net.minecraft.server.level.ServerLevel level, BlockState state) {
+        CookingPotRecipe recipe = this.activeRecipe(state);
+        if (recipe == null) {
+            return false;
+        }
+        long now = level.getGameTime();
+        if (now - this.lastStir >= STIR_COOLDOWN) {
+            this.lastStir = now;
+            this.cookProgress = Math.min(recipe.cookTime() - 1, this.cookProgress + STIR_BOOST);
+            this.setChanged();
+        }
+        return true;
+    }
+
+    public float cookFraction(BlockState state) {
+        CookingPotRecipe recipe = this.activeRecipe(state);
+        return recipe == null ? 0.0F : Math.min(1.0F, (float) this.cookProgress / recipe.cookTime());
+    }
+
+    @Nullable
+    private CookingPotRecipe activeRecipe(BlockState state) {
+        if (this.ingredients.isEmpty() || !state.getValue(CampfireCookingPotBlock.LIT)) {
+            return null;
+        }
+        return CookingPotRecipes.find(state.getValue(CampfireCookingPotBlock.FLUID), this.ingredients);
     }
 
     public boolean canAdd(ItemStack stack) {

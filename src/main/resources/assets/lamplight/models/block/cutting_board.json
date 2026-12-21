@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "particle": "lamplight:block/cutting_board",
+    "board": "lamplight:block/cutting_board"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 2],
+      "to": [15, 1, 14],
+      "faces": {
+        "north": { "texture": "#board" },
+        "south": { "texture": "#board" },
+        "east": { "texture": "#board" },
+        "west": { "texture": "#board" },
+        "up": { "texture": "#board" },
+        "down": { "texture": "#board", "cullface": "down" }
+      }
+    }
+  ]
+}

@@ -19,7 +19,7 @@
                   "condition": "minecraft:block_state_property",
                   "block": "lamplight:lettuce_crop",
                   "properties": {
-                    "age": "3"
+                    "age": "7"
                   }
                 }
               ],
@@ -39,7 +39,7 @@
           "condition": "minecraft:block_state_property",
           "block": "lamplight:lettuce_crop",
           "properties": {
-            "age": "3"
+            "age": "7"
           }
         }
       ],

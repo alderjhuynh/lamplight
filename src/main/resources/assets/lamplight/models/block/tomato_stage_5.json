@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "0": "lamplight:block/tomato_stage_5",
-    "particle": "lamplight:block/tomato_stage_5"
+    "all": "lamplight:block/tomato/tomatoes_stage1",
+    "particle": "lamplight:block/tomato/tomatoes_stage1"
   },
   "elements": [
     {
@@ -31,20 +31,20 @@
         "north": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         },
         "south": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         }
       }
     },
@@ -74,20 +74,20 @@
         "east": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         },
         "west": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         }
       }
     }

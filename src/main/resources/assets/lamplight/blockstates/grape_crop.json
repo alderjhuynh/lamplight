@@ -11,6 +11,15 @@
     },
     "age=3": {
       "model": "lamplight:block/grape_stage_3"
+    },
+    "age=4": {
+      "model": "lamplight:block/grape_stage_4"
+    },
+    "age=5": {
+      "model": "lamplight:block/grape_stage_5"
+    },
+    "age=6": {
+      "model": "lamplight:block/grape_stage_6"
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "0": "lamplight:block/corn_stage_1",
-    "particle": "lamplight:block/corn_stage_1"
+    "lower": "lamplight:block/corn/corn_crop_stage1",
+    "particle": "lamplight:block/corn/corn_crop_stage1"
   },
   "elements": [
     {
@@ -31,20 +31,20 @@
         "north": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         },
         "south": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         }
       }
     },
@@ -74,20 +74,20 @@
         "east": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         },
         "west": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         }
       }
     }

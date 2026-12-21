@@ -1,0 +1,182 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "lower": "lamplight:block/rice/rice_supporting",
+    "upper": "lamplight:block/rice/rice_panicles_stage3",
+    "particle": "lamplight:block/rice/rice_supporting"
+  },
+  "elements": [
+    {
+      "from": [
+        0.8,
+        -1,
+        8
+      ],
+      "to": [
+        15.2,
+        15,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lower"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lower"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        -1,
+        0.8
+      ],
+      "to": [
+        8,
+        15,
+        15.2
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "rescale": true
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lower"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lower"
+        }
+      }
+    },
+    {
+      "from": [
+        0.8,
+        15,
+        8
+      ],
+      "to": [
+        15.2,
+        31,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        15,
+        0.8
+      ],
+      "to": [
+        8,
+        31,
+        15.2
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "rescale": true
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        }
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "0": "lamplight:item/grapes",
-    "particle": "lamplight:item/grapes"
+    "all": "lamplight:block/grape/0",
+    "particle": "lamplight:block/grape/particle/0"
   },
   "elements": [
     {
@@ -13,7 +13,7 @@
       ],
       "to": [
         15.2,
-        15,
+        31,
         8
       ],
       "shade": false,
@@ -35,7 +35,7 @@
             16,
             16
           ],
-          "texture": "#0"
+          "texture": "#all"
         },
         "south": {
           "uv": [
@@ -44,7 +44,7 @@
             16,
             16
           ],
-          "texture": "#0"
+          "texture": "#all"
         }
       }
     },
@@ -56,7 +56,7 @@
       ],
       "to": [
         8,
-        15,
+        31,
         15.2
       ],
       "shade": false,
@@ -78,7 +78,7 @@
             16,
             16
           ],
-          "texture": "#0"
+          "texture": "#all"
         },
         "west": {
           "uv": [
@@ -87,7 +87,7 @@
             16,
             16
           ],
-          "texture": "#0"
+          "texture": "#all"
         }
       }
     }

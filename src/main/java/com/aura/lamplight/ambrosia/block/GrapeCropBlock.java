@@ -4,7 +4,6 @@ import com.aura.lamplight.ambrosia.item.ModItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public class GrapeCropBlock extends AmbrosiaCropBlock {
@@ -21,12 +20,12 @@ public class GrapeCropBlock extends AmbrosiaCropBlock {
 
     @Override
     protected IntegerProperty getAgeProperty() {
-        return BlockStateProperties.AGE_3;
+        return AGE_6;
     }
 
     @Override
     public int getMaxAge() {
-        return 3;
+        return 6;
     }
 
     @Override

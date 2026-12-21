@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "0": "lamplight:block/coffee_stage_7",
-    "particle": "lamplight:block/coffee_stage_7"
+    "all": "lamplight:block/coffee/7",
+    "particle": "lamplight:block/coffee/particle/7"
   },
   "elements": [
     {
@@ -13,7 +13,7 @@
       ],
       "to": [
         15.2,
-        15,
+        31,
         8
       ],
       "shade": false,
@@ -31,20 +31,20 @@
         "north": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         },
         "south": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         }
       }
     },
@@ -56,7 +56,7 @@
       ],
       "to": [
         8,
-        15,
+        31,
         15.2
       ],
       "shade": false,
@@ -74,20 +74,20 @@
         "east": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         },
         "west": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#all"
         }
       }
     }

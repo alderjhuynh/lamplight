@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:grapes"
+  ],
+  "result": {
+    "id": "lamplight:grape_seeds",
+    "count": 2
+  }
+}

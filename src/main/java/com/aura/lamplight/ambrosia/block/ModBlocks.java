@@ -30,10 +30,6 @@ public final class ModBlocks {
     public static final ResourceKey<Block> COOKING_POT_KEY = blockKey("cooking_pot");
     public static final ResourceKey<Block> CAMPFIRE_COOKING_POT_KEY = blockKey("campfire_cooking_pot");
     public static final ResourceKey<Block> SOUL_CAMPFIRE_COOKING_POT_KEY = blockKey("soul_campfire_cooking_pot");
-    public static final ResourceKey<Block> CORN_TOP_KEY = blockKey("corn_top");
-    public static final ResourceKey<Block> RICE_TOP_KEY = blockKey("rice_top");
-    public static final ResourceKey<Block> TOMATO_TOP_KEY = blockKey("tomato_top");
-    public static final ResourceKey<Block> COFFEE_TOP_KEY = blockKey("coffee_top");
     public static final ResourceKey<Block> CARROT_CAKE_KEY = blockKey("carrot_cake");
     public static final ResourceKey<Block> CHOCOLATE_CAKE_KEY = blockKey("chocolate_cake");
 
@@ -96,10 +92,6 @@ public final class ModBlocks {
                     .lightLevel(state -> state.getValue(CampfireCookingPotBlock.LIT) ? 10 : 0)
                     .setId(SOUL_CAMPFIRE_COOKING_POT_KEY)));
 
-    public static final Block CORN_TOP = register("corn_top", new CornTopBlock(topCropProperties(CORN_TOP_KEY)));
-    public static final Block RICE_TOP = register("rice_top", new RiceTopBlock(topCropProperties(RICE_TOP_KEY)));
-    public static final Block TOMATO_TOP = register("tomato_top", new TomatoTopBlock(topCropProperties(TOMATO_TOP_KEY)));
-    public static final Block COFFEE_TOP = register("coffee_top", new CoffeeTopBlock(topCropProperties(COFFEE_TOP_KEY)));
 
     public static final Block CARROT_CAKE = register("carrot_cake", new CakeBlock(
             BlockBehaviour.Properties.of()
@@ -116,16 +108,6 @@ public final class ModBlocks {
                     .sound(SoundType.WOOL)
                     .pushReaction(PushReaction.DESTROY)
                     .setId(CHOCOLATE_CAKE_KEY)));
-
-    private static BlockBehaviour.Properties topCropProperties(ResourceKey<Block> key) {
-        return BlockBehaviour.Properties.of()
-                .mapColor(MapColor.PLANT)
-                .noCollision()
-                .instabreak()
-                .sound(SoundType.CROP)
-                .pushReaction(PushReaction.DESTROY)
-                .setId(key);
-    }
 
     private static BlockBehaviour.Properties cropProperties(ResourceKey<Block> key) {
         return BlockBehaviour.Properties.of()
@@ -148,6 +130,6 @@ public final class ModBlocks {
 
     public static void register() {
         TillableBlockRegistry.register(Blocks.SOUL_SOIL, HoeItem::onlyIfAirAbove, SOUL_FARMLAND.defaultBlockState());
-        Ambrosia.LOGGER.info("Registering {} blocks for {}", 18, Ambrosia.MOD_ID);
+        Ambrosia.LOGGER.info("Registering {} blocks for {}", 14, Ambrosia.MOD_ID);
     }
 }

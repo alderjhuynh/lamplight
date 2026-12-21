@@ -21,12 +21,12 @@ public class LettuceCropBlock extends AmbrosiaCropBlock {
 
     @Override
     protected IntegerProperty getAgeProperty() {
-        return BlockStateProperties.AGE_3;
+        return BlockStateProperties.AGE_7;
     }
 
     @Override
     public int getMaxAge() {
-        return 3;
+        return 7;
     }
 
     @Override

@@ -19,7 +19,7 @@
                   "condition": "minecraft:block_state_property",
                   "block": "lamplight:tomato_crop",
                   "properties": {
-                    "age": "6"
+                    "age": "7"
                   }
                 }
               ],
@@ -39,7 +39,7 @@
           "condition": "minecraft:block_state_property",
           "block": "lamplight:tomato_crop",
           "properties": {
-            "age": "6"
+            "age": "7"
           }
         }
       ],

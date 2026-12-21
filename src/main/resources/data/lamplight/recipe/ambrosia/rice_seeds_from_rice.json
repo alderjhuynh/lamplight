@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:rice"
+  ],
+  "result": {
+    "id": "lamplight:rice_seeds",
+    "count": 2
+  }
+}

@@ -20,6 +20,9 @@
     },
     "age=6": {
       "model": "lamplight:block/tomato_stage_6"
+    },
+    "age=7": {
+      "model": "lamplight:block/tomato_stage_7"
     }
   }
 }

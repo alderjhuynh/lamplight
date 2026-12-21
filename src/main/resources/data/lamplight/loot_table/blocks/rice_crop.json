@@ -19,7 +19,7 @@
                   "condition": "minecraft:block_state_property",
                   "block": "lamplight:rice_crop",
                   "properties": {
-                    "age": "5"
+                    "age": "6"
                   }
                 }
               ],
@@ -39,7 +39,7 @@
           "condition": "minecraft:block_state_property",
           "block": "lamplight:rice_crop",
           "properties": {
-            "age": "5"
+            "age": "6"
           }
         }
       ],

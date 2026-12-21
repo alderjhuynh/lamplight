@@ -1,8 +1,9 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "0": "lamplight:block/corn_stage_6",
-    "particle": "lamplight:block/corn_stage_6"
+    "lower": "lamplight:block/corn/corn_crop_stage6",
+    "upper": "lamplight:block/corn/corn_top_stage6",
+    "particle": "lamplight:block/corn/corn_crop_stage6"
   },
   "elements": [
     {
@@ -31,20 +32,20 @@
         "north": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         },
         "south": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         }
       }
     },
@@ -74,20 +75,106 @@
         "east": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
         },
         "west": {
           "uv": [
             0,
+            0,
             16,
-            16,
-            32
+            16
           ],
-          "texture": "#0"
+          "texture": "#lower"
+        }
+      }
+    },
+    {
+      "from": [
+        0.8,
+        15,
+        8
+      ],
+      "to": [
+        15.2,
+        31,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        15,
+        0.8
+      ],
+      "to": [
+        8,
+        31,
+        15.2
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "rescale": true
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#upper"
         }
       }
     }

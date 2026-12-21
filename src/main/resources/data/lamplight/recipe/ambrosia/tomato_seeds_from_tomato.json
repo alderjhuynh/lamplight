@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:tomato"
+  ],
+  "result": {
+    "id": "lamplight:tomato_seeds",
+    "count": 2
+  }
+}

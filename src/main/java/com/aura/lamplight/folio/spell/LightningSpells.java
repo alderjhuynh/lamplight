@@ -4,6 +4,7 @@ import com.aura.lamplight.folio.Folio;
 import com.aura.lamplight.folio.effect.DamageEffectHooks;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
+import com.aura.lamplight.folio.fx.LightningArcFx;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import com.aura.lamplight.folio.server.TimedBuffs;
@@ -63,7 +64,8 @@ public final class LightningSpells {
     }
 
     public static final class ChainSurge extends Spell {
-        private static final int HOP_TICKS = 3;
+        private static final int HOP_TICKS = LightningArcFx.DRAW_TICKS;
+        private static final float ARC_WIDTH = 0.3F;
 
         public ChainSurge() {
             super(Folio.id("chain_surge"), Component.translatable("spell.lamplight.chain_surge"),
@@ -100,13 +102,11 @@ public final class LightningSpells {
             hit.add(target.getUUID());
             Fx fx = Fx.on(level);
             Vec3 to = center(target);
-            zap(fx, from, to, 0.3F);
+            LightningArcFx.arc(level, from, to, ARC_WIDTH * (1.0F + 0.06F * count));
             fx.flash(from, Fx.Palette.LIGHTNING.highlight(), 1.4F, 4);
-            fx.burst(to, Fx.Palette.LIGHTNING.primary(), 1.0F);
-            fx.shockwave(to.subtract(0.0D, target.getBbHeight() * 0.4D, 0.0D), Fx.Palette.LIGHTNING.deep(), 1.6F);
-            for (int i = 0; i < 4; i++) {
-                fx.bolt(to, to.add(Fx.randomDirection(level.getRandom()).scale(1.2D)), Fx.Palette.LIGHTNING.primary(), 0.1F, 4);
-            }
+            fx.burst(to, LightningArcFx.SCROLL_SKY, 1.0F);
+            fx.shockwave(to.subtract(0.0D, target.getBbHeight() * 0.4D, 0.0D), LightningArcFx.SCROLL_BLUE, 1.6F);
+            fx.sparks(to, 8, 0.28D, LightningArcFx.SCROLL_HOT, 0.1F, 9);
             SpellCombat.damage(level, caster, target, SpellSchool.LIGHTNING, damage(spellLevel) * (1.0F + 0.08F * count), shock(spellLevel));
             SpellKit.sound(level, to, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7F, 1.6F + 0.08F * count);
             SpellKit.sound(level, to, SoundEvents.TRIDENT_THUNDER.value(), 0.3F, 2.0F);

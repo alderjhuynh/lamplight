@@ -48,6 +48,7 @@ public class Folio implements ModInitializer {
 		CastingStatePayload.initialize();
 		CastGesturePayload.initialize();
 		com.aura.lamplight.folio.fx.HullBeamPayload.initialize();
+		com.aura.lamplight.folio.fx.LightningArcPayload.initialize();
 		SpellCooldownPayload.initialize();
 		MulticastBarPayload.initialize();
 		FlameStrikeSwingPayload.initialize();

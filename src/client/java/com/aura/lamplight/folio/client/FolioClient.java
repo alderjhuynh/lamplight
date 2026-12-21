@@ -45,6 +45,7 @@ public class FolioClient implements ClientModInitializer {
 		FolioKeys.initialize();
 		FolioClientModules.init();
 		com.aura.lamplight.folio.client.fx.HullBeams.init();
+		com.aura.lamplight.folio.client.fx.LightningArcs.init();
 		com.aura.lamplight.folio.client.fx.EntityFxClient.init();
 		com.aura.lamplight.folio.client.fx.TargetLockClient.init();
 

@@ -1078,7 +1078,7 @@ public final class PotBehavior implements StationBehavior {
       return names;
    }
 
-   private static final float POT_LIFT = 0.0F;
+   private static final float POT_LIFT = 6.0F;
 
    public void frame(StationView view, float dt) {
       this.time += dt;

@@ -2,6 +2,7 @@ package com.aura.lamplight.client.mixin.puppeteer;
 
 import com.aura.lamplight.puppeteer.client.AnimationClientState;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +17,8 @@ public abstract class EntityRenderStateAnimationMixin<T extends LivingEntity, S 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void puppeteer$captureAnimationState(final T entity, final S state, final float partialTicks, final CallbackInfo ci) {
         AnimationClientState.ActiveSet activeSet = AnimationClientState.get(entity.getId());
-        float clock = entity.level().getGameTime() + partialTicks;
+        float globalPartialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float clock = entity.level().getGameTime() + globalPartialTicks;
         ((FabricRenderState) state).setData(AnimationClientState.ANIMATION_RENDER_DATA,
             new AnimationClientState.Captured(activeSet, clock));
     }

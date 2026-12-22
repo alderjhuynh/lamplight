@@ -1,5 +1,6 @@
 package com.aura.lamplight.folio.server;
 
+import com.aura.lamplight.folio.spell.SpellAim;
 import com.aura.lamplight.folio.FlameStrikeSwingPayload;
 import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.particle.FlameStrikeParticleOptions;
@@ -172,7 +173,7 @@ public final class FlameStrikeHandler {
     }
 
     private static void strike(final ServerLevel level, final ServerPlayer caster) {
-        Vec3 look = caster.getViewVector(1.0F).normalize();
+        Vec3 look = SpellAim.direction(caster, 1.0F).normalize();
         Vec3 center = strikeCenter(level, caster, look);
 
         level.sendParticles(new FlameStrikeParticleOptions(look),

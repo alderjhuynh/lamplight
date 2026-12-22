@@ -65,7 +65,7 @@ public final class TeleportSpell extends MultiCastSpell {
         final int castIndex
     ) {
         Vec3 from = caster.getEyePosition();
-        Vec3 look = caster.getLookAngle();
+        Vec3 look = SpellAim.direction(caster, 1.0F);
         Vec3 to = from.add(look.scale(range(levelOf(sourceItem))));
 
         HitResult hit = level.clip(new ClipContext(

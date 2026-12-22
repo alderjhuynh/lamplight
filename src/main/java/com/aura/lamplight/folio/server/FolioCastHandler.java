@@ -1,5 +1,6 @@
 package com.aura.lamplight.folio.server;
 
+import com.aura.lamplight.folio.AimUpdatePayload;
 import com.aura.lamplight.folio.CastSpellPayload;
 import com.aura.lamplight.folio.CastingStatePayload;
 import com.aura.lamplight.folio.Folio;
@@ -17,6 +18,7 @@ import com.aura.lamplight.folio.spell.ChanneledSpell;
 import com.aura.lamplight.folio.spell.ChargeSpell;
 import com.aura.lamplight.folio.spell.MultiCastSpell;
 import com.aura.lamplight.folio.spell.Spell;
+import com.aura.lamplight.folio.spell.SpellAim;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -76,13 +78,23 @@ public final class FolioCastHandler {
                 CASTING.remove(id);
                 MULTICAST.remove(id);
                 COOLDOWNS.remove(id);
+                SpellAim.clear(id);
             });
 
         ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> castSelected(context.player(), payload.spellIndex())));
+            context.server().execute(() -> {
+                SpellAim.store(context.player().getUUID(), payload.aim());
+                castSelected(context.player(), payload.spellIndex());
+            }));
 
         ServerPlayNetworking.registerGlobalReceiver(ReleaseSpellPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> release(context.player())));
+            context.server().execute(() -> {
+                SpellAim.store(context.player().getUUID(), payload.aim());
+                release(context.player());
+            }));
+
+        ServerPlayNetworking.registerGlobalReceiver(AimUpdatePayload.TYPE, (payload, context) ->
+            context.server().execute(() -> SpellAim.store(context.player().getUUID(), payload.aim())));
 
         ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE, (payload, context) ->
             context.server().execute(() -> select(context.player(), payload.spellIndex())));

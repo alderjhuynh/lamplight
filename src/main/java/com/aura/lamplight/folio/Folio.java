@@ -43,6 +43,7 @@ public class Folio implements ModInitializer {
 		DragonbladeTeleportRequestPayload.initialize();
 		CastSpellPayload.initialize();
 		ReleaseSpellPayload.initialize();
+		AimUpdatePayload.initialize();
 		SelectSpellPayload.initialize();
 		OpenSpellbookPayload.initialize();
 		CastingStatePayload.initialize();

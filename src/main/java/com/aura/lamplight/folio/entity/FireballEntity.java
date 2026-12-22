@@ -1,5 +1,7 @@
 package com.aura.lamplight.folio.entity;
 
+import com.aura.lamplight.folio.spell.AimRay;
+import com.aura.lamplight.folio.spell.SpellAim;
 import com.aura.lamplight.folio.effect.DamageRecorder;
 import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.particle.BlastwaveParticleOptions;
@@ -166,7 +168,7 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
 
     public static Vec3 orbCenter(final Entity owner, final float visualSize, final float partialTick) {
         Vec3 eye = owner.getEyePosition(partialTick);
-        Vec3 look = owner.getViewVector(partialTick);
+        Vec3 look = SpellAim.direction(owner, partialTick);
 
         double distance = ORB_BASE_DISTANCE + visualSize * ORB_DISTANCE_PER_SIZE;
         Vec3 wanted = eye.add(look.scale(distance));
@@ -251,12 +253,19 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
 
         Vec3 center = this.position().add(0.0D, this.getBbHeight() / 2.0D, 0.0D);
         Vec3 eye = owner.getEyePosition();
-        Vec3 look = owner.getViewVector(1.0F);
+        AimRay crosshair = SpellAim.crosshair(owner, 1.0F);
+        Vec3 look = crosshair != null ? crosshair.direction() : owner.getViewVector(1.0F);
 
-        BlockHitResult hit = level.clip(new ClipContext(
-            eye, eye.add(look.scale(AIM_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
-        Vec3 direction = hit.getLocation().subtract(center);
-        if (direction.lengthSqr() < 0.25D) {
+        Vec3 target;
+        if (crosshair != null) {
+            target = SpellAim.impactPoint(owner, AIM_RANGE);
+        } else {
+            target = level.clip(new ClipContext(
+                eye, eye.add(look.scale(AIM_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner))
+                .getLocation();
+        }
+        Vec3 direction = target.subtract(center);
+        if (direction.lengthSqr() < 0.25D || (crosshair != null && direction.dot(look) <= 0.0D)) {
             direction = look;
         }
 

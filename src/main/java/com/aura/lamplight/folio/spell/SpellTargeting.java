@@ -37,15 +37,16 @@ public final class SpellTargeting {
         final double range,
         final Predicate<LivingEntity> filter
     ) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 view = caster.getViewVector(1.0F);
-        Vec3 end = eye.add(view.scale(range));
+        AimRay ray = SpellAim.ray(caster, 1.0F);
+        Vec3 origin = ray.origin();
+        Vec3 view = ray.direction();
+        Vec3 end = origin.add(view.scale(range));
         BlockHitResult block = level.clip(new ClipContext(
-            eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+            origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         Vec3 limit = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
-        double length = eye.distanceTo(limit);
+        double length = origin.distanceTo(limit);
 
-        AABB sweep = caster.getBoundingBox().expandTowards(limit.subtract(eye)).inflate(1.0D + AimAssist.MAX_MARGIN);
+        AABB sweep = caster.getBoundingBox().minmax(new AABB(origin, limit)).inflate(1.0D + AimAssist.MAX_MARGIN);
         List<Entity> candidates = level.getEntities(caster, sweep, e ->
             e instanceof LivingEntity living && living.isAlive() && !living.isSpectator() && filter.test(living));
 
@@ -53,9 +54,9 @@ public final class SpellTargeting {
         double exactDistance = Double.MAX_VALUE;
         for (Entity entity : candidates) {
             AABB box = entity.getBoundingBox().inflate(entity.getPickRadius());
-            var hit = box.clip(eye, limit);
+            var hit = box.clip(origin, limit);
             if (hit.isPresent()) {
-                double d = eye.distanceToSqr(hit.get());
+                double d = origin.distanceToSqr(hit.get());
                 if (d < exactDistance) {
                     exactDistance = d;
                     exact = (LivingEntity) entity;
@@ -71,11 +72,11 @@ public final class SpellTargeting {
         for (Entity entity : candidates) {
             AABB box = entity.getBoundingBox();
             Vec3 center = box.getCenter();
-            double margin = AimAssist.margin(eye.distanceTo(center));
-            if (box.inflate(entity.getPickRadius() + margin).clip(eye, limit).isEmpty()) {
+            double margin = AimAssist.margin(origin.distanceTo(center));
+            if (box.inflate(entity.getPickRadius() + margin).clip(origin, limit).isEmpty()) {
                 continue;
             }
-            double miss = AimAssist.distanceToRay(eye.x, eye.y, eye.z, view.x, view.y, view.z, length,
+            double miss = AimAssist.distanceToRay(origin.x, origin.y, origin.z, view.x, view.y, view.z, length,
                 center.x, center.y, center.z);
             if (miss < bestMiss) {
                 bestMiss = miss;
@@ -91,8 +92,9 @@ public final class SpellTargeting {
         final TargetProfile profile,
         final Predicate<LivingEntity> filter
     ) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 view = caster.getViewVector(1.0F);
+        AimRay ray = SpellAim.ray(caster, 1.0F);
+        Vec3 eye = ray.origin();
+        Vec3 view = ray.direction();
         List<LivingEntity> near = SpellCombat.near(level, eye, profile.coneReach(), filter);
         for (LivingEntity candidate : near) {
             if (candidate == caster) {

@@ -48,6 +48,7 @@ public class FolioClient implements ClientModInitializer {
 		com.aura.lamplight.folio.client.fx.LightningArcs.init();
 		com.aura.lamplight.folio.client.fx.EntityFxClient.init();
 		com.aura.lamplight.folio.client.fx.TargetLockClient.init();
+		SpellAimClient.init();
 
 		ClientPlayNetworking.registerGlobalReceiver(DragonbladeStatePayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> DragonbladeVignette.setActive(payload.active(), payload.range()));
@@ -76,6 +77,7 @@ public class FolioClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SpellbookClientState.refresh(client);
 			SpellbookClientState.tick();
+			SpellAimClient.tick(client);
 			if (client.player == null) {
 				castKeyWasDown = false;
 				return;

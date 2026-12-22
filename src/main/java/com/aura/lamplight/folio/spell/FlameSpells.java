@@ -48,7 +48,7 @@ public final class FlameSpells {
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
 
     private static Vec3 hand(final Player caster, final boolean left) {
-        Vec3 view = caster.getViewVector(1.0F);
+        Vec3 view = SpellAim.direction(caster, 1.0F);
         Vec3 side = view.cross(UP).normalize().scale(left ? -0.35D : 0.35D);
         return caster.getEyePosition().add(view.scale(0.7D)).add(side).add(0.0D, -0.32D, 0.0D);
     }
@@ -179,7 +179,7 @@ public final class FlameSpells {
             METEOR_AIM.put(caster.getUUID(), aim);
             double radius = Mth.lerp(p, 1.8D, maxRadius(spellLevel));
             Fx fx = Fx.on(level);
-            Vec3 hand = caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
+            Vec3 hand = caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
             fx.glow(hand, Fx.Palette.FLAME.primary(), 0.5F + p * 0.9F, 3, Vec3.ZERO);
             fx.glow(hand, Fx.Palette.FLAME.highlight(), 0.25F + p * 0.5F, 3, Vec3.ZERO);
             if (held % 2 == 0) {

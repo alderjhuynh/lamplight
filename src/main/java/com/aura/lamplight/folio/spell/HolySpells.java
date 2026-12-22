@@ -446,7 +446,7 @@ public final class HolySpells {
             SchoolEffects.grant(SchoolStatus.JUDGEMENT, target, caster, stacks(spellLevel));
             CENSURED.put(target.getUUID(), new Censured(caster.getUUID(), level.getGameTime() + 20 * 25, spellLevel));
             Fx fx = Fx.on(level);
-            Vec3 from = caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
+            Vec3 from = caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
             Vec3 to = center(target);
             fx.beam(FxSprite.BEAM_SOFT, from, to, GOLD, 0.25F, 6);
             fx.line(from, to, 0.4D, PALE, 0.3F, 8);
@@ -516,7 +516,7 @@ public final class HolySpells {
             float p = Mth.clamp(held / (float) CHARGE, 0.0F, 1.0F);
             float power = stored(caster, spellLevel);
             Fx fx = Fx.on(level);
-            Vec3 hand = caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
+            Vec3 hand = caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
             float glow = 0.3F + Math.min(1.2F, power / 30.0F) * p;
             fx.glow(hand, GOLD, glow, 3, Vec3.ZERO);
             fx.glow(hand, 0xFFFFFFFF, glow * 0.5F, 3, Vec3.ZERO);
@@ -647,7 +647,7 @@ public final class HolySpells {
             }
             Fx fx = Fx.on(level);
             if (heldTicks % 3 == 0) {
-                Vec3 from = caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.6D)).add(0.0D, -0.3D, 0.0D);
+                Vec3 from = caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(0.6D)).add(0.0D, -0.3D, 0.0D);
                 fx.beam(FxSprite.BEAM_SOFT, from, center(target), Fx.Palette.HOLY.primary(), 0.12F, 4);
                 double a = heldTicks * 0.35D;
                 fx.sprite(FxSprite.SPARKLE, center(target).add(Math.cos(a) * 0.9D, (level.getRandom().nextDouble() - 0.5D) * 1.2D, Math.sin(a) * 0.9D),

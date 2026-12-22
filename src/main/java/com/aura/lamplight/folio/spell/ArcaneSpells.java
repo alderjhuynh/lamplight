@@ -85,7 +85,7 @@ public final class ArcaneSpells {
                 return;
             }
             Fx fx = Fx.on(level);
-            Vec3 from = caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
+            Vec3 from = caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
             Vec3 to = center(target);
             fx.line(from, to, 0.35D, Fx.Palette.ARCANE.primary(), 0.35F, 8);
             fx.beam(FxSprite.BEAM_SOFT, from, to, Fx.Palette.ARCANE.highlight(), 0.25F, 6);

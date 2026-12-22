@@ -51,7 +51,7 @@ public final class LightningSpells {
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
 
     private static Vec3 hand(final Player caster) {
-        return caster.getEyePosition().add(caster.getViewVector(1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
+        return caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(0.8D)).add(0.0D, -0.3D, 0.0D);
     }
 
     private static Vec3 center(final LivingEntity entity) {

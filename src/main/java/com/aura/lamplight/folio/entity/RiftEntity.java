@@ -1,5 +1,6 @@
 package com.aura.lamplight.folio.entity;
 
+import com.aura.lamplight.folio.spell.SpellAim;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.spell.RiftSpell;
 import com.aura.lamplight.folio.spell.Spell;
@@ -168,7 +169,8 @@ public class RiftEntity extends Entity {
         }
         this.previousShownCenter = this.shownCenter;
         Entity owner = this.casterEntity();
-        if (this.phase() == CHARGING && owner != null) {
+        if (this.phase() == CHARGING && owner != null
+            && (!(owner instanceof Player player) || player.isLocalPlayer())) {
             this.shownCenter = follow(this.shownCenter, anchor(owner, 1.0F));
         } else {
             this.shownCenter = this.shownCenter.lerp(this.center(), 0.5D);
@@ -177,7 +179,7 @@ public class RiftEntity extends Entity {
 
     public static Vec3 anchor(final Entity owner, final float partialTick) {
         Vec3 eye = owner.getEyePosition(partialTick);
-        Vec3 wanted = eye.add(owner.getViewVector(partialTick).scale(ANCHOR_DISTANCE)).add(0.0D, -ANCHOR_DROP, 0.0D);
+        Vec3 wanted = eye.add(SpellAim.direction(owner, partialTick).scale(ANCHOR_DISTANCE)).add(0.0D, -ANCHOR_DROP, 0.0D);
         BlockHitResult hit = owner.level().clip(
             new ClipContext(eye, wanted, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
         if (hit.getType() == HitResult.Type.MISS) {

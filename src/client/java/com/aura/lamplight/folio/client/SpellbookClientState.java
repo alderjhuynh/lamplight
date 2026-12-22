@@ -105,7 +105,7 @@ public final class SpellbookClientState {
             return;
         }
         int index = selected();
-        ClientPlayNetworking.send(new CastSpellPayload(index < 0 ? -1 : index));
+        ClientPlayNetworking.send(new CastSpellPayload(index < 0 ? -1 : index, SpellAimClient.payload()));
         holdingCast = selectedSpell() instanceof ChargeSpell;
     }
 
@@ -118,7 +118,7 @@ public final class SpellbookClientState {
             return;
         }
         holdingCast = false;
-        ClientPlayNetworking.send(ReleaseSpellPayload.INSTANCE);
+        ClientPlayNetworking.send(new ReleaseSpellPayload(SpellAimClient.payload()));
     }
 
     public static boolean isCasting() {

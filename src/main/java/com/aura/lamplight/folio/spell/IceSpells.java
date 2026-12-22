@@ -33,7 +33,7 @@ public final class IceSpells {
     }
 
     private static Vec3 handPoint(final Player caster, final double forward) {
-        return caster.getEyePosition().add(caster.getViewVector(1.0F).scale(forward)).add(0.0D, -0.28D, 0.0D);
+        return caster.getEyePosition().add(SpellAim.direction(caster, 1.0F).scale(forward)).add(0.0D, -0.28D, 0.0D);
     }
 
     public static final class Hoarfrost extends ChanneledSpell {
@@ -63,7 +63,7 @@ public final class IceSpells {
         protected boolean channelTick(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin,
                                       final int spellLevel, final int heldTicks, final int remaining) {
             Fx fx = Fx.on(level);
-            Vec3 view = caster.getViewVector(1.0F).normalize();
+            Vec3 view = SpellAim.direction(caster, 1.0F).normalize();
             Vec3 hand = handPoint(caster, 0.9D);
             double len = length(spellLevel);
             double spread = Math.tan(Math.toRadians(HALF_ANGLE_DEG));

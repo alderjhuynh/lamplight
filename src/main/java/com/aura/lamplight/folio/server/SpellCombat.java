@@ -4,6 +4,8 @@ import com.aura.lamplight.folio.effect.FolioDamageTypes;
 import com.aura.lamplight.folio.effect.SchoolEffects;
 import com.aura.lamplight.folio.effect.SideDamage;
 import com.aura.lamplight.folio.entity.BloodThrallEntity;
+import com.aura.lamplight.folio.spell.AimRay;
+import com.aura.lamplight.folio.spell.SpellAim;
 import com.aura.lamplight.folio.spell.SpellSchool;
 import com.aura.lamplight.folio.spell.SpellTargeting;
 import java.util.ArrayList;
@@ -159,18 +161,14 @@ public final class SpellCombat {
     }
 
     public static Vec3 aimPoint(final ServerLevel level, final LivingEntity caster, final double range) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 end = eye.add(caster.getViewVector(1.0F).scale(range));
-        BlockHitResult block = level.clip(new ClipContext(
-            eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-        return block.getType() == HitResult.Type.MISS ? end : block.getLocation();
+        return SpellAim.point(caster, range);
     }
 
     public static @Nullable BlockHitResult aimBlock(final ServerLevel level, final LivingEntity caster, final double range) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 end = eye.add(caster.getViewVector(1.0F).scale(range));
+        AimRay ray = SpellAim.ray(caster, 1.0F);
+        Vec3 end = ray.origin().add(ray.direction().scale(range));
         BlockHitResult block = level.clip(new ClipContext(
-            eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+            ray.origin(), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         return block.getType() == HitResult.Type.MISS ? null : block;
     }
 

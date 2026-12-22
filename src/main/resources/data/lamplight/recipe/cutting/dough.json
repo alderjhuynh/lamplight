@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "lamplight:dough",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:noodles",
+        "count": 2
+      }
+    }
+  ]
+}

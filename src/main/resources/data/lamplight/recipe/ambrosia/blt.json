@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      "minecraft:bread",
+      "lamplight:sourdough_bread"
+    ],
+    [
+      "minecraft:bread",
+      "lamplight:sourdough_bread"
+    ],
+    "minecraft:cooked_porkchop",
+    "lamplight:lettuce",
+    "lamplight:tomato"
+  ],
+  "result": {
+    "id": "lamplight:blt"
+  }
+}

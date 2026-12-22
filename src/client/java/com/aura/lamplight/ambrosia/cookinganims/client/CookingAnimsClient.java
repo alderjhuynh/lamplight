@@ -6,6 +6,7 @@ import com.aura.lamplight.ambrosia.stations.api.client.StationView;
 import com.aura.lamplight.ambrosia.cookinganims.CookingAnims;
 import com.aura.lamplight.ambrosia.cookinganims.KitchenRecipes;
 import com.aura.lamplight.ambrosia.cookinganims.assembly.BoardDishes;
+import com.aura.lamplight.ambrosia.cookinganims.station.CookingPotStation;
 import com.aura.lamplight.ambrosia.cookinganims.station.CuttingBoardStation;
 import com.aura.lamplight.ambrosia.cookinganims.station.SkilletStation;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -31,6 +32,10 @@ public final class CookingAnimsClient {
    public static void init() {
       StationsClient.registerBehavior(CuttingBoardStation.ID, BoardBehavior::new);
       StationsClient.registerBehavior(SkilletStation.ID, SkilletBehavior::new);
+      StationsClient.registerBehavior(CookingPotStation.ID, PotBehavior::new);
+      StationsClient.registerBehavior(CookingPotStation.SOUL_ID, PotBehavior::new);
+      ClientPlayNetworking.registerGlobalReceiver(com.aura.lamplight.ambrosia.cookinganims.PotDishes.Payload.TYPE,
+         (payload, context) -> com.aura.lamplight.ambrosia.cookinganims.PotDishes.receive(payload));
       registerParticles();
       ClientPlayNetworking.registerGlobalReceiver(BoardDishes.Payload.TYPE, (payload, context) -> BoardDishes.receive(payload));
       ClientPlayNetworking.registerGlobalReceiver(KitchenRecipes.Payload.TYPE, (payload, context) -> KitchenRecipes.receive(payload));
@@ -128,6 +133,7 @@ public final class CookingAnimsClient {
    }
 
    public static void loggedOut() {
+      com.aura.lamplight.ambrosia.cookinganims.PotDishes.clear();
       BoardDishes.clear();
       KitchenRecipes.clear();
       BoardBook.received(new ListTag());

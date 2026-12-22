@@ -37,6 +37,12 @@ public final class ModFoods {
         food(ModItems.CHOCOLATE_BAR, 3, 3.0F, ONE_MINUTE, NO_EFFECT);
         food(ModItems.BERRY_COOKIE, 2, 0.1F, NO_EFFECT, NO_EFFECT);
         food(ModItems.HONEY_COOKIE, 2, 0.1F, NO_EFFECT, NO_EFFECT);
+        food(ModItems.TORTILLA, 2, 2.0F, NO_EFFECT, NO_EFFECT);
+        food(ModItems.GRAPE_JELLY, 3, 2.0F, NO_EFFECT, NO_EFFECT);
+        food(ModItems.PEANUT_BUTTER, 3, 3.0F, NO_EFFECT, NO_EFFECT);
+        food(ModItems.RAW_FRIES, 1, 0.5F, NO_EFFECT, NO_EFFECT);
+        food(ModItems.BREADED_CHICKEN, 2, 1.0F, NO_EFFECT, NO_EFFECT);
+        food(ModItems.BREADED_FISH, 2, 1.0F, NO_EFFECT, NO_EFFECT);
 
         // raw cuts
         food(ModItems.BEEF_CUTLETS, 2, 1.0F, NO_EFFECT, NO_EFFECT);

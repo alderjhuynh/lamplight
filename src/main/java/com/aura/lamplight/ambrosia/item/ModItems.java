@@ -152,6 +152,13 @@ public final class ModItems {
             Consumables.defaultDrink().onConsume(new ApplyStatusEffectsConsumeEffect(
                     new MobEffectInstance(net.minecraft.world.effect.MobEffects.LUCK, 6000), 1.0F)).build());
 
+    public static final Item TORTILLA = food("tortilla", 2, 2.0F);
+    public static final Item GRAPE_JELLY = jar("grape_jelly", 3, 2.0F);
+    public static final Item PEANUT_BUTTER = jar("peanut_butter", 3, 3.0F);
+    public static final Item RAW_FRIES = food("raw_fries", 1, 0.5F);
+    public static final Item BREADED_CHICKEN = food("breaded_chicken", 2, 1.0F);
+    public static final Item BREADED_FISH = food("breaded_fish", 2, 1.0F);
+
     public static final Item MARSHMALLOW = food("marshmallow", 2, 1.0F);
     public static final Item TOASTED_MARSHMALLOW = food("toasted_marshmallow", 4, 5.0F);
     public static final Item BROWNED_MARSHMALLOW = food("browned_marshmallow", 3, 4.0F);
@@ -170,6 +177,13 @@ public final class ModItems {
         return register(name, Item::new, new Item.Properties()
                 .food(new FoodProperties(hunger, saturation, false))
                 .usingConvertsTo(Items.BOWL));
+    }
+
+    private static Item jar(String name, int hunger, float saturation) {
+        return register(name, Item::new, new Item.Properties()
+                .food(new FoodProperties(hunger, saturation, false))
+                .craftRemainder(Items.GLASS_BOTTLE)
+                .usingConvertsTo(Items.GLASS_BOTTLE));
     }
 
     private static Item drink(String name, int hunger, float saturation) {
@@ -257,6 +271,7 @@ public final class ModItems {
             HONEY_GLAZED_HAM, SHEPHERDS_PIE, SPAGHETTI, FRIED_CHICKEN, CHICKEN_SATAY, KEBAB,
             FRIED_FISH, FISH_AND_CHIPS, SURF_N_TURF, EGG_FRIED_RICE, HAMBURGER, CHICKEN_SANDWICH,
             GRILLED_CHEESE, BLT, PB_AND_J, BURRITO, GYRO, LETTUCE_WRAP, POUTINE, SOURDOUGH_BREAD,
+            TORTILLA, GRAPE_JELLY, PEANUT_BUTTER, RAW_FRIES, BREADED_CHICKEN, BREADED_FISH,
             COFFEE, HOT_CHOCOLATE, APPLE_CIDER, MARSHMALLOW, TOASTED_MARSHMALLOW, BROWNED_MARSHMALLOW,
             BURNT_MARSHMALLOW, VOLCANIC_MARSHMALLOW, WINE, GRAPE_WINE, FINE_WINE, SWEET_BERRY_WINE,
             MULLED_WINE, BLAZING_WINE, BREEZING_WINE, CREEPING_WINE, DIVING_WINE, GLEAMING_WINE,

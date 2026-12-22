@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "lamplight:raw_fries",
+  "result": {
+    "id": "lamplight:fries"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

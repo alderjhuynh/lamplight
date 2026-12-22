@@ -17,6 +17,7 @@ public final class FarmersDelightContent {
    public static final Supplier<RecipeType<?>> CUTTING = () -> ModRecipeTypes.CUTTING;
    public static final SoundEvent SKILLET_SIZZLE = SoundEvents.CAMPFIRE_CRACKLE;
    public static final SoundEvent SKILLET_ADD_FOOD = SoundEvents.LAVA_EXTINGUISH;
+   public static final SoundEvent BOIL_SOUP = SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT;
    public static final SoundEvent KNIFE_CUT = SoundEvents.PUMPKIN_CARVE;
    public static final SoundEvent BOARD_PLACE = SoundEvents.WOOD_PLACE;
    public static final SoundEvent BOARD_REMOVE = SoundEvents.WOOD_HIT;

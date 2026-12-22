@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      "minecraft:bread",
+      "lamplight:sourdough_bread"
+    ],
+    [
+      "minecraft:bread",
+      "lamplight:sourdough_bread"
+    ],
+    "lamplight:peanut_butter",
+    "lamplight:grape_jelly"
+  ],
+  "result": {
+    "id": "lamplight:pb_and_j"
+  }
+}

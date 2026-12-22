@@ -1,7 +1,9 @@
 package com.aura.lamplight.ambrosia.cookinganims;
 
+import com.aura.lamplight.ambrosia.cookinganims.assembly.AssemblyRecipes;
 import com.aura.lamplight.ambrosia.cookinganims.assembly.BoardDishes;
 import com.aura.lamplight.ambrosia.cookinganims.delight.ModRecipeTypes;
+import com.aura.lamplight.ambrosia.cookinganims.station.CookingPotStation;
 import com.aura.lamplight.ambrosia.cookinganims.station.CuttingBoardStation;
 import com.aura.lamplight.ambrosia.cookinganims.station.SkilletStation;
 import com.mojang.logging.LogUtils;
@@ -28,6 +30,11 @@ public final class CookingAnims {
          CuttingBoardStation.register();
       }
 
+      PayloadTypeRegistry.clientboundPlay().register(PotDishes.Payload.TYPE, PotDishes.Payload.CODEC);
+      if (CookingAnimsConfig.cookingPot()) {
+         CookingPotStation.register();
+      }
+
       if (CookingAnimsConfig.skillet()) {
          SkilletStation.register();
       }
@@ -37,6 +44,11 @@ public final class CookingAnims {
             ServerPlayNetworking.send(player, KitchenRecipes.payload(player.level()));
          }
 
+         if (ServerPlayNetworking.canSend(player, PotDishes.Payload.TYPE)) {
+            ServerPlayNetworking.send(player, PotDishes.payload());
+         }
+
+         AssemblyRecipes.load(player.level().recipeAccess(), player.level().registryAccess());
          if (ServerPlayNetworking.canSend(player, BoardDishes.Payload.TYPE)) {
             ServerPlayNetworking.send(player, BoardDishes.payload());
          }

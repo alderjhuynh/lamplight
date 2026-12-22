@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "lamplight:breaded_chicken",
+  "result": {
+    "id": "lamplight:fried_chicken"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

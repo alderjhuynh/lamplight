@@ -24,7 +24,7 @@ public record CookingPotRecipe(PotFluid base, List<Item> ingredients, PotFluid r
     ).apply(instance, CookingPotRecipe::new));
     
     public boolean matches(PotFluid fluid, List<ItemStack> potIngredients) {
-        if (fluid != this.base || potIngredients.size() != this.ingredients.size()) {
+        if (fluid != this.base || potIngredients.size() < this.ingredients.size()) {
             return false;
         }
         Set<Item> potItems = new HashSet<>();

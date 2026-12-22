@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:tortilla",
+    "minecraft:cooked_mutton",
+    "lamplight:lettuce",
+    "lamplight:tomato",
+    "lamplight:milk_bottle"
+  ],
+  "result": {
+    "id": "lamplight:gyro"
+  }
+}

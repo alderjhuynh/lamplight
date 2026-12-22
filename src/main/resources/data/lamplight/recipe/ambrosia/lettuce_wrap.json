@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:lettuce",
+    "minecraft:cooked_chicken",
+    "lamplight:tomato"
+  ],
+  "result": {
+    "id": "lamplight:lettuce_wrap"
+  }
+}

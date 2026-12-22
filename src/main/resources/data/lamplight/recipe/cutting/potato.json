@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:potato",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:raw_fries",
+        "count": 2
+      }
+    }
+  ]
+}

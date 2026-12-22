@@ -5,20 +5,19 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import com.aura.lamplight.ambrosia.AmbrosiaSounds;
-import com.aura.lamplight.ambrosia.handson.HandsOn;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.stats.Stats;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -95,67 +94,53 @@ public class CampfireCookingPotBlock extends CookingPotBlock implements EntityBl
             InteractionHand hand,
             BlockHitResult hitResult
     ) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        PotFluid fluid = state.getValue(FLUID);
-        if (fluid == PotFluid.EMPTY) {
-            PotFluid pour = PotFluid.pourOf(stack);
-            if (pour == null) {
-                return InteractionResult.PASS;
-            }
-            if (!state.getValue(LIT)) {
-                return InteractionResult.FAIL;
-            }
+        if (state.getValue(LIT) && stack.is(ItemTags.SHOVELS)) {
             if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(FLUID, pour), Block.UPDATE_ALL);
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, PotFluid.pourRemainder(stack, pour)));
-                player.awardStat(Stats.FILL_CAULDRON);
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                level.playSound(null, pos, AmbrosiaSounds.COOKING_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                level.levelEvent(null, 1009, pos, 0);
+                level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
+                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             }
             return InteractionResult.SUCCESS;
         }
-        CookingPotBlockEntity pot = level.getBlockEntity(pos) instanceof CookingPotBlockEntity blockEntity ? blockEntity : null;
-        if (HandsOn.isSpoon(stack) && pot != null && !pot.isEmpty()) {
-            if (level instanceof ServerLevel server && player instanceof ServerPlayer cook) {
-                if (pot.stir(server, state)) {
-                    HandsOn.fx().potStirred(server, cook, pos, state, pot.cookFraction(state));
+        boolean flint = stack.is(Items.FLINT_AND_STEEL);
+        if (!state.getValue(LIT) && (flint || stack.is(Items.FIRE_CHARGE))) {
+            if (!level.isClientSide()) {
+                level.playSound(null, pos, flint ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRECHARGE_USE,
+                        SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
+                if (flint) {
+                    stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 } else {
-                    HandsOn.fx().potNotCooking(server, cook, pos);
+                    stack.consume(1, player);
                 }
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             }
             return InteractionResult.SUCCESS;
         }
-        ItemStack scooped = fluid.scoopWith(stack);
-        if (scooped != null) {
-            if (pot != null && !pot.isEmpty()) {
-                return InteractionResult.FAIL;
-            }
+        PotFluid pour = PotFluid.pourOf(stack);
+        if (pot.canLadle(stack)) {
             if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(FLUID, PotFluid.EMPTY), Block.UPDATE_ALL);
-                if (pot != null && pot.getStewEffects() != null) {
-                    scooped.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, pot.getStewEffects());
-                    pot.setStewEffects(null);
-                }
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, scooped));
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, pot.ladle(stack)));
                 player.awardStat(Stats.USE_CAULDRON);
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
                 level.playSound(null, pos, AmbrosiaSounds.COOKING_POT_COLLECT, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
             }
             return InteractionResult.SUCCESS;
         }
-        if (PotFluid.pourOf(stack) != null) {
-            return InteractionResult.FAIL;
-        }
-        if (pot != null && pot.canAdd(stack)) {
+        if (pour != null) {
+            if (!pot.canPour(pour, stack)) {
+                return InteractionResult.FAIL;
+            }
             if (!level.isClientSide()) {
-                pot.addIngredient(stack);
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                stack.consume(1, player); // respects creative mode
+                pot.pour(pour, stack, stack.is(Items.WATER_BUCKET) || stack.is(Items.MILK_BUCKET));
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, PotFluid.pourRemainder(stack, pour)));
+                player.awardStat(Stats.FILL_CAULDRON);
                 level.playSound(null, pos, AmbrosiaSounds.COOKING_POT_INSERT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
             }
             return InteractionResult.SUCCESS;
         }
@@ -164,7 +149,7 @@ public class CampfireCookingPotBlock extends CookingPotBlock implements EntityBl
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot && !pot.isEmpty()) {
+        if (player.isSecondaryUseActive() && level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot && !pot.isEmpty()) {
             if (!level.isClientSide()) {
                 ItemStack popped = pot.popIngredient();
                 if (!player.getInventory().add(popped)) {

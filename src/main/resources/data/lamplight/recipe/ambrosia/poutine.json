@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:fries",
+    "lamplight:cheese",
+    "lamplight:butter",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "lamplight:poutine"
+  }
+}

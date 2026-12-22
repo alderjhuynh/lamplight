@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:cooked_mutton",
+    "lamplight:tomato",
+    "lamplight:soul_pepper"
+  ],
+  "result": {
+    "id": "lamplight:kebab"
+  }
+}

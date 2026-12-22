@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:chicken",
+    "minecraft:wheat",
+    "#minecraft:eggs"
+  ],
+  "result": {
+    "id": "lamplight:breaded_chicken"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:chicken_cutlets",
+    "minecraft:wheat",
+    "lamplight:beef_cutlets"
+  ],
+  "result": {
+    "id": "lamplight:dino_nugget_trex",
+    "count": 2
+  }
+}

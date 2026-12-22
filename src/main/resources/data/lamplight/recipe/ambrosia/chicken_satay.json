@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:cooked_chicken",
+    "lamplight:peanut_butter",
+    "lamplight:soul_pepper"
+  ],
+  "result": {
+    "id": "lamplight:chicken_satay"
+  }
+}

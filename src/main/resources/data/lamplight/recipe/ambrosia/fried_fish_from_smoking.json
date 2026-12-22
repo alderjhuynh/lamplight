@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "lamplight:breaded_fish",
+  "result": {
+    "id": "lamplight:fried_fish"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

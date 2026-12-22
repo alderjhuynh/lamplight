@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "lamplight:coffee_cherries",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "lamplight:coffee_beans",
+        "count": 2
+      }
+    }
+  ]
+}

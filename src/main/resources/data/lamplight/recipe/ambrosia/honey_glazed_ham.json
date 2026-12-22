@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_porkchop",
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "id": "lamplight:honey_glazed_ham"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:tortilla",
+    "minecraft:cooked_beef",
+    "lamplight:rice",
+    "lamplight:cheese",
+    "lamplight:corn"
+  ],
+  "result": {
+    "id": "lamplight:burrito"
+  }
+}

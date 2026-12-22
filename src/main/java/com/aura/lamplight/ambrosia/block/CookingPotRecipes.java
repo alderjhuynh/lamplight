@@ -14,9 +14,8 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings ("deprecation")
 public class CookingPotRecipes extends SimpleJsonResourceReloadListener<CookingPotRecipe> implements IdentifiableResourceReloadListener {
-    private static volatile List<CookingPotRecipe> LOADED = List.of();
+    private static volatile Map<Identifier, CookingPotRecipe> LOADED = Map.of();
 
     public CookingPotRecipes() {
         super(CookingPotRecipe.CODEC, FileToIdConverter.json("pot_recipes"));
@@ -24,7 +23,7 @@ public class CookingPotRecipes extends SimpleJsonResourceReloadListener<CookingP
 
     @Override
     protected void apply(Map<Identifier, CookingPotRecipe> data, ResourceManager manager, ProfilerFiller profiler) {
-        LOADED = List.copyOf(data.values());
+        LOADED = Map.copyOf(data);
         Ambrosia.LOGGER.info("Loaded {} cooking pot recipes", LOADED.size());
     }
 
@@ -34,12 +33,16 @@ public class CookingPotRecipes extends SimpleJsonResourceReloadListener<CookingP
     }
 
     public static @Nullable CookingPotRecipe find(PotFluid fluid, List<ItemStack> ingredients) {
-        for (CookingPotRecipe recipe : LOADED) {
+        for (CookingPotRecipe recipe : LOADED.values()) {
             if (recipe.matches(fluid, ingredients)) {
                 return recipe;
             }
         }
         return null;
+    }
+
+    public static Map<Identifier, CookingPotRecipe> all() {
+        return LOADED;
     }
 
     public static void initialize() {

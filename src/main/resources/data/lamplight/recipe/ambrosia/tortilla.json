@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:corn",
+    "lamplight:dough"
+  ],
+  "result": {
+    "id": "lamplight:tortilla",
+    "count": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_beef",
+    "minecraft:baked_potato",
+    "minecraft:carrot",
+    "lamplight:butter"
+  ],
+  "result": {
+    "id": "lamplight:roast_dinner"
+  }
+}

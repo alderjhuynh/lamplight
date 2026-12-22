@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:milk_bottle",
+    "lamplight:milk_bottle"
+  ],
+  "result": {
+    "id": "lamplight:butter",
+    "count": 2
+  }
+}

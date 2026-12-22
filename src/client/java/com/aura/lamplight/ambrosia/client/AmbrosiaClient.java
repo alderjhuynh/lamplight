@@ -1,7 +1,6 @@
 package com.aura.lamplight.ambrosia.client;
 
 import com.aura.lamplight.ambrosia.block.CampfireCookingPotBlock;
-import com.aura.lamplight.ambrosia.block.ModBlockEntities;
 import com.aura.lamplight.ambrosia.block.ModBlocks;
 import com.aura.lamplight.ambrosia.block.PotFluid;
 import com.aura.lamplight.ambrosia.block.PotParticles;
@@ -11,7 +10,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
@@ -36,10 +34,8 @@ public class AmbrosiaClient implements ClientModInitializer {
 	};
 
 	@Override
-	@SuppressWarnings ("deprecation")
 	public void onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register(AppleSkin.INSTANCE::tick);
-		BlockEntityRendererRegistry.register(ModBlockEntities.COOKING_POT, CookingPotRenderer::new);
 		BlockColorRegistry.register(List.of(POT_FLUID_TINT), ModBlocks.CAMPFIRE_COOKING_POT, ModBlocks.SOUL_CAMPFIRE_COOKING_POT);
 		ParticleProviderRegistry.getInstance().register(PotParticles.COOKING_POT_BUBBLE, CookingPotBubbleParticle.Provider::new);	}
 }

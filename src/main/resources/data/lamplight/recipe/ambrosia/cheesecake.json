@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "lamplight:cheese",
+    "minecraft:sugar",
+    "#minecraft:eggs",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "lamplight:cheesecake"
+  }
+}

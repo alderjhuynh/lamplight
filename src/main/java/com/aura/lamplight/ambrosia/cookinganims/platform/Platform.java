@@ -4,6 +4,8 @@ import com.aura.lamplight.ambrosia.cookinganims.assembly.BoardDishes;
 import com.aura.lamplight.ambrosia.cookinganims.delight.CookingPotRecipe;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,10 +19,26 @@ public final class Platform {
     private Platform() {}
 
     public List<RecipeHolder<CookingPotRecipe>> cookingRecipes(Level level) {
-        return List.of();
-    }
+      return com.aura.lamplight.ambrosia.cookinganims.PotDishes.all(level);
+   }
 
-    public boolean isFarmersDelightAddon(String modId) {
+   public Optional<RecipeHolder<CookingPotRecipe>> findRecipe(Level level, List<ItemStack> items) {
+      return this.cookingRecipes(level).stream().filter(holder -> this.makes(level, holder.value(), items)).findFirst();
+   }
+
+   public boolean makes(Level level, CookingPotRecipe recipe, List<ItemStack> items) {
+      java.util.Set<net.minecraft.world.item.Item> kinds = new java.util.HashSet<>();
+      items.stream().filter(stack -> !stack.isEmpty()).forEach(stack -> kinds.add(stack.getItem()));
+      return kinds.equals(new java.util.HashSet<>(recipe.source().ingredients()));
+   }
+
+   public ItemStack cooked(Level level, CookingPotRecipe recipe, List<ItemStack> items) {
+      ItemStack made = recipe.result().create();
+      recipe.source().stewEffects().ifPresent(effects -> made.set(net.minecraft.core.component.DataComponents.SUSPICIOUS_STEW_EFFECTS, effects));
+      return made;
+   }
+
+   public boolean isFarmersDelightAddon(String modId) {
         return false;
     }
 

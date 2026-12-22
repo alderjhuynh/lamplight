@@ -1,0 +1,58 @@
+package com.aura.lamplight.picturesque.tpcam.api.client.world.phys;
+
+import com.aura.lamplight.picturesque.tpcam.api.client.ITpcam;
+import com.aura.lamplight.picturesque.tpcam.api.util.Couple;
+import java.util.function.Predicate;
+import net.minecraft.client.Camera;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.phys.Vec3;
+
+public final class OffsetPickContext extends PickContext {
+   private final PickOrigin blockPickOrigin;
+   private final PickOrigin entityPickOrigin;
+
+   public OffsetPickContext(
+      Camera camera, Fluid fluidContext, Entity entity, Predicate<Entity> entityFilter, PickOrigin blockPickOrigin, PickOrigin entityPickOrigin
+   ) {
+      super(camera, fluidContext, entity, entityFilter);
+      this.blockPickOrigin = blockPickOrigin;
+      this.entityPickOrigin = entityPickOrigin;
+   }
+
+   @Override
+   public Block blockContext() {
+      ITpcam instance = ITpcam.getInstance();
+      return !instance.isAiming() && !instance.getCrosshairRenderer().isCrosshairDynamic() ? Block.OUTLINE : Block.COLLIDER;
+   }
+
+   @Override
+   public Couple<Vec3> entityTrace(double interactionRange, float partialTick) {
+      return calcRay(this.camera(), this.entity(), interactionRange, partialTick, this.entityPickOrigin);
+   }
+
+   @Override
+   public Couple<Vec3> blockTrace(double interactionRange, float partialTick) {
+      return calcRay(this.camera(), this.entity(), interactionRange, partialTick, this.blockPickOrigin);
+   }
+
+   private static Couple<Vec3> calcRay(Camera camera, Entity entity, double interactionRange, float partialTick, PickOrigin pickOrigin) {
+      Vec3 eyePosition = entity.getEyePosition(partialTick);
+      Vec3 cameraPos = camera.position();
+      Vec3 cameraOffset = cameraPos.subtract(eyePosition);
+      Vec3 renderOffset = ITpcam.getInstance().getCamera().getRenderOffset();
+      Vec3 rayTraceStartOffset = new Vec3(camera.leftVector()).scale(renderOffset.x()).add(new Vec3(camera.upVector()).scale(renderOffset.y()));
+      Vec3 viewVector = new Vec3(camera.forwardVector());
+      double interactionRangeSq = Mth.square(interactionRange);
+      if (rayTraceStartOffset.lengthSqr() < interactionRangeSq) {
+         interactionRange = Math.sqrt(interactionRangeSq - rayTraceStartOffset.lengthSqr());
+      }
+
+      double distance = interactionRange + cameraOffset.distanceTo(rayTraceStartOffset);
+      Vec3 startPos = pickOrigin.calc(cameraPos, eyePosition, rayTraceStartOffset);
+      Vec3 endPos = cameraPos.add(viewVector.scale(distance));
+      return new Couple<>(startPos, endPos);
+   }
+}

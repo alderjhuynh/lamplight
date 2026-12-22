@@ -17,4 +17,8 @@ public final class LamplightKeyCategories {
     /** General Lamplight controls. */
     public static final KeyMapping.Category MAIN =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lamplight", "lamplight"));
+
+    /** Third person camera controls. */
+    public static final KeyMapping.Category TPCAM =
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lamplight", "tpcam"));
 }

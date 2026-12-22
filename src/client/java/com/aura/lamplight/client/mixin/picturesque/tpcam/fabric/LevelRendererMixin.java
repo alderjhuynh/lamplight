@@ -1,0 +1,37 @@
+package com.aura.lamplight.client.mixin.picturesque.tpcam.fabric;
+
+import com.aura.lamplight.picturesque.tpcam.client.Tpcam;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import org.joml.Matrix4fc;
+import org.joml.Vector4f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(LevelRenderer.class)
+class LevelRendererMixin {
+   @Inject(method = "render", at = @At("TAIL"))
+   private void render(
+      GraphicsResourceAllocator resourceAllocator,
+      DeltaTracker deltaTracker,
+      boolean renderOutline,
+      CameraRenderState cameraState,
+      Matrix4fc modelViewMatrix,
+      GpuBufferSlice terrainFog,
+      Vector4f fogColor,
+      boolean shouldRenderSky,
+      CallbackInfo ci
+   ) {
+      float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+      Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+      Tpcam instance = Tpcam.getInstance();
+      instance.renderTick(camera, modelViewMatrix, cameraState.projectionMatrix, partialTick);
+   }
+}

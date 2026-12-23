@@ -636,5 +636,45 @@
   "station.slosh": {"sounds": [{"name": "minecraft:entity.generic.swim", "type": "event", "volume": 0.25}]},
   "station.bubble": {"sounds": [{"name": "minecraft:block.bubble_column.bubble_pop", "type": "event", "volume": 0.5}]},
   "station.spark": {"sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "volume": 0.15}]},
-  "station.steam": {"sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "volume": 0.2}]}
+  "station.steam": {"sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "volume": 0.2}]},
+  "weather.snow": {
+    "sounds": [
+      "lamplight:weather/snow-01",
+      "lamplight:weather/snow-02",
+      "lamplight:weather/snow-03",
+      "lamplight:weather/snow-04",
+      "lamplight:weather/snow-05",
+      "lamplight:weather/snow-06"
+    ]
+  },
+  "weather.snow.above": {
+    "sounds": [
+      "lamplight:weather/snow-01",
+      "lamplight:weather/snow-02",
+      "lamplight:weather/snow-03",
+      "lamplight:weather/snow-04",
+      "lamplight:weather/snow-05",
+      "lamplight:weather/snow-06"
+    ]
+  },
+  "weather.sandstorm": {
+    "sounds": [
+      "lamplight:weather/sandstorm-01",
+      "lamplight:weather/sandstorm-02",
+      "lamplight:weather/sandstorm-03",
+      "lamplight:weather/sandstorm-04",
+      "lamplight:weather/sandstorm-05",
+      "lamplight:weather/sandstorm-06"
+    ]
+  },
+  "weather.sandstorm.above": {
+    "sounds": [
+      "lamplight:weather/sandstormabove-01",
+      "lamplight:weather/sandstormabove-02",
+      "lamplight:weather/sandstormabove-03",
+      "lamplight:weather/sandstormabove-04",
+      "lamplight:weather/sandstormabove-05",
+      "lamplight:weather/sandstormabove-06"
+    ]
+  }
 }

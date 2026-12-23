@@ -5,6 +5,7 @@ import com.aura.lamplight.picturesque.client.ambient.AmbientEngine;
 import com.aura.lamplight.picturesque.client.raytrace.RaytracePostTuner;
 import com.aura.lamplight.picturesque.client.raytrace.RaytraceState;
 import com.aura.lamplight.picturesque.client.splash.SplashManager;
+import com.aura.lamplight.picturesque.rain.RainClient;
 import com.aura.lamplight.picturesque.tpcam.client.TpcamClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
@@ -24,6 +25,7 @@ public class PicturesqueClient implements ClientModInitializer {
         PicturesqueConfig config = PicturesqueConfig.load();
         PicturesqueState.get().attach(config);
         TpcamClient.init();
+        new RainClient().onInitializeClient();
 
         KeyMapping.Category category = LamplightKeyCategories.MAIN;
         KeyMapping toggle = KeyMappingHelper.registerKeyMapping(

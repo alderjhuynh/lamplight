@@ -1,0 +1,42 @@
+package com.aura.lamplight.client.mixin.picturesque.rain.tint;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.DripParticle.DripstoneWaterFallProvider;
+import net.minecraft.client.particle.DripParticle.DripstoneWaterHangProvider;
+import net.minecraft.client.particle.DripParticle.WaterFallProvider;
+import net.minecraft.client.particle.DripParticle.WaterHangProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.aura.lamplight.picturesque.rain.TextureUtil;
+import com.aura.lamplight.picturesque.rain.config.ConfigManager;
+
+@Mixin({WaterFallProvider.class, WaterHangProvider.class, DripstoneWaterFallProvider.class, DripstoneWaterHangProvider.class})
+public abstract class DripParticleMixin {
+   @Inject(
+      method = "createParticle(Lnet/minecraft/core/particles/SimpleParticleType;Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/util/RandomSource;)Lnet/minecraft/client/particle/Particle;",
+      at = @At("TAIL")
+   )
+   public void createParticle(
+      SimpleParticleType particleType,
+      ClientLevel level,
+      double x,
+      double y,
+      double z,
+      double xSpeed,
+      double ySpeed,
+      double zSpeed,
+      RandomSource random,
+      CallbackInfoReturnable<Particle> cir
+   ) {
+      if (ConfigManager.getConfig().compat.waterTint) {
+         TextureUtil.copyRainTint((SingleQuadParticle)cir.getReturnValue(), level, BlockPos.containing(x, y, z));
+      }
+   }
+}

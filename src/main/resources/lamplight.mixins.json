@@ -127,6 +127,7 @@
     "folio.ServerGamePacketListenerTemporalMixin",
     "folio.ServerLevelTemporalMixin",
     "folio.WanderingTraderTradeMixin",
+    "folio.WindborneTeleportMixin",
     "hearthwright.CompassItemMixin",
     "hearthwright.PoiTypesAccessor",
     "journeyman.AnvilMenuReforgeMixin",

@@ -545,6 +545,30 @@
     ],
     "subtitle": "lamplight.sound.subtitle.galefist_impact"
   },
+  "spell.severing_step.cast": {
+    "sounds": [
+      {
+        "name": "lamplight:spell/severing_step_cast"
+      }
+    ],
+    "subtitle": "lamplight.sound.subtitle.severing_step_cast"
+  },
+  "spell.severing_step.hit": {
+    "sounds": [
+      {
+        "name": "lamplight:spell/severing_step_hit"
+      }
+    ],
+    "subtitle": "lamplight.sound.subtitle.severing_step_hit"
+  },
+  "spell.severing_step.miss": {
+    "sounds": [
+      {
+        "name": "lamplight:spell/severing_step_miss"
+      }
+    ],
+    "subtitle": "lamplight.sound.subtitle.severing_step_miss"
+  },
   "spell.shield.cast": {
     "sounds": [
       {

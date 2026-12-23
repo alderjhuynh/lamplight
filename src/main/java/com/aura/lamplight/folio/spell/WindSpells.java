@@ -11,6 +11,11 @@ import com.aura.lamplight.folio.server.FolioCastHandler;
 import com.aura.lamplight.folio.server.SpellCombat;
 import com.aura.lamplight.folio.server.SpellKit;
 import com.aura.lamplight.folio.server.TimedBuffs;
+import com.aura.lamplight.puppeteer.PlayerAnimationTracker;
+import com.aura.lamplight.puppeteer.Puppeteer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Abilities;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -72,6 +77,10 @@ public final class WindSpells {
         final boolean hadMayfly;
         final boolean wasFlying;
         final float flyingSpeed;
+        Vec3 anchor;
+        double speedBudget;
+        double climbBudget;
+        boolean animating;
 
         Flight(final Abilities abilities) {
             this.hadMayfly = abilities.mayfly;
@@ -91,9 +100,13 @@ public final class WindSpells {
             UUID id = handler.getPlayer().getUUID();
             DIVES.remove(id);
             NO_FALL.remove(id);
-            FLIGHTS.remove(id);
+            Flight flight = FLIGHTS.remove(id);
+            if (flight != null) {
+                Windborne.restoreAbilities(handler.getPlayer(), flight);
+            }
             FALL_GRACE.remove(id);
         });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Windborne.onJoin(handler.getPlayer()));
         DamageEffectHooks.registerModifier((level, target, source, damage) -> {
             if (target instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
                 && (NO_FALL.contains(player.getUUID()) || DIVES.containsKey(player.getUUID())
@@ -355,6 +368,15 @@ public final class WindSpells {
 
     public static final class Windborne extends ChanneledSpell {
         private static final int FALL_GRACE_TICKS = 20 * 5;
+        private static final Identifier ANIMATION = Puppeteer.id("windborne_flight");
+        private static final Identifier JUMP_ANIMATION = Puppeteer.id("jumping");
+        private static final String FLYING_TAG = "lamplight_windborne";
+
+        private static final double CLIMB_PER_SPEED = 7.5D;
+        private static final double CLIMB_RATIO = 1.25D;
+        public static final float HORIZONTAL_SCALE = 0.55F;
+        private static final double TOLERANCE = 1.15D;
+        private static final int BURST_TICKS = 10;
 
         public Windborne() {
             super(Folio.id("windborne"), Component.translatable("spell.lamplight.windborne"),
@@ -366,7 +388,10 @@ public final class WindSpells {
         @Override public CastPose pose() { return CastPose.SPREAD; }
         @Override public int maxChannelTicks(final int level) { return tier(level, 20 * 8, 20 * 12, 20 * 18, 20 * 24, 20 * 32); }
         @Override public double manaPerTick(final int level) { return tierD(level, 0.5D, 0.42D, 0.35D, 0.3D, 0.25D); }
-        static float flightSpeed(final int level) { return (float) tierD(level, 0.035D, 0.04D, 0.045D, 0.05D, 0.06D); }
+
+        static double speedCap(final int level) { return tierD(level, 0.12D, 0.13D, 0.14D, 0.15D, 0.16D); }
+        static double climbCap(final int level) { return speedCap(level) * CLIMB_RATIO; }
+        static float flightSpeed(final int level) { return (float) (climbCap(level) / CLIMB_PER_SPEED); }
 
         @Override
         public int cooldownTicks(final int level, final int activeTicks) {
@@ -388,6 +413,42 @@ public final class WindSpells {
             return true;
         }
 
+        public static void onTeleport(final ServerPlayer player) {
+            Flight flight = FLIGHTS.get(player.getUUID());
+            if (flight != null) {
+                flight.anchor = player.position();
+            }
+        }
+
+        static void onJoin(final ServerPlayer player) {
+            if (!player.entityTags().contains(FLYING_TAG)) {
+                return;
+            }
+            player.removeTag(FLYING_TAG);
+            Abilities abilities = player.getAbilities();
+            if (!player.isCreative() && !player.isSpectator()) {
+                abilities.mayfly = false;
+                abilities.flying = false;
+            }
+            abilities.setFlyingSpeed(0.05F);
+            player.onUpdateAbilities();
+            FALL_GRACE.put(player.getUUID(), player.level().getGameTime() + FALL_GRACE_TICKS);
+        }
+
+        static void restoreAbilities(final ServerPlayer player, final Flight flight) {
+            Abilities abilities = player.getAbilities();
+            abilities.setFlyingSpeed(flight.flyingSpeed);
+            if (!player.isCreative() && !player.isSpectator()) {
+                if (!flight.hadMayfly) {
+                    abilities.mayfly = false;
+                    abilities.flying = false;
+                } else if (!flight.wasFlying) {
+                    abilities.flying = false;
+                }
+            }
+            player.onUpdateAbilities();
+        }
+
         @Override
         protected void channelStart(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin, final int spellLevel) {
             if (!(caster instanceof ServerPlayer player)) {
@@ -398,28 +459,26 @@ public final class WindSpells {
                 return;
             }
             Abilities abilities = player.getAbilities();
-            FLIGHTS.put(player.getUUID(), new Flight(abilities));
+            Flight flight = new Flight(abilities);
+            flight.anchor = player.position();
+            flight.speedBudget = speedCap(spellLevel) * TOLERANCE * BURST_TICKS;
+            flight.climbBudget = climbCap(spellLevel) * TOLERANCE * BURST_TICKS;
+            FLIGHTS.put(player.getUUID(), flight);
             FALL_GRACE.remove(player.getUUID());
+            player.addTag(FLYING_TAG);
             abilities.mayfly = true;
             abilities.flying = true;
             abilities.setFlyingSpeed(flightSpeed(spellLevel));
             player.onUpdateAbilities();
 
-            Vec3 motion = player.getDeltaMovement();
-            player.setDeltaMovement(motion.x, Math.max(motion.y, 0.55D), motion.z);
+            player.setDeltaMovement(0.0D, Math.max(player.getDeltaMovement().y, 0.55D), 0.0D);
             player.hurtMarked = true;
             player.fallDistance = 0.0F;
 
-            Fx fx = Fx.on(level);
             Vec3 feet = player.position();
-            fx.ring(FxSprite.RING_SOFT, feet.add(0.0D, 0.1D, 0.0D), UP, Fx.Palette.WIND.highlight(), 2.8F, 10);
-            fx.ring(FxSprite.RING_THIN, feet.add(0.0D, 0.2D, 0.0D), UP, Fx.Palette.WIND.primary(), 1.8F, 8);
-            fx.glyph(FxSprite.VORTEX, feet.add(0.0D, 0.05D, 0.0D), UP, Fx.Palette.WIND.primary(), 2.0F, 14);
-            fx.flash(feet.add(0.0D, 1.0D, 0.0D), Fx.Palette.WIND.highlight(), 3.0F, 5);
-            for (int i = 0; i < 6; i++) {
-                fx.puff(feet.add(0.0D, 0.15D, 0.0D), 0xF2FBFF, 1.1F, 14, Fx.randomDirection(level.getRandom()).scale(0.1D), false);
-            }
-            fx.tumble(FxSprite.FEATHER, feet.add(0.0D, 0.6D, 0.0D), Fx.Palette.WIND.highlight(), 0.3F, 24, Vec3.ZERO, 0.02F, false);
+            cloudRing(level, feet.add(0.0D, 0.1D, 0.0D), 0.5D, 24, 0.22D);
+            cloudRing(level, feet.add(0.0D, 0.15D, 0.0D), 0.3D, 16, 0.12D);
+            level.sendParticles(ParticleTypes.CLOUD, feet.x, feet.y + 0.2D, feet.z, 12, 0.3D, 0.1D, 0.3D, 0.04D);
             SpellKit.sound(level, feet, SoundEvents.BREEZE_JUMP, 1.0F, 1.2F);
             SpellKit.sound(level, feet, SoundEvents.WIND_CHARGE_BURST.value(), 1.0F, 1.1F);
         }
@@ -427,10 +486,11 @@ public final class WindSpells {
         @Override
         protected boolean channelTick(final ServerLevel level, final Player caster, final ItemStack source, final CastOrigin origin,
                                       final int spellLevel, final int heldTicks, final int remaining) {
-            if (!(caster instanceof ServerPlayer player) || !FLIGHTS.containsKey(player.getUUID())) {
+            if (!(caster instanceof ServerPlayer player)) {
                 return false;
             }
-            if (player.isPassenger() || player.isFallFlying() || player.isSleeping()) {
+            Flight flight = FLIGHTS.get(player.getUUID());
+            if (flight == null || player.isPassenger() || player.isFallFlying() || player.isSleeping()) {
                 return false;
             }
             Abilities abilities = player.getAbilities();
@@ -439,26 +499,66 @@ public final class WindSpells {
                 abilities.setFlyingSpeed(flightSpeed(spellLevel));
                 player.onUpdateAbilities();
             }
-            player.fallDistance = 0.0F;
+            limitSpeed(player, flight, spellLevel);
+
+            boolean airborne = abilities.flying && !player.onGround();
+            if (airborne != flight.animating) {
+                flight.animating = airborne;
+                if (airborne) {
+                    PlayerAnimationTracker.release(player, JUMP_ANIMATION);
+                    PlayerAnimationTracker.hold(player, ANIMATION);
+                } else {
+                    PlayerAnimationTracker.release(player, ANIMATION);
+                }
+            }
 
             if (abilities.flying) {
-                Fx fx = Fx.on(level);
-                Vec3 velocity = player.getDeltaMovement();
-                double speed = velocity.length();
-                Vec3 feet = player.position();
-                if (heldTicks % 3 == 0) {
-                    fx.puff(feet.add(0.0D, 0.1D, 0.0D), 0xF2FBFF, 0.9F, 12, velocity.scale(-0.2D), false);
+                player.fallDistance = 0.0F;
+            }
+            if (airborne) {
+                Vec3 under = player.position().add(0.0D, -0.1D, 0.0D);
+                if (heldTicks % 2 == 0) {
+                    level.sendParticles(ParticleTypes.CLOUD, under.x, under.y, under.z, 2, 0.2D, 0.05D, 0.2D, 0.01D);
                 }
-                if (speed > 0.2D && heldTicks % 2 == 0) {
-                    Vec3 at = feet.add(0.0D, 0.9D, 0.0D).add(Fx.randomDirection(level.getRandom()).scale(0.5D));
-                    fx.streak(at, velocity.scale(-1.2D), Fx.Palette.WIND.highlight(), 0.2F, 8);
+                if (heldTicks % 12 == 0) {
+                    cloudRing(level, under, 0.6D, 20, 0.08D);
                 }
                 if (heldTicks % 40 == 0) {
-                    fx.ring(FxSprite.RING_THIN, feet.add(0.0D, 0.4D, 0.0D), UP, Fx.Palette.WIND.primary(), 1.6F, 10);
-                    SpellKit.sound(level, feet, SoundEvents.ELYTRA_FLYING, 0.35F, 1.7F);
+                    SpellKit.sound(level, under, SoundEvents.ELYTRA_FLYING, 0.35F, 1.7F);
                 }
             }
             return true;
+        }
+
+        private static void limitSpeed(final ServerPlayer player, final Flight flight, final int spellLevel) {
+            double speedRate = speedCap(spellLevel) * TOLERANCE;
+            double climbRate = climbCap(spellLevel) * TOLERANCE;
+            Vec3 now = player.position();
+            if (!player.getAbilities().flying) {
+                flight.anchor = now;
+                return;
+            }
+            double moved = Math.hypot(now.x - flight.anchor.x, now.z - flight.anchor.z);
+            double climbed = Math.max(0.0D, now.y - flight.anchor.y);
+            flight.speedBudget = Math.min(speedRate * BURST_TICKS, flight.speedBudget + speedRate) - moved;
+            flight.climbBudget = Math.min(climbRate * BURST_TICKS, flight.climbBudget + climbRate) - climbed;
+            if (flight.speedBudget >= 0.0D && flight.climbBudget >= 0.0D) {
+                flight.anchor = now;
+                return;
+            }
+            flight.speedBudget = Math.max(0.0D, flight.speedBudget);
+            flight.climbBudget = Math.max(0.0D, flight.climbBudget);
+            player.connection.teleport(new PositionMoveRotation(flight.anchor, Vec3.ZERO, 0.0F, 0.0F), Relative.ROTATION);
+        }
+
+        private static void cloudRing(final ServerLevel level, final Vec3 center, final double radius, final int count, final double speed) {
+            for (int i = 0; i < count; i++) {
+                double a = i * Math.PI * 2.0D / count;
+                double cos = Math.cos(a);
+                double sin = Math.sin(a);
+                level.sendParticles(ParticleTypes.CLOUD, center.x + cos * radius, center.y, center.z + sin * radius,
+                    0, cos, 0.0D, sin, speed);
+            }
         }
 
         @Override
@@ -467,24 +567,16 @@ public final class WindSpells {
             if (flight == null || !(caster instanceof ServerPlayer player)) {
                 return;
             }
-            Abilities abilities = player.getAbilities();
-            abilities.setFlyingSpeed(flight.flyingSpeed);
-            if (!flight.hadMayfly && !player.isCreative() && !player.isSpectator()) {
-                abilities.mayfly = false;
-                abilities.flying = false;
-            } else if (!flight.wasFlying && flight.hadMayfly && !player.isCreative() && !player.isSpectator()) {
-                abilities.flying = false;
-            }
-            player.onUpdateAbilities();
+            player.removeTag(FLYING_TAG);
+            restoreAbilities(player, flight);
+            PlayerAnimationTracker.release(player, ANIMATION);
 
             FALL_GRACE.put(player.getUUID(), level.getGameTime() + FALL_GRACE_TICKS);
             player.fallDistance = 0.0F;
 
-            Fx fx = Fx.on(level);
-            Vec3 at = player.position().add(0.0D, 1.0D, 0.0D);
-            fx.ring(FxSprite.RING_SOFT, at, UP, Fx.Palette.WIND.deep(), 2.2F, 10);
-            fx.puff(at, 0xF2FBFF, 1.2F, 14, new Vec3(0.0D, 0.04D, 0.0D), false);
-            SpellKit.sound(level, at, SoundEvents.WIND_CHARGE_THROW, 0.8F, 0.7F);
+            Vec3 feet = player.position();
+            cloudRing(level, feet.add(0.0D, -0.1D, 0.0D), 0.4D, 20, 0.14D);
+            SpellKit.sound(level, feet, SoundEvents.WIND_CHARGE_THROW, 0.8F, 0.7F);
         }
     }
 }

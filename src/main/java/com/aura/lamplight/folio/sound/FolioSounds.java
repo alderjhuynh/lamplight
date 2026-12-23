@@ -24,6 +24,10 @@ public final class FolioSounds {
     public static final SoundEvent GALEFIST_RELEASE = register("spell.galefist.release");
     public static final SoundEvent GALEFIST_IMPACT = register("spell.galefist.impact");
 
+    public static final SoundEvent SEVERING_STEP_CAST = register("spell.severing_step.cast");
+    public static final SoundEvent SEVERING_STEP_HIT = register("spell.severing_step.hit");
+    public static final SoundEvent SEVERING_STEP_MISS = register("spell.severing_step.miss");
+
     private static SoundEvent register(final String path) {
         return Registry.register(BuiltInRegistries.SOUND_EVENT, Folio.id(path),
             SoundEvent.createVariableRangeEvent(Folio.id(path)));

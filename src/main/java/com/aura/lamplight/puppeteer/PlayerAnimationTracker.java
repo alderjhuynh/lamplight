@@ -165,6 +165,9 @@ public final class PlayerAnimationTracker {
 
     private static void playEvent(final ServerPlayer player, final EventKind kind, final @Nullable Identifier preferredForHurt) {
         UUID uuid = player.getUUID();
+        if (kind == EventKind.JUMP && isHeld(uuid, Puppeteer.id("windborne_flight"))) {
+            return;
+        }
         long gameTime = player.level().getGameTime();
         Map<String, Long> cooldowns = LAST_EVENT_AT.computeIfAbsent(uuid, id -> new ConcurrentHashMap<>());
         Long lastAt = cooldowns.get(kind.name());

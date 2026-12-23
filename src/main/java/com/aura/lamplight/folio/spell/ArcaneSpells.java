@@ -43,6 +43,7 @@ public final class ArcaneSpells {
     public static final Spell RECALL = Spells.register(new Recall());
     public static final Spell PHASEWALK = Spells.register(new PhasewalkSpell());
     public static final Spell ASTRAL_PROJECTION = Spells.register(new AstralProjectionSpell());
+    public static final Spell SEVERING_STEP = Spells.register(new SeveringStepSpell());
 
     public static void init() {
     }

@@ -42,6 +42,10 @@ public final class ModParticles {
         BuiltInRegistries.PARTICLE_TYPE, Folio.id("fx"),
         FabricParticleTypes.complex(FxParticleOptions.CODEC, FxParticleOptions.STREAM_CODEC));
 
+    public static final ParticleType<ArcaneSlashParticleOptions> ARCANE_SLASH = Registry.register(
+        BuiltInRegistries.PARTICLE_TYPE, Folio.id("arcane_slash"),
+        FabricParticleTypes.complex(ArcaneSlashParticleOptions.CODEC, ArcaneSlashParticleOptions.STREAM_CODEC));
+
     public static void register() {
         Folio.LOGGER.info("Registered folio particles");
     }

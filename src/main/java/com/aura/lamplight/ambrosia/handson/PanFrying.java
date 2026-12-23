@@ -2,6 +2,7 @@ package com.aura.lamplight.ambrosia.handson;
 
 import com.aura.lamplight.ambrosia.food.PanFriedFoods;
 import com.aura.lamplight.ambrosia.item.FryingPanItem;
+import com.aura.lamplight.picturesque.tpcam.TpcamServer;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -43,7 +45,10 @@ public final class PanFrying {
     }
 
     public static BlockPos fireInReach(ServerPlayer player, ServerLevel level) {
-        HitResult hit = player.pick(player.blockInteractionRange(), 1.0F, false);
+        HitResult hit = TpcamServer.clipCurrentRay(player, ClipContext.Fluid.NONE);
+        if (hit == null) {
+            hit = player.pick(player.blockInteractionRange(), 1.0F, false);
+        }
         if (hit.getType() == HitResult.Type.BLOCK && FryingPanItem.isLitCampfire(level, ((BlockHitResult) hit).getBlockPos())) {
             return ((BlockHitResult) hit).getBlockPos();
         }

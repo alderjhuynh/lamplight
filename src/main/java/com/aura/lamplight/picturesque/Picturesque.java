@@ -1,5 +1,6 @@
 package com.aura.lamplight.picturesque;
 
+import com.aura.lamplight.picturesque.tpcam.TpcamServer;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -16,6 +17,7 @@ public class Picturesque implements ModInitializer {
 	public void onInitialize() {
 		PicturesqueSounds.init();
 		HeldLight.register();
+		TpcamServer.register();
 		LOGGER.info("Picturesque gouache grade loaded.");
 	}
 

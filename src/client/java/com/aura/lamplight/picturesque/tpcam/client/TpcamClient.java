@@ -2,14 +2,10 @@ package com.aura.lamplight.picturesque.tpcam.client;
 
 import com.aura.lamplight.picturesque.tpcam.client.gui.MapOverlayRenderer;
 import com.aura.lamplight.picturesque.tpcam.config.Config;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 
-/**
- * Fabric client bootstrap for the ported third person camera. Mirrors the
- * registration work done by the original Shoulder Surfing Reloaded Fabric
- * entrypoint, minus the Forge config screen integration.
- */
 public final class TpcamClient {
    private TpcamClient() {
    }
@@ -35,6 +31,7 @@ public final class TpcamClient {
       KeyMappingHelper.registerKeyMapping(InputHandler.ENTER_THIRD_PERSON_FRONT);
       KeyMappingHelper.registerKeyMapping(InputHandler.ENTER_THIRD_PERSON_BACK);
       KeyMappingHelper.registerKeyMapping(InputHandler.ENTER_SHOULDER_SURFING);
+      ClientTickEvents.END_CLIENT_TICK.register(TpcamSync::tick);
       HudElementRegistry.addFirst(MapOverlayRenderer.IDENTIFIER, MapOverlayRenderer::extractMapOverlay);
    }
 }

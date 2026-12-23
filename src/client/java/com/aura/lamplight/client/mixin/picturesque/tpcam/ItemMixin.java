@@ -3,10 +3,12 @@ package com.aura.lamplight.client.mixin.picturesque.tpcam;
 import com.aura.lamplight.picturesque.tpcam.api.client.ITpcam;
 import com.aura.lamplight.picturesque.tpcam.api.client.world.phys.PickContext;
 import com.aura.lamplight.picturesque.tpcam.client.Tpcam;
+import com.aura.lamplight.picturesque.tpcam.client.TpcamSync;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
@@ -25,7 +27,9 @@ class ItemMixin {
          Camera camera = minecraft.gameRenderer.mainCamera();
          PickContext pickContext = new PickContext.Builder(camera).withFluidContext(fluid).withEntity(player).build();
          double interactionRange = player.blockInteractionRange();
-         BlockHitResult result = instance.getObjectPicker().pickBlocks(pickContext, interactionRange, 1.0F);
+         ClipContext ray = pickContext.toClipContext(interactionRange, 1.0F);
+         BlockHitResult result = level.clip(ray);
+         TpcamSync.sendUseRay(ray, pickContext.blockContext() == ClipContext.Block.COLLIDER);
          Tpcam.getInstance().lookAtPosition(result.getLocation());
          cir.setReturnValue(result);
       }

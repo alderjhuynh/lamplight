@@ -26,6 +26,7 @@ public class ArcaneSlashParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private final Vec3 direction;
     private final boolean flat;
+    private final boolean vertical;
     private boolean mirrored;
 
     protected ArcaneSlashParticle(final ClientLevel level, final double x, final double y, final double z,
@@ -34,6 +35,7 @@ public class ArcaneSlashParticle extends SingleQuadParticle {
         this.sprites = sprites;
         this.direction = options.direction();
         this.flat = options.flat();
+        this.vertical = options.vertical();
         this.quadSize = options.size();
         this.lifetime = FRAME_BY_TICK.length;
         this.gravity = 0.0F;
@@ -59,10 +61,15 @@ public class ArcaneSlashParticle extends SingleQuadParticle {
         Vec3 right = look.cross(new Vec3(0.0D, 1.0D, 0.0D));
         right = right.lengthSqr() < 1.0E-6D ? new Vec3(1.0D, 0.0D, 0.0D) : right.normalize();
         Vec3 normal = right.cross(look).normalize();
-        Quaternionf rotation = new Quaternionf().setFromNormalized(new Matrix3f(
-            (float) right.x, (float) right.y, (float) right.z,
-            (float) look.x, (float) look.y, (float) look.z,
-            (float) normal.x, (float) normal.y, (float) normal.z));
+        Quaternionf rotation = this.vertical
+            ? new Quaternionf().setFromNormalized(new Matrix3f(
+                (float) normal.x, (float) normal.y, (float) normal.z,
+                (float) look.x, (float) look.y, (float) look.z,
+                (float) -right.x, (float) -right.y, (float) -right.z))
+            : new Quaternionf().setFromNormalized(new Matrix3f(
+                (float) right.x, (float) right.y, (float) right.z,
+                (float) look.x, (float) look.y, (float) look.z,
+                (float) normal.x, (float) normal.y, (float) normal.z));
         rotation.rotateY(FLAT_TILT);
         rotation.rotateZ(FLAT_SPIN);
         this.extractRotatedQuad(state, camera, rotation, partialTick);

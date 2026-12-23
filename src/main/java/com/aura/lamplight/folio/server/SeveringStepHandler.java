@@ -37,6 +37,7 @@ public final class SeveringStepHandler {
     private static final double SLASH_RADIUS = 3.5D;
     private static final float SPLASH_SHARE = 0.6F;
     private static final float SLASH_SIZE = 3.2F;
+    private static final boolean VERTICAL_SLASH = true;
 
     public static void cast(final ServerLevel level, final ServerPlayer caster, final SeveringStepSpell spell,
                             final int spellLevel) {
@@ -241,7 +242,7 @@ public final class SeveringStepHandler {
         double x = target.getX();
         double y = target.getY(0.5D);
         double z = target.getZ();
-        level.sendParticles(new ArcaneSlashParticleOptions(direction, SLASH_SIZE * 1.25F, true),
+        level.sendParticles(new ArcaneSlashParticleOptions(direction, SLASH_SIZE * 1.25F, true, VERTICAL_SLASH),
             true, true, x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         level.sendParticles(ParticleTypes.WITCH, x, y, z, 30, 0.8D, 0.6D, 0.8D, 0.1D);
     }

@@ -1,5 +1,6 @@
 package com.aura.lamplight.journeyman.skill;
 
+import com.aura.lamplight.challenge.ChallengeAdvancements;
 import com.aura.lamplight.journeyman.Journeyman;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import net.minecraft.ChatFormatting;
@@ -34,7 +35,7 @@ public final class Milestones {
 				continue;
 			}
 			String path = id.getPath();
-			if (path.startsWith("recipes/")) {
+			if (path.startsWith("recipes/") || ChallengeAdvancements.NOT_MILESTONES.contains(id)) {
 				continue;
 			}
 			int slash = path.indexOf('/');

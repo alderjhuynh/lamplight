@@ -1,0 +1,1457 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.grand_tour.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.grand_tour.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "basalt_cliffs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:basalt_cliffs"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "basin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:basin"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "birch_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:birch_taiga"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "bog": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:bog"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "bryce_canyon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:bryce_canyon"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "burnt_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:burnt_savanna"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cave/frostflare_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cave/frostflare_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cave/magma_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cave/magma_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cave/mushroom_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cave/mushroom_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cave/spider_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cave/spider_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cave/thermal_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cave/thermal_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cave/underground_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cave/underground_jungle"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cold_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cold_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cold_river": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cold_river"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cold_shrubland": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:cold_shrubland"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "coniferous_thicket": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:coniferous_thicket"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "crystal_canyon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:crystal_canyon"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "crystal_rainforest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:crystal_rainforest"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desert_canyon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:desert_canyon"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desert_cliff": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:desert_cliff"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desert_highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:desert_highlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desert_oasis": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:desert_oasis"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desert_spires": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:desert_spires"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "diorite_coast": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:diorite_coast"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "dirt_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:dirt_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "emerald_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:emerald_peaks"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "flower_plateau": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:flower_plateau"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "forested_highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:forested_highlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "frozen_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:frozen_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "frozen_chasm": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:frozen_chasm"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "frozen_cliff": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:frozen_cliff"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "frozen_cliffs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:frozen_cliffs"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "frozen_valley": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:frozen_valley"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fungal_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:fungal_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "granite_bluff": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:granite_bluff"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "granite_cliffs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:granite_cliffs"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "gravel_beach": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:gravel_beach"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hanging_meadow": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:hanging_meadow"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:highlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ice_marsh": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:ice_marsh"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "jungle_mountains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:jungle_mountains"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "kelp_thicket": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:kelp_thicket"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lavender_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:lavender_forest"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "literally_just_fire": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:literally_just_fire"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lukewarm_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:lukewarm_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lush_desert": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:lush_desert"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lush_valley": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:lush_valley"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "misty_isles": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:misty_isles"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "moonlight_grove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:moonlight_grove"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mountain_grove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:mountain_grove"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mountainous_highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:mountainous_highlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mountainous_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:mountainous_taiga"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mountains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:mountains"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "orchid_swamp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:orchid_swamp"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "painted_mountains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:painted_mountains"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pale_cave": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:pale_cave"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "red_mountains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:red_mountains"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sakura_grove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:sakura_grove"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "savanna_badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:savanna_badlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "scree_slope": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:scree_slope"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "scrublands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:scrublands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shattered_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:shattered_savanna"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shield": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:shield"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shifting_sands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:shifting_sands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shrubland": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:shrubland"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "snowy_badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:snowy_badlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "snowy_cherry_grove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:snowy_cherry_grove"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "snowy_diorite_shore": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:snowy_diorite_shore"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "snowy_old_growth_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:snowy_old_growth_taiga"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sparse_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:sparse_forest"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "steppe": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:steppe"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stone_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:stone_jungle"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stone_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:stone_ocean"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stony_spires": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:stony_spires"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "temperate_highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:temperate_highlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "thornscrub": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:thornscrub"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tropical_beach": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:tropical_beach"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tropical_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:tropical_jungle"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tropical_river": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:tropical_river"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tundra": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:tundra"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "volcanic_crater": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:volcanic_crater"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "volcanic_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:volcanic_peaks"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "warm_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:warm_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "warm_river": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:warm_river"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "white_cliffs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:white_cliffs"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "white_mesa": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:white_mesa"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "windswept_spires": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:windswept_spires"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "wintry_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:wintry_forest"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "yosemite_cliffs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "lamplight:yosemite_cliffs"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

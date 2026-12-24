@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:recovery_compass"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.frontier_justice.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.frontier_justice.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

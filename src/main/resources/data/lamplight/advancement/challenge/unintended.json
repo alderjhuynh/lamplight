@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.unintended.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.unintended.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

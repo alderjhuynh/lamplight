@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.untouchable.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.untouchable.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:sculk_shrieker"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.friendly_fire.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.friendly_fire.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,11 +1,13 @@
 package com.aura.lamplight.picturesque.tpcam.client;
 
+import com.aura.lamplight.challenge.LeftShoulderViewPayload;
 import com.aura.lamplight.client.LamplightKeyCategories;
 import com.aura.lamplight.picturesque.tpcam.api.client.Perspective;
 import com.aura.lamplight.picturesque.tpcam.api.math.Vec2f;
 import com.aura.lamplight.picturesque.tpcam.config.Config;
 import com.aura.lamplight.client.mixin.picturesque.tpcam.ClientInputAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -45,6 +47,7 @@ public class InputHandler {
 
    public void tick() {
       Options options = Minecraft.getInstance().options;
+      Perspective before = Perspective.current();
 
       while (TOGGLE_FIRST_PERSON.consumeClick()) {
          if (this.instance.isTpcam()) {
@@ -130,6 +133,12 @@ public class InputHandler {
 
       while (options.keyTogglePerspective.consumeClick()) {
          this.instance.togglePerspective();
+      }
+
+      Perspective after = Perspective.current();
+      if (after != before && after != Perspective.SHOULDER_SURFING
+            && ClientPlayNetworking.canSend(LeftShoulderViewPayload.TYPE)) {
+         ClientPlayNetworking.send(LeftShoulderViewPayload.INSTANCE);
       }
 
       while (FREE_LOOK.consumeClick()) {

@@ -11,7 +11,7 @@
     },
     "frame": "challenge"
   },
-  "parent": "lamplight:ambrosia/sweet_tooth",
+  "parent": "lamplight:challenge/root",
   "criteria": {
     "hamburger": {
       "trigger": "minecraft:consume_item",

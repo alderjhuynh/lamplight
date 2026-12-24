@@ -20,6 +20,7 @@ import com.aura.lamplight.picturesque.Picturesque;
 import com.aura.lamplight.apostasy.Apostasy;
 import com.aura.lamplight.courier.Courier;
 import com.aura.lamplight.safeguard.GlowInkGuard;
+import com.aura.lamplight.challenge.ChallengeAdvancements;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -52,6 +53,7 @@ public class Lamplight implements ModInitializer {
 		new Courier().onInitialize();
 		GlowInkGuard.init();
 		JourneymanInit.initialize();
+		ChallengeAdvancements.init();
 
 		LOGGER.info("Lamplight initialized");
 	}

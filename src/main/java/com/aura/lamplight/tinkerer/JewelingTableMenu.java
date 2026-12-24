@@ -216,6 +216,10 @@ public class JewelingTableMenu extends AbstractContainerMenu {
 
 		@Override
 		public void onTake(final Player taker, final ItemStack taken) {
+			if (taker instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+				com.aura.lamplight.challenge.ChallengeTracker.onCharmMade(serverPlayer,
+						CharmAssembler.assemble(JewelingTableMenu.this.crafting, JewelingTableMenu.this.pattern()));
+			}
 			CharmAssembler.consume(JewelingTableMenu.this.crafting, JewelingTableMenu.this.pattern());
 			JewelingTableMenu.this.refreshOutput();
 			JewelingTableMenu.this.level.playSound(null, JewelingTableMenu.this.pos,

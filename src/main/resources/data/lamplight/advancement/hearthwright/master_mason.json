@@ -11,7 +11,7 @@
     },
     "frame": "challenge"
   },
-  "parent": "lamplight:hearthwright/rooftop_rainbow",
+  "parent": "lamplight:challenge/root",
   "criteria": {
     "mason": {
       "trigger": "minecraft:tick",

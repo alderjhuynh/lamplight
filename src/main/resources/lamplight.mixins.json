@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "almanac.BiomeAccessor",
+    "challenge.ChallengeDamageMixin",
+    "challenge.ChallengeRaidMixin",
     "almanac.CropTooltipMixin",
     "almanac.IceThawMixin",
     "almanac.LevelPrecipitationMixin",

@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.not_a_scratch.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.not_a_scratch.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

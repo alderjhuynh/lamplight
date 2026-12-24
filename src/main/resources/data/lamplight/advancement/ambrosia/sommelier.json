@@ -11,7 +11,7 @@
     },
     "frame": "challenge"
   },
-  "parent": "lamplight:ambrosia/fine_wine",
+  "parent": "lamplight:challenge/root",
   "criteria": {
     "wine": {
       "trigger": "minecraft:consume_item",

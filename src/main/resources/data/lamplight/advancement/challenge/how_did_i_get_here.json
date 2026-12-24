@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:potion"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.how_did_i_get_here.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.how_did_i_get_here.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "all_effects": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "lamplight:vulnerability": {},
+          "lamplight:frost_resistance": {},
+          "lamplight:fuse": {},
+          "lamplight:sinking": {},
+          "lamplight:undying": {},
+          "minecraft:blindness": {},
+          "minecraft:darkness": {},
+          "minecraft:levitation": {},
+          "minecraft:glowing": {},
+          "minecraft:haste": {},
+          "minecraft:mining_fatigue": {},
+          "minecraft:health_boost": {},
+          "minecraft:unluck": {},
+          "minecraft:wither": {},
+          "minecraft:invisibility": {},
+          "minecraft:night_vision": {}
+        }
+      }
+    }
+  }
+}

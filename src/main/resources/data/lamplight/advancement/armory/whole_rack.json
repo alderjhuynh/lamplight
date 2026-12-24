@@ -11,7 +11,7 @@
     },
     "frame": "challenge"
   },
-  "parent": "lamplight:armory/netherite_arms",
+  "parent": "lamplight:challenge/root",
   "criteria": {
     "wooden_greatsword": {
       "trigger": "minecraft:inventory_changed",

@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "id": "lamplight:ruby"
+    },
+    "title": {
+      "translate": "advancements.lamplight.challenge.gemologist.title"
+    },
+    "description": {
+      "translate": "advancements.lamplight.challenge.gemologist.description"
+    },
+    "frame": "challenge"
+  },
+  "parent": "lamplight:challenge/root",
+  "criteria": {
+    "amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "coal": {
+      "trigger": "minecraft:impossible"
+    },
+    "copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "rose_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "ruby": {
+      "trigger": "minecraft:impossible"
+    },
+    "sapphire": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

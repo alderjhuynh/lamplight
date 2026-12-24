@@ -88,6 +88,25 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:binomial",
+        "n": 1.0,
+        "p": 0.45
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lamplight:arcane_scroll",
+          "functions": [
+            {
+              "function": "lamplight:random_folio_scroll",
+              "school": "arcane"
+            }
+          ]
+        }
+      ]
     }
   ],
   "random_sequence": "minecraft:chests/stronghold_library"

@@ -1,6 +1,7 @@
 package com.aura.lamplight.tinkerer.charm;
 
 import com.aura.lamplight.Lamplight;
+import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,30 +31,48 @@ public final class CharmAggregate {
 
 	public record Entry(Identifier slotId, ItemStack stack) {}
 
-	private static final class Clamped {
-		private double sum;
-		private double cap = 1.0;
+	public static final double REPEAT_FALLOFF = 0.5;
+
+	private static final class Stacked {
+		private final DoubleArrayList parts = new DoubleArrayList();
+		private double cap;
+
+		private Stacked(final double cap) {
+			this.cap = cap;
+		}
+
+		private void add(final double value) {
+			this.parts.add(value);
+		}
 
 		private void add(final double value, final double limit) {
-			if (limit < this.cap) {
-				this.cap = limit;
+			this.cap = Math.min(this.cap, limit);
+			this.add(value);
+		}
+
+		private double sum() {
+			double[] sorted = this.parts.toDoubleArray();
+			Arrays.sort(sorted);
+			double total = 0.0;
+			double weight = 1.0;
+			for (int i = sorted.length - 1; i >= 0; i--) {
+				total += sorted[i] * weight;
+				weight *= REPEAT_FALLOFF;
 			}
-			this.sum += value;
+			return total;
 		}
 
 		private double value() {
-			return Math.min(this.cap, this.sum);
+			return Math.min(this.cap, this.sum());
 		}
 	}
 
 	private static final class ResistBucket {
-		private double fraction;
-		private double cap = 1.0;
+		private final Stacked fraction = new Stacked(1.0);
 		private final List<ResistCharmEffect> effects = new ArrayList<>();
 
 		private void add(ResistCharmEffect resist, double potency) {
-			this.fraction += resist.fraction() * potency;
-			this.cap = Math.min(this.cap, resist.cap());
+			this.fraction.add(resist.fraction() * potency, resist.cap());
 			this.effects.add(resist);
 		}
 
@@ -60,23 +81,17 @@ public final class CharmAggregate {
 		}
 
 		private double reduce(Holder<DamageType> type) {
-			return matches(type) ? Math.min(this.cap, this.fraction) : 0.0;
+			return matches(type) ? this.fraction.value() : 0.0;
 		}
 	}
 
-	private static final class CleanseRate {
-		private final Clamped rate = new Clamped();
-	}
-
-	private final Object2ObjectMap<Holder<Attribute>, Object2DoubleMap<AttributeModifier.Operation>> attributes = new Object2ObjectArrayMap<>();
-	private final Clamped dodgeChance = new Clamped();
-	private final List<TagKey<DamageType>> cannotDodge = new ArrayList<>();
-	private final Clamped igniteChance = new Clamped();
-	private final Clamped igniteSeconds = new Clamped();
-	private final Clamped critChance = new Clamped();
-	private final Clamped critBonus = new Clamped();
+	private final Object2ObjectMap<Holder<Attribute>, Map<AttributeModifier.Operation, Stacked>> attributes = new Object2ObjectArrayMap<>();
+	private final Stacked igniteChance = new Stacked(1.0);
+	private final Stacked igniteSeconds = new Stacked(Double.MAX_VALUE);
+	private final Stacked critChance = new Stacked(1.0);
+	private final Stacked critBonus = new Stacked(Double.MAX_VALUE);
 	private final List<ResistBucket> resistBuckets = new ArrayList<>();
-	private final Object2ObjectMap<Holder<MobEffect>, CleanseRate> cleanseRates = new Object2ObjectArrayMap<>();
+	private final Object2ObjectMap<Holder<MobEffect>, Stacked> cleanseRates = new Object2ObjectArrayMap<>();
 
 	public static CharmAggregate of(final List<Entry> worn) {
 		CharmAggregate aggregate = new CharmAggregate();
@@ -94,15 +109,9 @@ public final class CharmAggregate {
 			return;
 		}
 		if (effect instanceof AttributeCharmEffect attr) {
-			this.attributes.computeIfAbsent(attr.attribute(), k -> new Object2DoubleArrayMap<>())
-					.merge(attr.operation(), attr.amount() * potency, Double::sum);
-		} else if (effect instanceof DodgeCharmEffect dodge) {
-			this.dodgeChance.add(dodge.chance() * potency, dodge.cap());
-			for (TagKey<DamageType> tag : dodge.cannotDodge()) {
-				if (!this.cannotDodge.contains(tag)) {
-					this.cannotDodge.add(tag);
-				}
-			}
+			this.attributes.computeIfAbsent(attr.attribute(), k -> new EnumMap<>(AttributeModifier.Operation.class))
+					.computeIfAbsent(attr.operation(), k -> new Stacked(Double.MAX_VALUE))
+					.add(attr.amount() * potency);
 		} else if (effect instanceof IgniteCharmEffect ignite) {
 			this.igniteChance.add(ignite.chance() * potency, ignite.capChance());
 			this.igniteSeconds.add(ignite.seconds() * potency, ignite.capSeconds());
@@ -113,8 +122,8 @@ public final class CharmAggregate {
 			mergeResistance(resist, potency);
 		} else if (effect instanceof CleanseCharmEffect cleanse) {
 			for (Holder<MobEffect> matched : cleanse.effects()) {
-				CleanseRate bucket = this.cleanseRates.computeIfAbsent(matched, key -> new CleanseRate());
-				bucket.rate.add(cleanse.ratePerPotency() * potency, cleanse.cap());
+				this.cleanseRates.computeIfAbsent(matched, key -> new Stacked(1.0))
+						.add(cleanse.ratePerPotency() * potency, cleanse.cap());
 			}
 		}
 	}
@@ -132,28 +141,12 @@ public final class CharmAggregate {
 		this.resistBuckets.add(fresh);
 	}
 
-	public double dodgeChance() {
-		return this.dodgeChance.value();
-	}
-
-	public double dodgeChanceUncapped() {
-		return this.dodgeChance.sum;
-	}
-
-	public double dodgeCap() {
-		return this.dodgeChance.cap;
-	}
-
-	public List<TagKey<DamageType>> cannotDodge() {
-		return this.cannotDodge;
-	}
-
 	public double igniteChance() {
 		return this.igniteChance.value();
 	}
 
 	public double igniteChanceUncapped() {
-		return this.igniteChance.sum;
+		return this.igniteChance.sum();
 	}
 
 	public double igniteSeconds() {
@@ -165,7 +158,7 @@ public final class CharmAggregate {
 	}
 
 	public double critChanceUncapped() {
-		return this.critChance.sum;
+		return this.critChance.sum();
 	}
 
 	public double critBonus() {
@@ -173,13 +166,13 @@ public final class CharmAggregate {
 	}
 
 	public double critBonusUncapped() {
-		return this.critBonus.sum;
+		return this.critBonus.sum();
 	}
 
 	public Object2DoubleMap<Holder<MobEffect>> cleanseRates() {
 		Object2DoubleMap<Holder<MobEffect>> clamped = new Object2DoubleArrayMap<>();
-		for (Object2ObjectMap.Entry<Holder<MobEffect>, CleanseRate> entry : this.cleanseRates.object2ObjectEntrySet()) {
-			clamped.put(entry.getKey(), entry.getValue().rate.value());
+		for (Object2ObjectMap.Entry<Holder<MobEffect>, Stacked> entry : this.cleanseRates.object2ObjectEntrySet()) {
+			clamped.put(entry.getKey(), entry.getValue().value());
 		}
 		return clamped;
 	}
@@ -198,10 +191,11 @@ public final class CharmAggregate {
 
 	public List<AttributeGroup> attributeGroups() {
 		List<AttributeGroup> groups = new ArrayList<>();
-		for (Map.Entry<Holder<Attribute>, Object2DoubleMap<AttributeModifier.Operation>> entry : this.attributes.entrySet()) {
-			for (Object2DoubleMap.Entry<AttributeModifier.Operation> mod : entry.getValue().object2DoubleEntrySet()) {
-				if (mod.getDoubleValue() != 0.0) {
-					groups.add(new AttributeGroup(entry.getKey(), mod.getKey(), mod.getDoubleValue()));
+		for (Map.Entry<Holder<Attribute>, Map<AttributeModifier.Operation, Stacked>> entry : this.attributes.entrySet()) {
+			for (Map.Entry<AttributeModifier.Operation, Stacked> mod : entry.getValue().entrySet()) {
+				double amount = mod.getValue().value();
+				if (amount != 0.0) {
+					groups.add(new AttributeGroup(entry.getKey(), mod.getKey(), amount));
 				}
 			}
 		}
@@ -212,7 +206,7 @@ public final class CharmAggregate {
 		List<ResistGroup> groups = new ArrayList<>();
 		for (ResistBucket bucket : this.resistBuckets) {
 			ResistCharmEffect first = bucket.effects.get(0);
-			groups.add(new ResistGroup(first.types(), first.tags(), Math.min(bucket.cap, bucket.fraction)));
+			groups.add(new ResistGroup(first.types(), first.tags(), bucket.fraction.value()));
 		}
 		return groups;
 	}
@@ -223,26 +217,13 @@ public final class CharmAggregate {
 	}
 
 	public void applyAttributes(final LivingEntity entity) {
-		if (this.attributes.isEmpty()) {
-			return;
-		}
-		for (Map.Entry<Holder<Attribute>, Object2DoubleMap<AttributeModifier.Operation>> entry : this.attributes.entrySet()) {
-			AttributeInstance instance = entity.getAttribute(entry.getKey());
+		for (AttributeGroup group : this.attributeGroups()) {
+			AttributeInstance instance = entity.getAttribute(group.attribute());
 			if (instance == null) {
 				continue;
 			}
-			for (Object2DoubleMap.Entry<AttributeModifier.Operation> mod : entry.getValue().object2DoubleEntrySet()) {
-				if (mod.getDoubleValue() == 0.0) {
-					continue;
-				}
-				Identifier id = modifierId(entry.getKey(), mod.getKey());
-				AttributeModifier modifier = new AttributeModifier(id, mod.getDoubleValue(), mod.getKey());
-				boolean fresh = instance.getModifiers().stream()
-						.noneMatch(existing -> existing.id().equals(id) && existing.amount() == modifier.amount());
-				if (fresh) {
-					instance.addOrUpdateTransientModifier(modifier);
-				}
-			}
+			Identifier id = modifierId(group.attribute(), group.operation());
+			instance.addOrUpdateTransientModifier(new AttributeModifier(id, group.amount(), group.operation()));
 		}
 	}
 
@@ -263,10 +244,9 @@ public final class CharmAggregate {
 
 	public boolean isEmpty() {
 		return this.attributes.isEmpty()
-				&& this.dodgeChance.sum == 0.0
-				&& this.igniteChance.sum == 0.0
-				&& this.igniteSeconds.sum == 0.0
-				&& this.critChance.sum == 0.0
+				&& this.igniteChance.parts.isEmpty()
+				&& this.igniteSeconds.parts.isEmpty()
+				&& this.critChance.parts.isEmpty()
 				&& this.resistBuckets.isEmpty()
 				&& this.cleanseRates.isEmpty();
 	}

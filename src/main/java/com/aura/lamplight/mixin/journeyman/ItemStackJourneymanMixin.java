@@ -36,11 +36,6 @@ public abstract class ItemStackJourneymanMixin {
 		QualityStats.collect((ItemStack) (Object) this, EquipmentSlotGroup.bySlot(slot), consumer);
 	}
 
-	@ModifyReturnValue(method = "getMaxDamage", at = @At("RETURN"))
-	private int lamplight$qualityDurability(final int original) {
-		return QualityStats.adjustMaxDamage((ItemStack) (Object) this, original);
-	}
-
 	@ModifyReturnValue(method = "getStyledHoverName", at = @At("RETURN"))
 	private Component lamplight$qualityName(final Component original) {
 		return GearTooltip.withQualityPrefix((ItemStack) (Object) this, original);

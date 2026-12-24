@@ -1,6 +1,6 @@
 {
   "item": "minecraft:diamond",
-  "setting_multiplier": 2.0,
+  "setting_multiplier": 1.35,
   "setting_cost": 8,
   "inset_cost": 4,
   "insets": [

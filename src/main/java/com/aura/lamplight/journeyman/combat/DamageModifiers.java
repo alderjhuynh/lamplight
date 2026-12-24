@@ -7,6 +7,8 @@ import com.aura.lamplight.journeyman.gear.GearInfo;
 import com.aura.lamplight.journeyman.gear.GearKind;
 import com.aura.lamplight.journeyman.gear.GearQuality;
 import com.aura.lamplight.journeyman.gear.GearRequirements;
+import com.aura.lamplight.journeyman.gear.Handling;
+import com.aura.lamplight.journeyman.gear.QualityStats;
 import com.aura.lamplight.journeyman.gear.JourneymanComponents;
 import com.aura.lamplight.journeyman.gear.WeightClass;
 import com.aura.lamplight.journeyman.mana.ManaSources;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 
 public final class DamageModifiers {
@@ -100,15 +103,18 @@ public final class DamageModifiers {
 				if (execute > 0.0 && victim.getHealth() < victim.getMaxHealth() * 0.3F) {
 					mult *= 1.0 + execute;
 				}
-				double pen = StatSheet.armorPenetration(p);
+			}
+			if (weapon) {
+				double pen = heavy ? StatSheet.armorPenetration(p) : 0.0;
+				if (Handling.hardened(held) && !Handling.isUtilityTool(held)) {
+					pen += JourneymanConfig.get().hardenedArmorPen;
+				}
 				if (pen > 0.0) {
 					double reduction = Math.min(0.8, victim.getArmorValue() * 0.04);
 					if (reduction > 0.0) {
 						mult *= Math.min(3.0, (1.0 - reduction * (1.0 - pen)) / (1.0 - reduction));
 					}
 				}
-			}
-			if (weapon) {
 				mult *= 1.0 - GearRequirements.penalty(p, held);
 				mult *= makerBonus(p, held);
 				double crit = StatSheet.critChance(p, light);
@@ -123,6 +129,10 @@ public final class DamageModifiers {
 			}
 		} else if (source.getDirectEntity() instanceof Projectile && !isMagic(source)) {
 			mult *= StatSheet.rangedDamageMultiplier(p);
+			if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getWeaponItem() != null
+				&& GearInfo.kind(arrow.getWeaponItem()) == GearKind.RANGED) {
+				mult *= 1.0 + QualityStats.statBand(arrow.getWeaponItem());
+			}
 			ItemStack ranged = p.getMainHandItem();
 			if (GearInfo.kind(ranged) == GearKind.RANGED) {
 				mult *= 1.0 - GearRequirements.penalty(p, ranged);
@@ -252,7 +262,8 @@ public final class DamageModifiers {
 
 	private static void heavyRiders(final ServerLevel level, final ServerPlayer p, final LivingEntity victim) {
 		if (Skills.stat(p, Stat.HEAVY_SHIELD_BREAK) > 0.0 && victim instanceof Player target && target.isBlocking()) {
-			target.getCooldowns().addCooldown(target.getUseItem(), 100);
+			int ticks = (int) Math.round(100 * Handling.factor(target.getUseItem(), Handling.Type.DISABLE_COOLDOWN));
+			target.getCooldowns().addCooldown(target.getUseItem(), ticks);
 			target.stopUsingItem();
 			level.playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.SHIELD_BREAK.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.0F);
 		}

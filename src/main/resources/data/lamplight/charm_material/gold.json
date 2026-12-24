@@ -1,6 +1,6 @@
 {
   "item": "minecraft:gold_ingot",
-  "setting_multiplier": 1.0,
+  "setting_multiplier": 1.15,
   "setting_cost": 8,
   "inset_cost": 4,
   "insets": [

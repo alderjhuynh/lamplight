@@ -2,6 +2,7 @@ package com.aura.lamplight.journeyman.gear;
 
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.skill.Skills;
+import com.aura.lamplight.journeyman.tree.Stat;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -66,7 +67,7 @@ public final class QualityMastery {
 		if (stack.isEmpty() || !GearInfo.kind(stack).hasQuality() || stack.has(JourneymanComponents.QUALITY)) {
 			return stack;
 		}
-		stack.set(JourneymanComponents.QUALITY, new GearQuality(rollLootTier(random), "", null, false, 0.0F));
+		stack.set(JourneymanComponents.QUALITY, new GearQuality(rollLootTier(random), "", null, false, false));
 		return stack;
 	}
 
@@ -74,9 +75,9 @@ public final class QualityMastery {
 		if (crafted.isEmpty() || !GearInfo.kind(crafted).hasQuality() || crafted.has(JourneymanComponents.QUALITY)) {
 			return crafted;
 		}
-		float bonus = (float) com.aura.lamplight.journeyman.skill.Skills.stat(player, com.aura.lamplight.journeyman.tree.Stat.MAKER_DURABILITY_PCT);
+		boolean hardened = Skills.stat(player, Stat.HARDENED_STEEL) > 0.0;
 		UUID id = player.getUUID();
-		crafted.set(JourneymanComponents.QUALITY, new GearQuality(craftTier(player), player.getPlainTextName(), id, false, bonus));
+		crafted.set(JourneymanComponents.QUALITY, new GearQuality(craftTier(player), player.getPlainTextName(), id, false, hardened));
 		return crafted;
 	}
 }

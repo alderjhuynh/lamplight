@@ -3,22 +3,23 @@ package com.aura.lamplight.journeyman.tree;
 import java.util.Locale;
 
 public enum Stat {
-	MAX_HEALTH_FLAT,            // DerivedStats -> max_health modifier
-	MELEE_DAMAGE_PCT,           // DamageModifiers
-	MAX_MANA_FLAT,              // DerivedStats -> max_mana modifier
-	MOVE_SPEED_PCT,             // DerivedStats -> movement_speed modifier
-	STATUS_RESIST_PCT,          // EffectModifiers
-	MANA_REGEN_PCT,             // ManaHooks
-	MANA_ON_SPRINT,             // ManaSources (mana per second while sprinting)
-	MANA_ON_COMBO,              // ManaSources (mana on completing a combo)
-	MANA_ON_KILL,               // ManaSources
-	DODGE_CHANCE,               // DamageModifiers
+	MAX_HEALTH_FLAT,
+	MELEE_DAMAGE_PCT,
+	MAX_MANA_FLAT,
+	MOVE_SPEED_PCT,
+	STATUS_RESIST_PCT,
+	MANA_REGEN_PCT,
+	MANA_ON_SPRINT,
+	MANA_ON_COMBO,
+	MANA_ON_KILL,
+	DODGE_CHANCE,
 
 	MINING_SPEED_PCT,
 	MINING_EXTRA_DROP,
 	MINING_RARE_FIND,
-	TOOL_DURABILITY_SAVE,
+	STEADY_SWING_PCT,
 	CHOPPING_SPEED_PCT,
+	LOG_REACH_FLAT,
 	WOOD_EXTRA_DROP,
 	SAPLING_BONUS,
 	LEAF_CLEAR_RADIUS,
@@ -88,7 +89,7 @@ public enum Stat {
 	REFINE_COST_REDUCTION,
 
 	MAKER_DAMAGE_PCT,
-	MAKER_DURABILITY_PCT,
+	HARDENED_STEEL,
 	LIGHTARMOR_SPELL_COOLDOWN_PCT,
 	HEAVYARMOR_SPELL_DAMAGE_PCT;
 

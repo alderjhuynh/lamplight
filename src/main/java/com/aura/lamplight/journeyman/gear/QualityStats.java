@@ -25,7 +25,7 @@ import java.util.function.BiConsumer;
 public final class QualityStats {
 	public static final double GAP_FRACTION = 0.92;
 
-	private record Baseline(double attack, double armor, double toughness, int durability, double toolSpeed) {
+	private record Baseline(double attack, double armor, double toughness, double toolSpeed) {
 	}
 
 	private static final Map<Item, Optional<Baseline>> NEXT_CACHE = new ConcurrentHashMap<>();
@@ -42,31 +42,36 @@ public final class QualityStats {
 		return quality == null ? 0.0 : JourneymanConfig.get().quality(quality.tier().ordinal());
 	}
 
-	public static double durabilityFactor(final ItemStack stack) {
-		GearQuality quality = stack.get(JourneymanComponents.QUALITY);
-		if (quality == null) {
-			return 1.0;
-		}
-		return 1.0 + JourneymanConfig.get().qualityDurability(quality.tier().ordinal()) + quality.bonusDurability();
-	}
-
 	public static void collect(final ItemStack stack, final EquipmentSlotGroup group, final BiConsumer<Holder<Attribute>, AttributeModifier> out) {
 		GearQuality quality = stack.get(JourneymanComponents.QUALITY);
 		if (quality == null) {
 			return;
 		}
-		double band = JourneymanConfig.get().quality(quality.tier().ordinal());
-		if (band == 0.0) {
-			return;
-		}
+		JourneymanConfig config = JourneymanConfig.get();
+		double band = config.quality(quality.tier().ordinal());
 		GearKind kind = GearInfo.kind(stack);
 		EquipmentSlot natural = naturalSlot(stack, kind);
 		if (natural == null || EquipmentSlotGroup.bySlot(natural) != group) {
 			return;
 		}
+		String slotName = group.getSerializedName();
+
+		double handling = Handling.amount(stack);
+		Handling.Type type = Handling.type(stack);
+		if (type == Handling.Type.ATTACK_SPEED) {
+			emit(out, Attributes.ATTACK_SPEED, "attack_speed", slotName, handling, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		} else if (type == Handling.Type.BLOCK_REACH) {
+			emit(out, Attributes.BLOCK_INTERACTION_RANGE, "block_reach", slotName, handling, AttributeModifier.Operation.ADD_VALUE);
+		}
+		if (kind == GearKind.ARMOR && quality.hardened()) {
+			emit(out, Attributes.ARMOR_TOUGHNESS, "hardened", slotName, config.hardenedToughness, AttributeModifier.Operation.ADD_VALUE);
+		}
+
+		if (band == 0.0) {
+			return;
+		}
 		Baseline own = baseline(stack);
 		Baseline next = next(stack.getItem());
-		String slotName = group.getSerializedName();
 
 		if (kind == GearKind.WEAPON || kind == GearKind.TOOL) {
 			emit(out, Attributes.ATTACK_DAMAGE, "attack_damage", slotName, bonus(own.attack, next == null ? -1 : next.attack, band));
@@ -82,11 +87,16 @@ public final class QualityStats {
 
 	private static void emit(final BiConsumer<Holder<Attribute>, AttributeModifier> out, final Holder<Attribute> attribute,
 		final String name, final String slot, final double amount) {
+		emit(out, attribute, name, slot, amount, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	private static void emit(final BiConsumer<Holder<Attribute>, AttributeModifier> out, final Holder<Attribute> attribute,
+		final String name, final String slot, final double amount, final AttributeModifier.Operation operation) {
 		if (Math.abs(amount) < 1.0E-4) {
 			return;
 		}
 		out.accept(attribute, new AttributeModifier(
-			Journeyman.id("quality/" + name + "/" + slot), amount, AttributeModifier.Operation.ADD_VALUE));
+			Journeyman.id("quality/" + name + "/" + slot), amount, operation));
 	}
 
 	private static @Nullable EquipmentSlot naturalSlot(final ItemStack stack, final GearKind kind) {
@@ -108,29 +118,6 @@ public final class QualityStats {
 		return Math.min(raw, GAP_FRACTION * (next - base));
 	}
 
-	public static int adjustMaxDamage(final ItemStack stack, final int original) {
-		GearQuality quality = stack.get(JourneymanComponents.QUALITY);
-		if (quality == null || original <= 0) {
-			return original;
-		}
-		double factor = durabilityFactor(stack);
-		if (factor == 1.0) {
-			return original;
-		}
-		if (factor > 1.0) {
-			Baseline next = next(stack.getItem());
-			int base = stack.getItem().components().getOrDefault(DataComponents.MAX_DAMAGE, original);
-			if (next != null && base > 0) {
-				if (next.durability <= base) {
-					factor = 1.0;
-				} else {
-					factor = Math.min(factor, (base + GAP_FRACTION * (next.durability - base)) / base);
-				}
-			}
-		}
-		return Math.max(1, (int) Math.round(original * factor));
-	}
-
 	private static Baseline baseline(final ItemStack stack) {
 		double attack = 0;
 		double armor = 0;
@@ -144,7 +131,7 @@ public final class QualityStats {
 			else if (e.attribute().equals(Attributes.ARMOR)) armor += e.modifier().amount();
 			else if (e.attribute().equals(Attributes.ARMOR_TOUGHNESS)) toughness += e.modifier().amount();
 		}
-		return new Baseline(attack, armor, toughness, stack.getOrDefault(DataComponents.MAX_DAMAGE, 0), toolSpeed(stack.get(DataComponents.TOOL)));
+		return new Baseline(attack, armor, toughness, toolSpeed(stack.get(DataComponents.TOOL)));
 	}
 
 	private static double toolSpeed(final @Nullable Tool tool) {
@@ -167,7 +154,6 @@ public final class QualityStats {
 	private static Optional<Baseline> computeNext(final Item item) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(item);
 		String path = id.getPath();
-		// "rose_gold" is the one material name that itself contains an underscore.
 		int underscore = path.startsWith("rose_gold_") ? "rose_gold".length() : path.indexOf('_');
 		if (underscore <= 0) {
 			return Optional.empty();

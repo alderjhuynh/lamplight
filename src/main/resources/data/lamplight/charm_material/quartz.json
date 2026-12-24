@@ -1,13 +1,15 @@
 {
   "item": "minecraft:quartz",
-  "setting_multiplier": 0.75,
+  "setting_multiplier": 1.0,
   "setting_cost": 8,
   "inset_cost": 4,
   "insets": [
     {
       "type": "lamplight:crit",
-      "chance": 0.05,
-      "bonus": 0.5
+      "chance": 0.04,
+      "bonus": 0.35,
+      "cap_chance": 0.15,
+      "cap_bonus": 0.5
     }
   ]
 }

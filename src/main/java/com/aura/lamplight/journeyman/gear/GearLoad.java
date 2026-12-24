@@ -55,7 +55,7 @@ public final class GearLoad {
 		int heavy = 0;
 		for (EquipmentSlot slot : ARMOR_SLOTS) {
 			ItemStack stack = player.getItemBySlot(slot);
-			double weight = GearInfo.armorPieceWeight(stack);
+			double weight = Handling.armorWeight(stack);
 			if (weight <= 0.0) {
 				continue;
 			}

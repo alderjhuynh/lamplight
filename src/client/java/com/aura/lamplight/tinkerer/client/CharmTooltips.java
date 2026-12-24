@@ -12,7 +12,6 @@ import com.aura.lamplight.tinkerer.charm.CharmTemplate;
 import com.aura.lamplight.tinkerer.charm.CharmTemplates;
 import com.aura.lamplight.tinkerer.charm.CleanseCharmEffect;
 import com.aura.lamplight.tinkerer.charm.CritCharmEffect;
-import com.aura.lamplight.tinkerer.charm.DodgeCharmEffect;
 import com.aura.lamplight.tinkerer.charm.IgniteCharmEffect;
 import com.aura.lamplight.tinkerer.charm.ResistCharmEffect;
 import com.aura.lamplight.tinkerer.charm.ResolvedCharm;
@@ -97,7 +96,6 @@ public final class CharmTooltips {
 		addInsetsRow(insets, lines);
 		lines.add(Component.empty());
 		lines.add(Component.translatable("tooltip.lamplight.charm_when_worn").withStyle(ChatFormatting.GRAY));
-		boolean capped = false;
 		for (int i = 0; i < insets.size(); i++) {
 			ResolvedCharm.InsetApplication inset = insets.get(i);
 			if (inset.material() == null) {
@@ -112,8 +110,6 @@ public final class CharmTooltips {
 							.withStyle(ChatFormatting.BLUE));
 					continue;
 				}
-				capped |= effect instanceof DodgeCharmEffect || effect instanceof IgniteCharmEffect
-						|| effect instanceof CritCharmEffect || effect instanceof CleanseCharmEffect;
 				lines.add(effectLine(effect, inset.potency()).withStyle(ChatFormatting.BLUE));
 			}
 		}
@@ -147,23 +143,20 @@ public final class CharmTooltips {
 					: signedPercent(value);
 			return Component.literal(amount + " " + attributeName(attr));
 		}
-		if (effect instanceof DodgeCharmEffect dodge) {
-			return Component.literal(plainPercent(dodge.chance() * potency) + " Dodge Chance");
-		}
 		if (effect instanceof IgniteCharmEffect ignite) {
-			return Component.literal(plainPercent(ignite.chance() * potency)
-					+ " Ignite (" + seconds(ignite.seconds() * potency) + ")");
+			return Component.literal(plainPercent(Math.min(ignite.capChance(), ignite.chance() * potency))
+					+ " Ignite (" + seconds(Math.min(ignite.capSeconds(), ignite.seconds() * potency)) + ")");
 		}
 		if (effect instanceof CritCharmEffect crit) {
-			return Component.literal(plainPercent(crit.chance() * potency)
-					+ " Crit Chance, +" + plainPercent(crit.bonus() * potency) + " Damage");
+			return Component.literal(plainPercent(Math.min(crit.capChance(), crit.chance() * potency))
+					+ " Crit Chance, +" + plainPercent(Math.min(crit.capBonus(), crit.bonus() * potency)) + " Damage");
 		}
 		if (effect instanceof ResistCharmEffect resist) {
-			return Component.literal("-" + plainPercent(resist.fraction() * potency)
+			return Component.literal("-" + plainPercent(Math.min(resist.cap(), resist.fraction() * potency))
 					+ " " + damageScope(resist.types(), resist.tags()));
 		}
 		if (effect instanceof CleanseCharmEffect cleanse) {
-			return Component.literal(plainPercent(cleanse.ratePerPotency() * potency) + "/s Debuff Cleanse");
+			return Component.literal(plainPercent(Math.min(cleanse.cap(), cleanse.ratePerPotency() * potency)) + "/s Debuff Cleanse");
 		}
 		return Component.translatable("tooltip.lamplight.charm_other");
 	}
@@ -258,12 +251,6 @@ public final class CharmTooltips {
 			lines.add(Component.literal(styled + " " + attributeName(group.attribute()))
 					.withStyle(ChatFormatting.BLUE));
 		}
-		double dodgeRaw = aggregate.dodgeChanceUncapped();
-		if (dodgeRaw > 0.0) {
-			double dodgeApplied = aggregate.dodgeChance();
-			lines.add(Component.literal(plainPercent(dodgeApplied) + " Dodge Chance"
-					+ capNote(dodgeRaw, dodgeApplied)).withStyle(ChatFormatting.BLUE));
-		}
 		double igniteRawChance = aggregate.igniteChanceUncapped();
 		if (igniteRawChance > 0.0 || aggregate.igniteSeconds() > 0.0) {
 			lines.add(Component.literal(plainPercent(aggregate.igniteChance()) + " Ignite Chance ("
@@ -288,12 +275,8 @@ public final class CharmTooltips {
 					+ titleCase(key.identifier().getPath()) + " Cleanse")
 					.withStyle(ChatFormatting.BLUE)));
 		}
-		if (!aggregate.cannotDodge().isEmpty()) {
-			List<String> scopes = new ArrayList<>();
-			for (TagKey<DamageType> tag : aggregate.cannotDodge()) {
-				scopes.add(titleCase(tag.location().getPath()).toLowerCase());
-			}
-		}
+		lines.add(Component.translatable("tooltip.lamplight.charm_repeat")
+				.withStyle(ChatFormatting.DARK_GRAY));
 		return lines;
 	}
 

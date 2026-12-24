@@ -1,6 +1,6 @@
 {
   "item": "lamplight:ruby",
-  "setting_multiplier": 1.75,
+  "setting_multiplier": 1.25,
   "setting_cost": 4,
   "inset_cost": 2,
   "insets": [

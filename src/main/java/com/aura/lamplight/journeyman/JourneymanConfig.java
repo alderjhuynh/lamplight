@@ -106,7 +106,17 @@ public final class JourneymanConfig {
 	public double varietyBonusMax = 0.25;
 
 	public double[] qualityStatBand = {-0.08, 0.0, 0.03, 0.06, 0.09, 0.14};
-	public double[] qualityDurabilityBand = {-0.15, 0.0, 0.06, 0.12, 0.18, 0.30};
+	public double[] armorWeightBand = {0.10, 0.0, -0.04, -0.08, -0.12, -0.20};
+	public double[] weaponSpeedBand = {-0.04, 0.0, 0.015, 0.03, 0.045, 0.07};
+	public double[] drawTimeBand = {0.08, 0.0, -0.03, -0.06, -0.09, -0.14};
+	public double[] shieldCooldownBand = {0.15, 0.0, -0.08, -0.16, -0.24, -0.40};
+	public double[] biteWaitBand = {0.10, 0.0, -0.05, -0.10, -0.15, -0.25};
+	public double[] toolReachBand = {0.0, 0.0, 0.0, 0.25, 0.25, 0.5};
+
+	public double hardenedToughness = 0.5;
+	public double hardenedArmorPen = 0.04;
+	public int steadySwingMaxStacks = 5;
+	public int steadySwingWindowTicks = 40;
 	public double[] qualityRequirementScale = {0.90, 1.00, 1.04, 1.08, 1.12, 1.20};
 	public boolean randomizeCraftQuality = false;
 	public double randomDropOneTier = 0.25;
@@ -135,6 +145,7 @@ public final class JourneymanConfig {
 	public double salvageBaseYield = 0.40;
 	public double salvageMaxYield = 0.90;
 	public double[] salvageQualityBand = {-0.15, 0.0, 0.15, 0.30, 0.50, 0.75};
+	public double salvageOwnWorkBonus = 0.15;
 
 	public boolean allowSelfRespec = true;
 	public int respecCostLevels = 30;
@@ -207,8 +218,16 @@ public final class JourneymanConfig {
 		return qualityStatBand[clampIndex(tierIndex, qualityStatBand.length)];
 	}
 
-	public double qualityDurability(final int tierIndex) {
-		return qualityDurabilityBand[clampIndex(tierIndex, qualityDurabilityBand.length)];
+	public double handling(final com.aura.lamplight.journeyman.gear.Handling.Type type, final int tierIndex) {
+		double[] band = switch (type) {
+			case ARMOR_WEIGHT -> armorWeightBand;
+			case ATTACK_SPEED -> weaponSpeedBand;
+			case DRAW_TIME -> drawTimeBand;
+			case DISABLE_COOLDOWN -> shieldCooldownBand;
+			case BITE_WAIT -> biteWaitBand;
+			case BLOCK_REACH -> toolReachBand;
+		};
+		return band[clampIndex(tierIndex, band.length)];
 	}
 
 	public double qualityRequirement(final int tierIndex) {
@@ -248,7 +267,14 @@ public final class JourneymanConfig {
 		areaFloor = clamp01(areaFloor);
 		craftFloor = clamp01(craftFloor);
 		qualityStatBand = fit(qualityStatBand, d.qualityStatBand);
-		qualityDurabilityBand = fit(qualityDurabilityBand, d.qualityDurabilityBand);
+		armorWeightBand = fit(armorWeightBand, d.armorWeightBand);
+		weaponSpeedBand = fit(weaponSpeedBand, d.weaponSpeedBand);
+		drawTimeBand = fit(drawTimeBand, d.drawTimeBand);
+		shieldCooldownBand = fit(shieldCooldownBand, d.shieldCooldownBand);
+		biteWaitBand = fit(biteWaitBand, d.biteWaitBand);
+		toolReachBand = fit(toolReachBand, d.toolReachBand);
+		steadySwingMaxStacks = Math.max(0, steadySwingMaxStacks);
+		steadySwingWindowTicks = Math.max(1, steadySwingWindowTicks);
 		qualityRequirementScale = fit(qualityRequirementScale, d.qualityRequirementScale);
 		lootQualityWeights = fit(lootQualityWeights, d.lootQualityWeights);
 		salvageQualityBand = fit(salvageQualityBand, d.salvageQualityBand);

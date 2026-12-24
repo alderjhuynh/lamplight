@@ -1,6 +1,6 @@
 {
   "item": "minecraft:coal",
-  "setting_multiplier": 0.5,
+  "setting_multiplier": 1.0,
   "setting_cost": 8,
   "inset_cost": 4,
   "insets": [

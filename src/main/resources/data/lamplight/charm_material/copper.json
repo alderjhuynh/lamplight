@@ -1,6 +1,6 @@
 {
   "item": "minecraft:copper_ingot",
-  "setting_multiplier": 0.5,
+  "setting_multiplier": 1.0,
   "setting_cost": 8,
   "inset_cost": 4,
   "insets": [
@@ -10,7 +10,8 @@
         "minecraft:poison",
         "minecraft:nausea"
       ],
-      "rate_per_potency": 0.4
+      "rate_per_potency": 0.08,
+      "cap": 0.25
     }
   ]
 }

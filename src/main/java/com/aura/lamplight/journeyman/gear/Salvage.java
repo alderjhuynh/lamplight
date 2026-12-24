@@ -82,9 +82,10 @@ public final class Salvage {
 		int tier = quality == null ? Quality.PLAIN.ordinal() : quality.tier().ordinal();
 		yield = Math.max(0.0, yield + c.salvageQuality(tier));
 		int units = baseUnits(target);
-		int max = Math.max(1, target.getMaxDamage());
-		double condition = Math.max(0.1, 1.0 - target.getDamageValue() / (double) max);
-		int count = (int) Math.round(units * yield * condition);
+		if (quality != null && player.getUUID().equals(quality.makerId())) {
+			yield += c.salvageOwnWorkBonus;
+		}
+		int count = (int) Math.round(units * yield);
 		count = Math.max(1, Math.min(units, count));
 		return new ItemStack(material, count);
 	}

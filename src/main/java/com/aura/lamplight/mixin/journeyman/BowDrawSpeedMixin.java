@@ -1,6 +1,7 @@
 package com.aura.lamplight.mixin.journeyman;
 
 import com.aura.lamplight.journeyman.JourneymanConfig;
+import com.aura.lamplight.journeyman.gear.Handling;
 import com.aura.lamplight.journeyman.stats.StatSheet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +30,8 @@ public abstract class BowDrawSpeedMixin {
 	private int lamplight$fasterDraw(final int ticksUsed) {
 		LivingEntity shooter = LAMPLIGHT$SHOOTER.get();
 		if (shooter instanceof Player player && JourneymanConfig.get().enabled) {
-			return Math.round((float) (ticksUsed * StatSheet.drawSpeedMultiplier(player)));
+			ItemStack bow = player.getUseItem();
+			return Math.round((float) (ticksUsed * StatSheet.drawSpeedMultiplier(player) / Handling.factor(bow, Handling.Type.DRAW_TIME)));
 		}
 		return ticksUsed;
 	}

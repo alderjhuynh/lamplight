@@ -4,8 +4,6 @@ import com.aura.lamplight.journeyman.Journeyman;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.ability.AbilityId;
 import com.aura.lamplight.journeyman.ability.ChainBreak;
-import com.aura.lamplight.journeyman.gear.GearInfo;
-import com.aura.lamplight.journeyman.gear.GearKind;
 import com.aura.lamplight.journeyman.skill.Skills;
 import com.aura.lamplight.journeyman.tree.Stat;
 import com.aura.lamplight.journeyman.xp.XpSource;
@@ -110,12 +108,6 @@ public final class GatherBonuses {
 			if (orb > 0.0 && random.nextDouble() < orb) {
 				ExperienceOrb.award(level, Vec3.atCenterOf(pos), 1 + random.nextInt(3));
 			}
-		}
-
-		double save = Skills.stat(player, Stat.TOOL_DURABILITY_SAVE);
-		GearKind kind = GearInfo.kind(tool);
-		if (save > 0.0 && (kind == GearKind.TOOL || kind == GearKind.WEAPON) && tool.getDamageValue() > 0 && random.nextDouble() < save) {
-			tool.setDamageValue(tool.getDamageValue() - 1);
 		}
 
 		switch (source) {

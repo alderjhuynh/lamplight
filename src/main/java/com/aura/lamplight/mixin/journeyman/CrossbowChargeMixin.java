@@ -1,6 +1,7 @@
 package com.aura.lamplight.mixin.journeyman;
 
 import com.aura.lamplight.journeyman.JourneymanConfig;
+import com.aura.lamplight.journeyman.gear.Handling;
 import com.aura.lamplight.journeyman.stats.StatSheet;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +16,7 @@ public abstract class CrossbowChargeMixin {
 	@ModifyReturnValue(method = "getChargeDuration", at = @At("RETURN"))
 	private static int lamplight$fasterReload(final int ticks, final ItemStack crossbow, final LivingEntity user) {
 		if (user instanceof Player player && JourneymanConfig.get().enabled) {
-			return Math.max(1, (int) Math.round(ticks / StatSheet.drawSpeedMultiplier(player)));
+			return Math.max(1, (int) Math.round(ticks * Handling.factor(crossbow, Handling.Type.DRAW_TIME) / StatSheet.drawSpeedMultiplier(player)));
 		}
 		return ticks;
 	}

@@ -5,6 +5,7 @@ import com.aura.lamplight.journeyman.ability.AbilityManager;
 import com.aura.lamplight.journeyman.combat.RangedHooks;
 import com.aura.lamplight.journeyman.command.JourneymanCommand;
 import com.aura.lamplight.journeyman.gather.GatherBonuses;
+import com.aura.lamplight.journeyman.gather.SteadySwing;
 import com.aura.lamplight.journeyman.gear.JourneymanComponents;
 import com.aura.lamplight.journeyman.hud.SkillBars;
 import com.aura.lamplight.journeyman.mana.ManaHooks;
@@ -41,6 +42,7 @@ public final class JourneymanInit {
 		SkillManager.initialize();
 		XpHooks.initialize();
 		GatherBonuses.initialize();
+		SteadySwing.initialize();
 		ManaSources.initialize();
 		ManaPotion.initialize();
 		AbilityManager.initialize();

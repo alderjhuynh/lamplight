@@ -70,9 +70,6 @@ public final class CharmDiagnostics {
 			}
 			line(source, text.toString(), ChatFormatting.GRAY);
 		}
-		line(source, "- dodge: " + percent(aggregate.dodgeChance()) + " applied (raw "
-				+ percent(aggregate.dodgeChanceUncapped()) + ", cap "
-				+ percent(aggregate.dodgeCap()) + ")", ChatFormatting.BLUE);
 		line(source, "- ignite: " + percent(aggregate.igniteChance()) + " chance for "
 				+ trim(aggregate.igniteSeconds()) + "s (chance raw "
 				+ percent(aggregate.igniteChanceUncapped()) + ")", ChatFormatting.BLUE);
@@ -80,7 +77,6 @@ public final class CharmDiagnostics {
 				+ percent(aggregate.critBonus()) + " bonus damage (raw "
 				+ percent(aggregate.critChanceUncapped()) + " / "
 				+ percent(aggregate.critBonusUncapped()) + ")", ChatFormatting.BLUE);
-		line(source, "- cannot dodge: " + aggregate.cannotDodge(), ChatFormatting.BLUE);
 		for (Map.Entry<Holder<MobEffect>, Double> entry : aggregate.cleanseRates().object2DoubleEntrySet()) {
 			entry.getKey().unwrapKey().ifPresent(key -> line(source, "- cleanse " + key
 					+ " at " + percent(Math.min(1.0, entry.getValue())) + "/s", ChatFormatting.BLUE));
@@ -129,9 +125,7 @@ public final class CharmDiagnostics {
 				throw new IllegalStateException("the band charm template is not loaded");
 			}
 			testAttributes(source, player, band);
-			testDodgeCap(source);
-			testDodgeOrderIndependence(source);
-			testCannotDodgeUnion(source);
+			testRepeatFalloff(source);
 			testResistClamp(source, player);
 			testCleanseClamp(source, player);
 			source.sendSystemMessage(Component.literal(failures == 0 ? "ALL PASSED"
@@ -154,8 +148,8 @@ public final class CharmDiagnostics {
 			throw new IllegalStateException("the iron charm material is not loaded");
 		}
 		try {
-			equipTestCharm(player, TEST_SLOT_A, charmStack(band, iron));
-			equipTestCharm(player, TEST_SLOT_B, charmStack(band, iron));
+			equipTestCharm(player, TEST_SLOT_A, charmStack(band, iron, iron));
+			equipTestCharm(player, TEST_SLOT_B, charmStack(band, iron, iron));
 			reapply(player);
 			Holder<Attribute> armor = attributeByPath("armor");
 			if (armor == null) {
@@ -167,8 +161,7 @@ public final class CharmDiagnostics {
 					.filter(modifier -> modifier.id().getPath().equals("charm/armor/add_value"))
 					.mapToDouble(AttributeModifier::amount)
 					.sum();
-			check(source, "two worn iron charms composite +2.0 flat Armor (attribute charms are"
-				+ " flat points; percent ops are separate)", 2.0, live);
+			check(source, "a second iron inset adds half: +1.5 Armor", 1.5, live);
 		} catch (IllegalStateException error) {
 			throw error;
 		} finally {
@@ -176,42 +169,18 @@ public final class CharmDiagnostics {
 		}
 	}
 
-	private void testDodgeCap(final CommandSourceStack source) {
-		DodgeCharmEffect effect = new DodgeCharmEffect(0.34, 0.5, List.of());
-		CharmAggregate aggregate = new CharmAggregate();
-		for (int i = 0; i < 5; i++) {
-			aggregate.mergeInset(effect, 1.0);
-		}
-		check(source, "raw dodge getter exposes the 170% sum", 1.7, aggregate.dodgeChanceUncapped());
-		check(source, "composite dodge clamps to the 50% charm cap", 0.5, aggregate.dodgeChance());
-	}
-
-	private void testDodgeOrderIndependence(final CommandSourceStack source) {
-		DodgeCharmEffect lowCap = new DodgeCharmEffect(0.3, 0.3, List.of());
-		DodgeCharmEffect highCap = new DodgeCharmEffect(0.3, 0.9, List.of());
-		CharmAggregate lowFirst = new CharmAggregate();
-		lowFirst.mergeInset(lowCap, 1.0);
-		lowFirst.mergeInset(highCap, 1.0);
-		CharmAggregate highFirst = new CharmAggregate();
-		highFirst.mergeInset(highCap, 1.0);
-		highFirst.mergeInset(lowCap, 1.0);
-		check(source, "merge order never pushes dodge past any charm's cap",
-				lowFirst.dodgeChance(), highFirst.dodgeChance());
-		check(source, "both orders clamp to the 30% cap", 0.3, lowFirst.dodgeChance());
-	}
-
-	private void testCannotDodgeUnion(final CommandSourceStack source) {
-		TagKey<DamageType> fall = TagKey.create(Registries.DAMAGE_TYPE,
-				DamageTypeTags.IS_FALL.location());
-		TagKey<DamageType> drowning = TagKey.create(Registries.DAMAGE_TYPE,
-				DamageTypeTags.IS_DROWNING.location());
-		CharmAggregate aggregate = new CharmAggregate();
-		aggregate.mergeInset(new DodgeCharmEffect(0.1, 0.5, List.of(fall)), 1.0);
-		aggregate.mergeInset(new DodgeCharmEffect(0.1, 0.5, List.of(drowning)), 1.0);
-		int held = (aggregate.cannotDodge().contains(fall) ? 1 : 0)
-				+ (aggregate.cannotDodge().contains(drowning) ? 1 : 0);
-		check(source, "cannot-dodge lists union across charms instead of overwriting",
-				2, held);
+	private void testRepeatFalloff(final CommandSourceStack source) {
+		CritCharmEffect effect = new CritCharmEffect(0.08, 0.1, 1.0, 1.0);
+		CharmAggregate strongFirst = new CharmAggregate();
+		strongFirst.mergeInset(effect, 2.0);
+		strongFirst.mergeInset(effect, 1.0);
+		strongFirst.mergeInset(effect, 1.0);
+		CharmAggregate weakFirst = new CharmAggregate();
+		weakFirst.mergeInset(effect, 1.0);
+		weakFirst.mergeInset(effect, 1.0);
+		weakFirst.mergeInset(effect, 2.0);
+		check(source, "repeats count 100%, 50%, 25%, strongest first", 0.22, strongFirst.critChance());
+		check(source, "equip order does not matter", strongFirst.critChance(), weakFirst.critChance());
 	}
 
 	private void testResistClamp(final CommandSourceStack source, final Player player) {
@@ -223,10 +192,12 @@ public final class CharmDiagnostics {
 		CharmAggregate forward = new CharmAggregate();
 		forward.mergeInset(effect, 1.0);
 		forward.mergeInset(effect, 1.0);
+		forward.mergeInset(effect, 1.0);
 		CharmAggregate backward = new CharmAggregate();
 		backward.mergeInset(effect, 1.0);
 		backward.mergeInset(effect, 1.0);
-		check(source, "60% summed fire resist clamps to the 50% cap in both merge orders",
+		backward.mergeInset(effect, 1.0);
+		check(source, "52.5% stacked fire resist clamps to the 50% cap",
 				0.5, forward.resist(damageType));
 		check(source, "resist is order-independent", forward.resist(damageType),
 				backward.resist(damageType));

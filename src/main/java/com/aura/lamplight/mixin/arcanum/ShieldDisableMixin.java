@@ -3,6 +3,8 @@ package com.aura.lamplight.mixin.arcanum;
 import com.aura.lamplight.arcanum.enchantment.ArcanumEnchantments;
 import com.aura.lamplight.arcanum.server.RebuildHandler;
 import com.aura.lamplight.arcanum.server.ShieldCooldowns;
+import com.aura.lamplight.journeyman.gear.Handling;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,11 +22,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(BlocksAttacks.class)
 public abstract class ShieldDisableMixin {
 
-    /**
-     * Durability is removed, so hurtBlockingItem would otherwise do nothing. Use it as the "a block just landed"
-     * signal and charge the shield a cooldown based on the damage it absorbed. The shield is lowered afterwards by
-     * ShieldCooldowns.enforce (not here, because vanilla still needs the shield raised to apply an axe's disable).
-     */
     @Inject(method = "hurtBlockingItem", at = @At("HEAD"))
     private void lamplight$damageCooldown(Level level, ItemStack item, LivingEntity user, InteractionHand hand,
                                           float damage, CallbackInfo ci) {
@@ -36,6 +33,16 @@ public abstract class ShieldDisableMixin {
         }
     }
 
+    @ModifyExpressionValue(method = "disable", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/component/BlocksAttacks;disableBlockingForTicks(F)I"))
+    private int lamplight$qualityDisable(int ticks, ServerLevel level, LivingEntity user, float baseSeconds,
+                                         ItemStack blockingWith) {
+        if (ticks <= 0) {
+            return ticks;
+        }
+        return Math.max(1, (int) Math.round(ticks * Handling.factor(blockingWith, Handling.Type.DISABLE_COOLDOWN)));
+    }
+
     @Inject(method = "disable", at = @At("TAIL"))
     private void arsenal$secondWind(ServerLevel level, LivingEntity user, float baseSeconds, ItemStack blockingWith,
                                     CallbackInfo ci) {
@@ -45,9 +52,8 @@ public abstract class ShieldDisableMixin {
         }
         if (user instanceof Player player) {
             BlocksAttacks self = (BlocksAttacks) (Object) this;
-            int original = Math.round(baseSeconds * self.disableCooldownScale() * 20.0F);
-            // 60% / 40% / 20% of the disable. The damage-based cooldown of the hit that did this is the floor, so
-            // at max level an axe is treated like any other hit, never better.
+            int original = (int) Math.round(baseSeconds * self.disableCooldownScale() * 20.0F
+                    * Handling.factor(blockingWith, Handling.Type.DISABLE_COOLDOWN));
             float factor = Math.max(0.1F, 0.8F - 0.2F * lvl);
             if (original > 0) {
                 int scaled = Math.max(1, Math.round(original * factor));

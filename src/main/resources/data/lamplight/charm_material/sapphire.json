@@ -1,12 +1,23 @@
 {
   "item": "lamplight:sapphire",
-  "setting_multiplier": 1.75,
+  "setting_multiplier": 1.25,
   "setting_cost": 4,
   "inset_cost": 2,
   "insets": [
     {
-      "type": "lamplight:dodge",
-      "chance": 0.05
+      "type": "lamplight:attribute",
+      "attribute": "minecraft:oxygen_bonus",
+      "amount": 1.0
+    },
+    {
+      "type": "lamplight:attribute",
+      "attribute": "minecraft:submerged_mining_speed",
+      "amount": 0.2
+    },
+    {
+      "type": "lamplight:attribute",
+      "attribute": "minecraft:water_movement_efficiency",
+      "amount": 0.1
     }
   ]
 }

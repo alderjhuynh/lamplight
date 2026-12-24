@@ -1,5 +1,6 @@
 package com.aura.lamplight.arcanum.server;
 
+import com.aura.lamplight.journeyman.gear.Handling;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -39,7 +40,8 @@ public final class ShieldCooldowns {
     }
 
     public static void onBlocked(Player player, ItemStack shield, float blockedDamage) {
-        int ticks = Math.max(1, (int) Math.round(ticksFor(blockedDamage) * cooldownScale.applyAsDouble(player)));
+        int ticks = Math.max(1, (int) Math.round(ticksFor(blockedDamage) * cooldownScale.applyAsDouble(player)
+                * Handling.factor(shield, Handling.Type.DISABLE_COOLDOWN)));
         LAST_HIT.put(player.getUUID(), new long[] {player.level().getGameTime(), ticks});
         extend(player, shield, ticks);
     }

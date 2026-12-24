@@ -1,6 +1,6 @@
 {
   "item": "minecraft:netherite_ingot",
-  "setting_multiplier": 2.5,
+  "setting_multiplier": 1.5,
   "setting_cost": 2,
   "inset_cost": 1,
   "insets": [
@@ -9,7 +9,8 @@
       "tags": [
         "#minecraft:is_fire"
       ],
-      "fraction": 0.1
+      "fraction": 0.1,
+      "cap": 0.25
     }
   ]
 }

@@ -1,13 +1,13 @@
 {
   "item": "minecraft:redstone",
-  "setting_multiplier": 0.5,
+  "setting_multiplier": 1.0,
   "setting_cost": 8,
   "inset_cost": 4,
   "insets": [
     {
       "type": "lamplight:attribute",
-      "attribute": "minecraft:attack_speed",
-      "amount": 0.05,
+      "attribute": "minecraft:block_break_speed",
+      "amount": 0.04,
       "operation": "add_multiplied_total"
     }
   ]

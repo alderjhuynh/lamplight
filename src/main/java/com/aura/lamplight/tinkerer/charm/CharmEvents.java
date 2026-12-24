@@ -1,5 +1,6 @@
 package com.aura.lamplight.tinkerer.charm;
 
+import com.aura.lamplight.folio.effect.SideDamage;
 import com.aura.lamplight.tinkerer.Tinkerer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -9,6 +10,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +35,9 @@ public final class CharmEvents {
 	public static boolean isCharmProc() {
 		return CHARM_PROC.get();
 	}
+
+	private static final ResourceKey<DamageType> CHARM_CRIT =
+			ResourceKey.create(Registries.DAMAGE_TYPE, Tinkerer.id("charm_crit"));
 
 	private static final Map<UUID, String> SIGNATURES = new HashMap<>();
 
@@ -133,7 +140,7 @@ public final class CharmEvents {
 			if (extra >= 0.5F && victim.isAlive()) {
 				CHARM_PROC.set(true);
 				try {
-					victim.hurtServer(level, source, extra);
+					SideDamage.dealNoKnockback(level, victim, CHARM_CRIT, attacker, extra);
 				} finally {
 					CHARM_PROC.set(false);
 				}

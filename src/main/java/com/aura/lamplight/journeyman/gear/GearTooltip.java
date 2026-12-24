@@ -6,9 +6,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -40,12 +43,21 @@ public final class GearTooltip {
 			JourneymanConfig c = JourneymanConfig.get();
 			int i = quality.tier().ordinal();
 			double stats = c.quality(i);
-			double durability = c.qualityDurability(i) + quality.bonusDurability();
-			if (Math.round(stats * 100.0) != 0) {
-				body.add(signed("journeyman.tooltip.stat_bonus", stats));
+			boolean rod = stack.getItem() instanceof FishingRodItem;
+			if (kind != GearKind.SHIELD && !rod && Math.round(stats * 100.0) != 0) {
+				body.add(signed(kind == GearKind.RANGED ? "journeyman.tooltip.arrow_damage" : "journeyman.tooltip.stat_bonus", stats));
 			}
-			if (Math.round(durability * 100.0) != 0) {
-				body.add(signed("journeyman.tooltip.durability_bonus", durability));
+			Handling.Type type = Handling.type(stack);
+			double handling = Handling.amount(stack);
+			if (type != null && Math.abs(handling) > 1.0E-4) {
+				String value = number(type.percent() ? handling * 100.0 : handling) + (type.percent() ? "%" : "");
+				body.add(modifier(type.translationKey(), value, type.lowerIsBetter() ? handling < 0 : handling > 0));
+			}
+			if (quality.hardened() && kind == GearKind.ARMOR) {
+				body.add(modifier("journeyman.tooltip.hardened.toughness", number(c.hardenedToughness), true));
+			}
+			if (quality.hardened() && kind == GearKind.WEAPON && !Handling.isUtilityTool(stack)) {
+				body.add(modifier("journeyman.tooltip.hardened.armor_pen", number(c.hardenedArmorPen * 100.0) + "%", true));
 			}
 			if (quality.refined()) {
 				body.add(Component.translatable("journeyman.tooltip.refined").withStyle(ChatFormatting.GRAY));
@@ -53,7 +65,7 @@ public final class GearTooltip {
 		}
 
 		if (kind == GearKind.ARMOR) {
-			double weight = GearInfo.armorPieceWeight(stack);
+			double weight = Handling.armorWeight(stack);
 			Component cls = Component.translatable(GearInfo.weightClass(stack) == WeightClass.HEAVY
 				? "journeyman.tooltip.heavy" : "journeyman.tooltip.light");
 			body.add(base(Component.translatable("journeyman.tooltip.weight", String.format(Locale.ROOT, "%.1f", weight), cls)));
@@ -89,6 +101,15 @@ public final class GearTooltip {
 
 	private static Component signed(final String key, final double fraction) {
 		return Component.translatable(key, percent(fraction)).withStyle(fraction >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED);
+	}
+
+	private static Component modifier(final String key, final String value, final boolean good) {
+		return Component.translatable(key, value).withStyle(good ? ChatFormatting.BLUE : ChatFormatting.RED);
+	}
+
+	private static String number(final double v) {
+		String s = BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+		return v > 0 ? "+" + s : s;
 	}
 
 	private static Component base(final Component line) {

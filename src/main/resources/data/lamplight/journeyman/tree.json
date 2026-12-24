@@ -207,7 +207,7 @@
     "mining.rock_breaker"
    ],
    "stats": {
-    "tool_durability_save": 0.1
+    "steady_swing_pct": 0.02
    },
    "icon": "minecraft:obsidian"
   },
@@ -373,7 +373,7 @@
    ],
    "stats": {
     "chopping_speed_pct": 0.06,
-    "tool_durability_save": 0.08
+    "log_reach_flat": 1
    },
    "icon": "minecraft:flint"
   },
@@ -2074,7 +2074,7 @@
     "smithing.superior_work"
    ],
    "stats": {
-    "maker_durability_pct": 0.08
+    "hardened_steel": 1
    },
    "icon": "minecraft:anvil"
   },

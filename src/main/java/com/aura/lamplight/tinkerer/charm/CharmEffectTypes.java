@@ -15,7 +15,6 @@ public final class CharmEffectTypes {
 	private static final Map<MapCodec<? extends CharmEffect>, Identifier> BY_CODEC = new HashMap<>();
 
 	public static final MapCodec<AttributeCharmEffect> ATTRIBUTE = register("attribute", AttributeCharmEffect.MAP_CODEC);
-	public static final MapCodec<DodgeCharmEffect> DODGE = register("dodge", DodgeCharmEffect.MAP_CODEC);
 	public static final MapCodec<IgniteCharmEffect> IGNITE_ON_HIT = register("ignite_on_hit", IgniteCharmEffect.MAP_CODEC);
 	public static final MapCodec<CritCharmEffect> CRIT = register("crit", CritCharmEffect.MAP_CODEC);
 	public static final MapCodec<ResistCharmEffect> RESIST_DAMAGE = register("resist_damage", ResistCharmEffect.MAP_CODEC);

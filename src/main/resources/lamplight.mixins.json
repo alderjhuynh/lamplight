@@ -154,6 +154,7 @@
     "journeyman.MobSpawnOriginMixin",
     "journeyman.PlantFoodMixin",
     "journeyman.PlayerJourneymanMixin",
+    "journeyman.PlayerLogReachMixin",
     "journeyman.PotionContentsDrinkMixin",
     "journeyman.ServerGamePacketSwingMixin",
     "journeyman.ServerPlayerStatMixin",

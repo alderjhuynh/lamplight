@@ -1,5 +1,6 @@
 package com.aura.lamplight.picturesque.tpcam.client.renderer;
 
+import com.aura.lamplight.folio.client.EyeCrosshairClient;
 import com.aura.lamplight.picturesque.tpcam.api.client.ITpcam;
 import com.aura.lamplight.picturesque.tpcam.api.client.Perspective;
 import com.aura.lamplight.picturesque.tpcam.api.client.renderer.ICrosshairRenderer;
@@ -39,6 +40,7 @@ public class CrosshairRenderer implements ICrosshairRenderer {
    private Vec2f crosshairOffset;
    private boolean isCrosshairDynamic;
    private boolean isCrosshairVisible;
+   private boolean isCustomCrosshairActive;
    private boolean isObstructionCrosshairVisible;
    private boolean isObstructionIndicatorVisible;
 
@@ -51,6 +53,7 @@ public class CrosshairRenderer implements ICrosshairRenderer {
       this.crosshairOffset = null;
       this.isCrosshairDynamic = false;
       this.isCrosshairVisible = true;
+      this.isCustomCrosshairActive = false;
       this.isObstructionCrosshairVisible = false;
       this.isObstructionIndicatorVisible = false;
    }
@@ -61,7 +64,9 @@ public class CrosshairRenderer implements ICrosshairRenderer {
       this.crosshairOffset = computeCrosshairOffset(this.instance, camera, modelViewMatrix, projectionMatrix, this.isCrosshairDynamic, partialTick);
       this.isCrosshairVisible = computeIsCrosshairVisible(this.instance, this.crosshairOffset, this.isCrosshairDynamic);
       this.isObstructionIndicatorVisible = computeIsObstructionIndicatorVisible(this.instance, this.crosshairOffset, this.isCrosshairDynamic);
-      this.isObstructionCrosshairVisible = computeIsObstructionCrosshairVisible(this.instance, this.isObstructionIndicatorVisible);
+      this.isCustomCrosshairActive = EyeCrosshairClient.replacementActive();
+      this.isObstructionCrosshairVisible = !this.isCustomCrosshairActive
+         && computeIsObstructionCrosshairVisible(this.instance, this.isObstructionIndicatorVisible);
    }
 
    public void preRenderCrosshair(GuiGraphicsExtractor guiGraphics) {

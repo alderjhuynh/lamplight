@@ -10,6 +10,8 @@ import com.aura.lamplight.courier.client.phone.PhoneCanvas.Transition;
 import com.aura.lamplight.courier.client.phone.PhoneUi.View;
 import com.aura.lamplight.courier.client.voice.ClientCalls;
 import com.aura.lamplight.courier.client.voice.Microphone;
+import com.aura.lamplight.picturesque.tpcam.api.client.Perspective;
+import com.aura.lamplight.picturesque.tpcam.client.Tpcam;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -106,6 +108,8 @@ public class PhoneScreen extends Screen {
 
 	private boolean listening;
 	private boolean wasInCall;
+	private boolean perspectiveSaved;
+	private Perspective perspectiveBeforePhone;
 
 	private final ClientMailbox.Listener listener = new ClientMailbox.Listener() {
 		@Override
@@ -133,6 +137,19 @@ public class PhoneScreen extends Screen {
 	@Override
 	protected void init() {
 		PhoneGpu.ensure(Minecraft.getInstance());
+		if (!perspectiveSaved) {
+			perspectiveSaved = true;
+			Tpcam tpcam = Tpcam.getInstance();
+			Perspective current = Perspective.current();
+			perspectiveBeforePhone = current == Perspective.FIRST_PERSON && tpcam.isTemporaryFirstPerson()
+					? Perspective.SHOULDER_SURFING : current;
+			if (tpcam.isTemporaryFirstPerson()) {
+				tpcam.clearTemporaryFirstPerson();
+			}
+			if (current != Perspective.FIRST_PERSON) {
+				tpcam.changePerspective(Perspective.FIRST_PERSON, false);
+			}
+		}
 		if (ClientCalls.isActive() && view == View.HOME) {
 			view = View.CALL;
 			wasInCall = true;
@@ -153,6 +170,14 @@ public class PhoneScreen extends Screen {
 		}
 		if (view == View.CHAT && chatPeer != null) {
 			PhoneState.markRead(chatPeer);
+		}
+		if (perspectiveSaved) {
+			perspectiveSaved = false;
+			Perspective restore = perspectiveBeforePhone;
+			perspectiveBeforePhone = null;
+			if (restore != null && Perspective.current() != restore) {
+				Tpcam.getInstance().changePerspective(restore, false);
+			}
 		}
 		super.removed();
 	}

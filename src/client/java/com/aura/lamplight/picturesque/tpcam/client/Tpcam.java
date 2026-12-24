@@ -320,6 +320,10 @@ public class Tpcam implements ITpcam {
       return this.isTemporaryFirstPerson;
    }
 
+   public void clearTemporaryFirstPerson() {
+      this.isTemporaryFirstPerson = false;
+   }
+
    public TpcamCamera getCamera() {
       return this.camera;
    }

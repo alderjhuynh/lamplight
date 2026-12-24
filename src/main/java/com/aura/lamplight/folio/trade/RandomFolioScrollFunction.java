@@ -64,7 +64,9 @@ public final class RandomFolioScrollFunction implements LootItemFunction {
             }
 
             Spell spell = spells.get(random.nextInt(spells.size()));
-            return ScrollItem.attune(new ItemStack(scroll), spell, spell.defaultLevel());
+            int maxLevel = Math.max(1, spell.maxLevel());
+            int level = 1 + Math.min(random.nextInt(maxLevel), random.nextInt(maxLevel));
+            return ScrollItem.attune(new ItemStack(scroll), spell, level);
         }
 
         return ItemStack.EMPTY;

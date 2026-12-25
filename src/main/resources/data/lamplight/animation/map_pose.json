@@ -26,7 +26,12 @@
       },
       {
         "type": "lamplight:flag",
-        "flag": "in_water",
+        "flag": "submerged",
+        "match": false
+      },
+      {
+        "type": "lamplight:flag",
+        "flag": "swimming",
         "match": false
       },
       {

@@ -7,8 +7,17 @@
     "type": "lamplight:all_of",
     "conditions": [
       {
-        "type": "lamplight:flag",
-        "flag": "submerged"
+        "type": "lamplight:any_of",
+        "conditions": [
+          {
+            "type": "lamplight:flag",
+            "flag": "submerged"
+          },
+          {
+            "type": "lamplight:flag",
+            "flag": "swimming"
+          }
+        ]
       },
       {
         "type": "lamplight:any_of",

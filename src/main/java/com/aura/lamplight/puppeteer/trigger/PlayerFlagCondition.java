@@ -1,5 +1,6 @@
 package com.aura.lamplight.puppeteer.trigger;
 
+import com.aura.lamplight.arcanum.server.FlowGlideHandler;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -40,7 +41,9 @@ public record PlayerFlagCondition(Flag flag, boolean match) implements TriggerCo
         USING_MAIN_HAND("using_main_hand", p -> p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND),
         USING_OFF_HAND("using_off_hand", p -> p.isUsingItem() && p.getUsedItemHand() == InteractionHand.OFF_HAND),
         PASSENGER("passenger", p -> p.isPassenger()),
-        CRAWLING("crawling", p -> !p.isInWater() && p.isVisuallySwimming());
+        CRAWLING("crawling", p -> !p.isInWater() && p.isVisuallySwimming()),
+        FLYING("flying", p -> p.getAbilities().flying),
+        FLOW_GLIDING("flow_gliding", p -> FlowGlideHandler.isActivelyGliding(p));
 
         public static final Codec<Flag> CODEC = Codec.STRING.comapFlatMap(
             name -> {

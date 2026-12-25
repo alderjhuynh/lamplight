@@ -21,7 +21,7 @@ public final class AnimationClientState {
 
     public record Layer(Identifier animationId, long startGameTime) {}
 
-    public record Seen(float firstSeen, float lastPresent, float layerAnchor) {}
+    public record Seen(float firstSeen, float lastPresent, float layerAnchor, long startGameTime) {}
 
     public record PhaseState(float phaseTicks, float lastClock) {}
 
@@ -76,16 +76,19 @@ public final class AnimationClientState {
             boolean keepPhase = false;
             boolean resetPhase = false;
             if (entry == null) {
-                seen.put(layer.animationId(), new Seen(clock, clock, clock));
+                seen.put(layer.animationId(), new Seen(clock, clock, clock, layer.startGameTime()));
                 fresh = true;
             } else if (clock - entry.lastPresent() > FADE_TICKS) {
                 AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());
                 boolean cycling = definition != null && definition.loop() && !definition.holdLastFrame();
-                seen.put(layer.animationId(), new Seen(clock, clock, cycling ? entry.layerAnchor() : clock));
+                seen.put(layer.animationId(), new Seen(clock, clock, cycling ? entry.layerAnchor() : clock, layer.startGameTime()));
                 keepPhase = cycling;
                 resetPhase = !cycling;
             } else {
-                seen.put(layer.animationId(), new Seen(entry.firstSeen(), clock, entry.layerAnchor()));
+                AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());
+                resetPhase = entry.startGameTime() != layer.startGameTime()
+                    && definition != null && definition.eventKind().isPresent() && !definition.loop();
+                seen.put(layer.animationId(), new Seen(entry.firstSeen(), clock, entry.layerAnchor(), layer.startGameTime()));
             }
 
             AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());

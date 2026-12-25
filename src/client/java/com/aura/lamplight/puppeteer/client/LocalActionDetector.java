@@ -12,7 +12,6 @@ public final class LocalActionDetector {
 
     private static boolean lastJumpDown = false;
     private static boolean jumpSent = false;
-    private static int jumpRefreshCounter = 0;
 
     private static boolean lastAttackDown = false;
     private static int attackRefreshCounter = 0;
@@ -55,7 +54,6 @@ public final class LocalActionDetector {
             airborneTicks = 0;
             lastJumpDown = false;
             jumpSent = false;
-            jumpRefreshCounter = 0;
             lastAttackDown = false;
             attackRefreshCounter = 0;
             lastSwapOffhandDown = false;
@@ -72,20 +70,16 @@ public final class LocalActionDetector {
             send("swap_offhand");
         }
         lastSwapOffhandDown = swappingOffhand;
-
-        if (jumpDown && !lastJumpDown) {
-            jumpRefreshCounter = 0;
-        }
+        
+        boolean freshPress = jumpDown && !lastJumpDown;
         lastJumpDown = jumpDown;
         if (jumpDown && !onGround) {
-            if (!jumpSent || jumpRefreshCounter == 0) {
+            if (!jumpSent || freshPress) {
                 send("jump");
             }
             jumpSent = true;
-            jumpRefreshCounter = (jumpRefreshCounter + 1) % HOLD_REFRESH_TICKS;
         } else {
             jumpSent = false;
-            jumpRefreshCounter = 0;
         }
 
         if (onGround) {

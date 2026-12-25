@@ -1,5 +1,6 @@
 package com.aura.lamplight.puppeteer;
 
+import com.aura.lamplight.arcanum.server.FlowGlideHandler;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition.EventKind;
@@ -68,6 +69,8 @@ public final class PlayerAnimationTracker {
     private static final ConcurrentHashMap<UUID, Identifier> SIT_ROLL = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Boolean> ATTACK_PARITY = new ConcurrentHashMap<>();
 
+    // Starts as true so that a player's first sprint jump leads with the right leg.
+    private static final ConcurrentHashMap<UUID, Boolean> LAST_JUMP_LEFT = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Identifier> LAST_CRAWL = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Boolean> CRAWL_HOLDING = new ConcurrentHashMap<>();
 
@@ -96,6 +99,7 @@ public final class PlayerAnimationTracker {
                 EQUIP_SNAPSHOTS.remove(handler.getPlayer().getUUID());
                 SIT_ROLL.remove(handler.getPlayer().getUUID());
                 LAST_CRAWL.remove(handler.getPlayer().getUUID());
+                LAST_JUMP_LEFT.remove(handler.getPlayer().getUUID());
                 CRAWL_HOLDING.remove(handler.getPlayer().getUUID());
                 ATTACK_PARITY.remove(handler.getPlayer().getUUID());
             }
@@ -126,6 +130,10 @@ public final class PlayerAnimationTracker {
 
     public static boolean attackParity(final ServerPlayer player) {
         return ATTACK_PARITY.getOrDefault(player.getUUID(), true);
+    }
+
+    public static boolean lastJumpLedLeft(final ServerPlayer player) {
+        return LAST_JUMP_LEFT.getOrDefault(player.getUUID(), true);
     }
 
     private static void onDamaged(final LivingEntity entity, final DamageSource source, final float amount, final float newHealth, final boolean cancelled) {
@@ -191,6 +199,13 @@ public final class PlayerAnimationTracker {
         }
 
         cooldowns.put(kind.name(), gameTime);
+        String bestPath = best.id().getPath();
+        if (bestPath.startsWith("sprint_jump")) {
+            boolean leadsLeft = bestPath.endsWith("_left");
+            LAST_JUMP_LEFT.put(uuid, leadsLeft);
+            // The previous jump can still be running; end it so the two poses don't add together.
+            release(player, Puppeteer.id(leadsLeft ? "sprint_jump" : "sprint_jump_left"));
+        }
         startOverlay(player, best, gameTime);
         puppeteer$startCompanions(player, best, gameTime);
     }
@@ -363,8 +378,9 @@ public final class PlayerAnimationTracker {
         boolean holding = false;
         if (baseDef != null && baseDef.id().getPath().startsWith("crawling")) {
             LAST_CRAWL.put(uuid, baseDef.id());
-        } else if (baseDef == null && crawlingPose && LAST_CRAWL.get(uuid) != null) {
-            AnimationDefinition held = AnimationDefinitions.byId(LAST_CRAWL.get(uuid));
+        } else if (baseDef == null && crawlingPose) {
+            AnimationDefinition held = AnimationDefinitions.byId(
+                LAST_CRAWL.getOrDefault(uuid, Puppeteer.id("crawling_forward")));
             if (held != null) {
                 baseDef = held;
                 holding = true;
@@ -400,6 +416,9 @@ public final class PlayerAnimationTracker {
                 continue;
             }
             long elapsed = gameTime - layer.startGameTime();
+            if (puppeteer$isInterruptedJump(definition, player, elapsed)) {
+                continue;
+            }
             if (!definition.holdLastFrame() && elapsed > definition.lengthTicks()) {
                 continue;
             }
@@ -520,6 +539,21 @@ public final class PlayerAnimationTracker {
         return state == null ? 0.0D : player.getZ() - state.lastZ();
     }
 
+    private static boolean puppeteer$isInterruptedJump(
+        final AnimationDefinition definition, final ServerPlayer player, final long elapsed
+    ) {
+        if (definition.eventKind().orElse(null) != EventKind.JUMP) {
+            return false;
+        }
+        if (FlowGlideHandler.isActivelyGliding(player)) {
+            return true;
+        }
+        return definition.overridesBase()
+            && (player.isInWater() || player.onClimbable() || player.isFallFlying()
+                || player.isPassenger() || player.getAbilities().flying
+                || (player.onGround() && elapsed > 3));
+    }
+
     private static boolean puppeteer$isStaleHold(final Identifier id, final ServerPlayer player) {
         String path = id.getPath();
         if (!path.startsWith("torch_item_in")) {
@@ -546,8 +580,6 @@ public final class PlayerAnimationTracker {
         }
 
         Identifier preferred = null;
-        // Shield snapped: its slot went from holding a shield to empty. Play the
-        // break one-shot for that hand plus the add companion.
         if (previous.main() instanceof net.minecraft.world.item.ShieldItem && main == net.minecraft.world.item.Items.AIR) {
             puppeteer$playShieldBreak(player, "right");
         } else if (previous.off() instanceof net.minecraft.world.item.ShieldItem && off == net.minecraft.world.item.Items.AIR) {

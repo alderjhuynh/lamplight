@@ -30,6 +30,7 @@ public final class TriggerConditionTypes {
     public static final MapCodec<PassengerCondition> PASSENGER = register("passenger", PassengerCondition.MAP_CODEC);
     public static final MapCodec<BiomeTemperatureCondition> BIOME_TEMPERATURE = register("biome_temperature", BiomeTemperatureCondition.MAP_CODEC);
     public static final MapCodec<EntityPoseCondition> POSE = register("entity_pose", EntityPoseCondition.MAP_CODEC);
+    public static final MapCodec<LastJumpLegCondition> LAST_JUMP_LEG = register("last_jump_leg", LastJumpLegCondition.MAP_CODEC);
     public static final MapCodec<ManualCondition> MANUAL = register("manual", ManualCondition.MAP_CODEC);
 
     public static final Codec<TriggerCondition> CODEC = Identifier.CODEC.dispatch(

@@ -117,6 +117,7 @@ public final class AnimationDefinitionParseTest {
         allowed.put("has_item_component", List.of("hand", "component", "value"));
         allowed.put("attack_parity", List.of("side", "match"));
         allowed.put("manual", List.of());
+        allowed.put("last_jump_leg", List.of("leg"));
 
         List<String> failures = new ArrayList<>();
         for (Map.Entry<String, String> entry : tree("data").entrySet()) {

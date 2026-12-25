@@ -53,6 +53,7 @@ public class Arcanum implements ModInitializer {
 		com.aura.lamplight.arcanum.server.ZephyrState.init();
 		com.aura.lamplight.arcanum.server.StunHandler.register();
 		CapstoneHandler.register();
+		com.aura.lamplight.arcanum.server.ArmorEnchantGuard.register();
 		RebuildHandler.register();
 		com.aura.lamplight.arcanum.server.BorrowedTimeHandler.register();
 		com.aura.lamplight.arcanum.server.ArsenalHandler.register();

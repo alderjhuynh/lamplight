@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -88,7 +90,21 @@ public final class BloodveilSpell extends ChanneledSpell {
         SpellKit.sound(level, caster.position(), SoundEvents.SCULK_CLICKING_STOP, 1.0F, 0.7F);
     }
 
+    private static void smoke(final ServerLevel level, final Vec3 at) {
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < 24; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            double out = random.nextDouble() * 0.35D;
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                at.x + cos * out, at.y + random.nextDouble() * 1.6D, at.z + sin * out,
+                0, cos * 0.02D, 0.01D, sin * 0.02D, 1.0D);
+        }
+    }
+
     private static void mist(final ServerLevel level, final Vec3 at) {
+        smoke(level, at);
         Fx fx = Fx.on(level);
         Vec3 chest = at.add(0.0D, 1.0D, 0.0D);
         fx.flash(chest, BRIGHT, 2.5F, 5);

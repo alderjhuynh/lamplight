@@ -5,12 +5,10 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.world.entity.Entity;
 
-/**
- * Whether an entity is currently hidden by Bloodveil. Synced to every client tracking the entity so the renderer can
- * cull it (see {@code ZephyrCullMixin}); deliberately not persistent so a crash can never leave someone stuck invisible.
- */
 public final class BloodveilState {
     private BloodveilState() {}
 
@@ -30,6 +28,18 @@ public final class BloodveilState {
             entity.setAttached(VEILED, Boolean.TRUE);
         } else {
             entity.removeAttached(VEILED);
+        }
+        if (entity instanceof ServerPlayer player && player.isAlive() && !player.isRemoved()) {
+            refreshWaypoint(player);
+        }
+    }
+
+
+    private static void refreshWaypoint(final ServerPlayer player) {
+        ServerWaypointManager waypoints = player.level().getWaypointManager();
+        waypoints.untrackWaypoint(player);
+        if (player.isTransmittingWaypoint()) {
+            waypoints.trackWaypoint(player);
         }
     }
 }

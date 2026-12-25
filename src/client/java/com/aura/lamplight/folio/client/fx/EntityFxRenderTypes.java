@@ -1,6 +1,8 @@
 package com.aura.lamplight.folio.client.fx;
 
 import com.aura.lamplight.folio.Folio;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -47,6 +49,41 @@ public final class EntityFxRenderTypes {
                 .createRenderSetup();
             return RenderType.create(Folio.id("bloodhound_mark") + "_" + t, setup);
         });
+    }
+
+    private static RenderPipeline veilPipeline;
+    private static final Map<Identifier, RenderType> VEIL = new HashMap<>();
+
+    /** The veiled player's own view of their skin: translucent and rippling. */
+    public static RenderType veil(final Identifier texture) {
+        return VEIL.computeIfAbsent(texture, t -> {
+            if (veilPipeline == null) {
+                veilPipeline = RenderPipelines.register(RenderPipeline.builder(entitySnippet())
+                    .withLocation(Folio.id("pipeline/bloodveil"))
+                    .withFragmentShader(Folio.id("core/bloodveil"))
+                    .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .build());
+            }
+            RenderSetup setup = RenderSetup.builder(veilPipeline)
+                .withTexture("Sampler0", t)
+                .useLightmap()
+                .useOverlay()
+                .sortOnUpload()
+                .createRenderSetup();
+            return RenderType.create(Folio.id("bloodveil") + "_" + t, setup);
+        });
+    }
+
+    private static RenderPipeline.Snippet entitySnippet() {
+        try {
+            Field f = RenderPipelines.class.getDeclaredField("ENTITY_SNIPPET");
+            f.setAccessible(true);
+            return (RenderPipeline.Snippet) f.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("No entity pipeline snippet", e);
+        }
     }
 
     private static RenderPipeline build(final String name) {

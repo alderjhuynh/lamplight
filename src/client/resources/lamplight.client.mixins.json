@@ -163,6 +163,8 @@
     "folio.BloodhoundLocatorBarMixin",
     "folio.BloodhoundCullMixin",
     "folio.BloodhoundGradeMixin",
+    "folio.BloodveilRendererMixin",
+    "folio.BloodveilHandMixin",
     "folio.EyeCrosshairHudMixin",
     "folio.LocalPlayerPhaseMixin",
     "folio.ScreenEffectPhaseMixin",

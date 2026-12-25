@@ -22,7 +22,8 @@ public record AnimationDefinition(
     Optional<PlaybackRate> playbackRate,
     boolean overridesBase,
     Optional<String> procedural,
-    int loopStartTick
+    int loopStartTick,
+    List<BodyPart> replaces
 ) {
     public static final Codec<AnimationDefinition> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -39,7 +40,8 @@ public record AnimationDefinition(
             PlaybackRate.CODEC.optionalFieldOf("playback_rate").forGetter(AnimationDefinition::playbackRate),
             Codec.BOOL.optionalFieldOf("overrides_base", false).forGetter(AnimationDefinition::overridesBase),
             Codec.STRING.optionalFieldOf("procedural").forGetter(AnimationDefinition::procedural),
-            Codec.INT.optionalFieldOf("loop_start_tick", 0).forGetter(AnimationDefinition::loopStartTick)
+            Codec.INT.optionalFieldOf("loop_start_tick", 0).forGetter(AnimationDefinition::loopStartTick),
+            BodyPart.CODEC.listOf().optionalFieldOf("replaces", List.of()).forGetter(AnimationDefinition::replaces)
         ).apply(instance, AnimationDefinition::new)
     );
 

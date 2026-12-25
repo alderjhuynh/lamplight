@@ -14,6 +14,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
@@ -79,30 +80,25 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         leftLeg.resetPose();
         ((Model<?>) (Object) this).root().resetPose();
 
-        for (AnimationClientState.Layer layer : layers) {
-            AnimationClientState.Seen entry = seen.get(layer.animationId());
-            float weight = Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
-            if (weight > 0.0F) {
-                puppeteer$applyLayer(layer, weight, AnimationClientState.phaseOf(activeSet, layer.animationId()));
+        // Layers that take over body parts go last (fading ones first), so they blend
+        // away whatever the other layers put on those parts instead of adding to it.
+        for (boolean replacing : new boolean[] {false, true}) {
+            if (replacing) {
+                puppeteer$applyGhosts(layers, seen, clock, activeSet, state, true);
             }
-        }
-
-        for (Map.Entry<Identifier, AnimationClientState.Seen> ghost : seen.entrySet()) {
-            boolean present = false;
             for (AnimationClientState.Layer layer : layers) {
-                present |= layer.animationId().equals(ghost.getKey());
+                if (puppeteer$replaces(layer.animationId()) != replacing) {
+                    continue;
+                }
+                AnimationClientState.Seen entry = seen.get(layer.animationId());
+                float weight = Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
+                if (weight > 0.0F) {
+                    puppeteer$applyLayer(layer, weight, AnimationClientState.phaseOf(activeSet, layer.animationId()));
+                    puppeteer$aimArms(layer.animationId(), state, weight);
+                }
             }
-            if (present) {
-                continue;
-            }
-            float since = clock - ghost.getValue().lastPresent();
-            if (since < 0.0F || since > AnimationClientState.FADE_TICKS) {
-                continue;
-            }
-            float weight = 1.0F - since / AnimationClientState.FADE_TICKS;
-            if (weight > 0.0F) {
-                puppeteer$applyLayer(new AnimationClientState.Layer(ghost.getKey(), 0L), weight,
-                    AnimationClientState.phaseOf(activeSet, ghost.getKey()));
+            if (!replacing) {
+                puppeteer$applyGhosts(layers, seen, clock, activeSet, state, false);
             }
         }
 
@@ -122,6 +118,54 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         }
 
         AnimationClientState.pruneSeen(activeSet, clock);
+    }
+
+    @Unique
+    private void puppeteer$applyGhosts(
+        final List<AnimationClientState.Layer> layers,
+        final Map<Identifier, AnimationClientState.Seen> seen,
+        final float clock,
+        final AnimationClientState.ActiveSet activeSet,
+        final T state,
+        final boolean replacing
+    ) {
+        for (Map.Entry<Identifier, AnimationClientState.Seen> ghost : seen.entrySet()) {
+            boolean present = false;
+            for (AnimationClientState.Layer layer : layers) {
+                present |= layer.animationId().equals(ghost.getKey());
+            }
+            if (present || puppeteer$replaces(ghost.getKey()) != replacing) {
+                continue;
+            }
+            float since = clock - ghost.getValue().lastPresent();
+            if (since < 0.0F || since > AnimationClientState.FADE_TICKS) {
+                continue;
+            }
+            float weight = 1.0F - since / AnimationClientState.FADE_TICKS;
+            if (weight > 0.0F) {
+                puppeteer$applyLayer(new AnimationClientState.Layer(ghost.getKey(), 0L), weight,
+                    AnimationClientState.phaseOf(activeSet, ghost.getKey()));
+                puppeteer$aimArms(ghost.getKey(), state, weight);
+            }
+        }
+    }
+
+    @Unique
+    private static boolean puppeteer$replaces(final Identifier id) {
+        AnimationDefinition definition = AnimationDefinitions.byId(id);
+        return definition != null && !definition.replaces().isEmpty();
+    }
+
+    /** Tilts both arms with the view pitch so the hands stay pointed where the player looks. */
+    @Unique
+    private void puppeteer$aimArms(final Identifier id, final T state, final float weight) {
+        AnimationDefinition definition = AnimationDefinitions.byId(id);
+        if (definition == null || !definition.procedural().orElse("").equals("aim_arms")) {
+            return;
+        }
+        float pitch = (float) Math.toRadians(state.xRot) * weight;
+        rightArm.xRot += pitch;
+        leftArm.xRot += pitch;
     }
 
     @Unique
@@ -157,6 +201,18 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
             }
         } else {
             tick = Math.min(phase, length);
+        }
+
+        for (BodyPart replaced : definition.replaces()) {
+            for (ModelPart part : puppeteer$partsFor(replaced)) {
+                PartPose rest = part.getInitialPose();
+                part.xRot = lerp(part.xRot, rest.xRot(), weight);
+                part.yRot = lerp(part.yRot, rest.yRot(), weight);
+                part.zRot = lerp(part.zRot, rest.zRot(), weight);
+                part.x = lerp(part.x, rest.x(), weight);
+                part.y = lerp(part.y, rest.y(), weight);
+                part.z = lerp(part.z, rest.z(), weight);
+            }
         }
 
         for (AnimationChannel channel : definition.channels()) {

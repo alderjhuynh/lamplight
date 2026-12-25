@@ -1,5 +1,7 @@
 package com.aura.lamplight.folio.spell;
 
+import com.aura.lamplight.puppeteer.PlayerAnimationTracker;
+import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.folio.Folio;
 import com.aura.lamplight.folio.entity.FireballEntity;
 import com.aura.lamplight.folio.server.FolioManaHandler;
@@ -27,6 +29,9 @@ public final class FireballSpell extends ChargeSpell {
     private static final double CHARGE_MANA_PER_TICK = 0.8D;
 
     private static final Map<UUID, FireballEntity> ORBS = new HashMap<>();
+
+    private static final net.minecraft.resources.Identifier HOLD_ANIMATION = Puppeteer.id("cast_fireball_hold");
+    private static final net.minecraft.resources.Identifier RELEASE_ANIMATION = Puppeteer.id("cast_fireball_release");
 
     public FireballSpell() {
         super(ID, Component.translatable("spell.lamplight.fireball"), SpellSchool.FLAME, 20, 40, false);
@@ -72,6 +77,9 @@ public final class FireballSpell extends ChargeSpell {
         orb.setChargeCap(chargeCap(levelOf(source)));
         ORBS.put(caster.getUUID(), orb);
         level.addFreshEntity(orb);
+        if (caster instanceof ServerPlayer player) {
+            PlayerAnimationTracker.hold(player, HOLD_ANIMATION);
+        }
 
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
             FolioSounds.FIREBALL_PREPARE, SoundSource.PLAYERS, 0.8F, 1.0F);
@@ -138,7 +146,11 @@ public final class FireballSpell extends ChargeSpell {
         FireballEntity orb = ORBS.remove(caster.getUUID());
         if (orb != null && !orb.isRemoved()) {
             orb.launch(caster);
+            if (caster instanceof ServerPlayer player) {
+                PlayerAnimationTracker.playOnce(player, RELEASE_ANIMATION);
+            }
         }
+        stopHoldAnimation(caster);
     }
 
     @Override
@@ -146,6 +158,13 @@ public final class FireballSpell extends ChargeSpell {
         FireballEntity orb = ORBS.remove(caster.getUUID());
         if (orb != null && !orb.isRemoved()) {
             orb.fizzle();
+        }
+        stopHoldAnimation(caster);
+    }
+
+    private static void stopHoldAnimation(final Player caster) {
+        if (caster instanceof ServerPlayer player) {
+            PlayerAnimationTracker.release(player, HOLD_ANIMATION);
         }
     }
 }

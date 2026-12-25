@@ -82,9 +82,13 @@ public final class AnimationClientState {
                 AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());
                 boolean cycling = definition != null && definition.loop() && !definition.holdLastFrame();
                 seen.put(layer.animationId(), new Seen(clock, clock, cycling ? entry.layerAnchor() : clock, layer.startGameTime()));
-                keepPhase = cycling;
-                resetPhase = !cycling;
+                // A clip with an intro that was started anew plays its intro again.
+                boolean replayIntro = cycling && definition.loopStartTick() > 0
+                    && entry.startGameTime() != layer.startGameTime();
+                keepPhase = cycling && !replayIntro;
+                resetPhase = !keepPhase;
             } else {
+                // A one-shot event fired again while still listed (chained jumps) replays from the start.
                 AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());
                 resetPhase = entry.startGameTime() != layer.startGameTime()
                     && definition != null && definition.eventKind().isPresent() && !definition.loop();

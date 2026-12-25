@@ -59,6 +59,9 @@ public class ConfigData {
       @Annotations.Slider
       @Annotations.Format(ConfigResponders.PercentOrOff.class)
       public float windVolume = 0.1F;
+      @Annotations.Slider
+      @Annotations.Format(ConfigResponders.PercentOrOff.class)
+      public float thunderVolume = 0.5F;
    }
 
    public static class WindOptions {

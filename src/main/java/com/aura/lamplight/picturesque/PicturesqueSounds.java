@@ -34,6 +34,18 @@ public final class PicturesqueSounds {
 	public static final SoundEvent WIND_MOUNTAINS = register("ambient.wind.mountains");
 	public static final SoundEvent WIND_TEMPERATE = register("ambient.wind.temperate");
 
+	public static final SoundEvent RAIN_AMETHYST = register("weather.rain.amethyst");
+	public static final SoundEvent RAIN_FABRIC = register("weather.rain.fabric");
+	public static final SoundEvent RAIN_FOLIAGE = register("weather.rain.foliage");
+	public static final SoundEvent RAIN_GLASS = register("weather.rain.glass");
+	public static final SoundEvent RAIN_LAVA = register("weather.rain.lava");
+	public static final SoundEvent RAIN_METAL = register("weather.rain.metal");
+	public static final SoundEvent RAIN_NOTEBLOCK = register("weather.rain.noteblock");
+	public static final SoundEvent RAIN_WATER = register("weather.rain.water");
+
+	public static final SoundEvent WIND_GUST = register("weather.wind.gust");
+	public static final SoundEvent THUNDER_ROLLING = register("weather.thunder.rolling");
+
 	private static SoundEvent register(String path) {
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, Picturesque.id(path),
 				SoundEvent.createVariableRangeEvent(Picturesque.id(path)));

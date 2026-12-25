@@ -700,5 +700,132 @@
       "lamplight:weather/sandstormabove-05",
       "lamplight:weather/sandstormabove-06"
     ]
+  },
+  "weather.rain.amethyst": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/amethyst-01", "volume": 8.0},
+      {"name": "lamplight:weather/rain/amethyst-02", "volume": 8.0},
+      {"name": "lamplight:weather/rain/amethyst-03", "volume": 5.09},
+      {"name": "lamplight:weather/rain/amethyst-04", "volume": 8.0},
+      {"name": "lamplight:weather/rain/amethyst-05", "volume": 6.82},
+      {"name": "lamplight:weather/rain/amethyst-06", "volume": 4.4},
+      {"name": "lamplight:weather/rain/amethyst-07", "volume": 6.42}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.fabric": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/fabric-01", "volume": 3.67},
+      {"name": "lamplight:weather/rain/fabric-02", "volume": 4.11},
+      {"name": "lamplight:weather/rain/fabric-03", "volume": 3.35},
+      {"name": "lamplight:weather/rain/fabric-04", "volume": 3.61},
+      {"name": "lamplight:weather/rain/fabric-05", "volume": 3.71},
+      {"name": "lamplight:weather/rain/fabric-06", "volume": 3.59}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.foliage": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/foliage-01", "volume": 5.05},
+      {"name": "lamplight:weather/rain/foliage-02", "volume": 4.76},
+      {"name": "lamplight:weather/rain/foliage-03", "volume": 5.56},
+      {"name": "lamplight:weather/rain/foliage-04", "volume": 5.46},
+      {"name": "lamplight:weather/rain/foliage-05", "volume": 5.54},
+      {"name": "lamplight:weather/rain/foliage-06", "volume": 5.17}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.glass": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/glass-01", "volume": 1.26},
+      {"name": "lamplight:weather/rain/glass-02", "volume": 1.63},
+      {"name": "lamplight:weather/rain/glass-03", "volume": 1.53},
+      {"name": "lamplight:weather/rain/glass-04", "volume": 1.65},
+      {"name": "lamplight:weather/rain/glass-05", "volume": 1.98},
+      {"name": "lamplight:weather/rain/glass-06", "volume": 1.83}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.lava": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/lava-01", "volume": 0.79},
+      {"name": "lamplight:weather/rain/lava-02", "volume": 0.71},
+      {"name": "lamplight:weather/rain/lava-03", "volume": 0.99},
+      {"name": "lamplight:weather/rain/lava-04", "volume": 5.38},
+      {"name": "lamplight:weather/rain/lava-05", "volume": 2.31},
+      {"name": "lamplight:weather/rain/lava-06", "volume": 3.39},
+      {"name": "lamplight:weather/rain/lava-07", "volume": 2.38},
+      {"name": "lamplight:weather/rain/lava-08", "volume": 1.37},
+      {"name": "lamplight:weather/rain/lava-09", "volume": 1.37},
+      {"name": "lamplight:weather/rain/lava-10", "volume": 1.69},
+      {"name": "lamplight:weather/rain/lava-11", "volume": 2.13},
+      {"name": "lamplight:weather/rain/lava-12", "volume": 0.89}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.metal": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/metal-01", "volume": 2.3},
+      {"name": "lamplight:weather/rain/metal-02", "volume": 5.82},
+      {"name": "lamplight:weather/rain/metal-03", "volume": 2.36},
+      {"name": "lamplight:weather/rain/metal-04", "volume": 2.06},
+      {"name": "lamplight:weather/rain/metal-05", "volume": 1.66},
+      {"name": "lamplight:weather/rain/metal-06", "volume": 2.03},
+      {"name": "lamplight:weather/rain/metal-07", "volume": 2.21},
+      {"name": "lamplight:weather/rain/metal-08", "volume": 1.99},
+      {"name": "lamplight:weather/rain/metal-09", "volume": 2.1},
+      {"name": "lamplight:weather/rain/metal-10", "volume": 1.86}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.noteblock": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/noteblock-01", "volume": 0.49},
+      {"name": "lamplight:weather/rain/noteblock-02", "volume": 0.62},
+      {"name": "lamplight:weather/rain/noteblock-03", "volume": 0.55},
+      {"name": "lamplight:weather/rain/noteblock-04", "volume": 0.57},
+      {"name": "lamplight:weather/rain/noteblock-05", "volume": 0.56},
+      {"name": "lamplight:weather/rain/noteblock-06", "volume": 0.3},
+      {"name": "lamplight:weather/rain/noteblock-07", "volume": 0.31},
+      {"name": "lamplight:weather/rain/noteblock-08", "volume": 0.34},
+      {"name": "lamplight:weather/rain/noteblock-09", "volume": 0.42},
+      {"name": "lamplight:weather/rain/noteblock-10", "volume": 0.44},
+      {"name": "lamplight:weather/rain/noteblock-11", "volume": 0.41},
+      {"name": "lamplight:weather/rain/noteblock-12", "volume": 0.66},
+      {"name": "lamplight:weather/rain/noteblock-13", "volume": 0.69},
+      {"name": "lamplight:weather/rain/noteblock-14", "volume": 0.74},
+      {"name": "lamplight:weather/rain/noteblock-15", "volume": 1.3},
+      {"name": "lamplight:weather/rain/noteblock-16", "volume": 0.25}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.rain.water": {
+    "sounds": [
+      {"name": "lamplight:weather/rain/water-01", "volume": 0.79},
+      {"name": "lamplight:weather/rain/water-02", "volume": 0.79},
+      {"name": "lamplight:weather/rain/water-03", "volume": 0.74},
+      {"name": "lamplight:weather/rain/water-04", "volume": 0.74},
+      {"name": "lamplight:weather/rain/water-05", "volume": 0.73},
+      {"name": "lamplight:weather/rain/water-06", "volume": 0.73}
+    ],
+    "subtitle": "minecraft:subtitles.weather.rain"
+  },
+  "weather.wind.gust": {
+    "sounds": [
+      {"name": "lamplight:weather/wind-01", "volume": 3.56},
+      {"name": "lamplight:weather/wind-02", "volume": 3.77},
+      {"name": "lamplight:weather/wind-03", "volume": 2.4},
+      {"name": "lamplight:weather/wind-04", "volume": 2.6}
+    ]
+  },
+  "weather.thunder.rolling": {
+    "sounds": [
+      {"name": "lamplight:weather/rolling-thunder-01", "volume": 1.08},
+      {"name": "lamplight:weather/rolling-thunder-02", "volume": 1.04},
+      {"name": "lamplight:weather/rolling-thunder-03", "volume": 1.27},
+      {"name": "lamplight:weather/rolling-thunder-04", "volume": 0.98},
+      {"name": "lamplight:weather/rolling-thunder-05", "volume": 0.49}
+    ],
+    "subtitle": "minecraft:subtitles.entity.lightning_bolt.thunder"
   }
 }

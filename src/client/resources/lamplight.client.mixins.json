@@ -90,6 +90,7 @@
     "picturesque.rain.access.ParticleEngineAccessor",
     "picturesque.rain.fabric.RegistrySyncManagerMixin",
     "picturesque.rain.render.ClientLevelMixin",
+    "picturesque.rain.render.LightningBoltMixin",
     "picturesque.rain.render.ParticleEngineMixin",
     "picturesque.rain.render.SpriteLoaderMixin",
     "picturesque.rain.render.WeatherEffectRendererMixin",

@@ -1,5 +1,6 @@
 package com.aura.lamplight.picturesque.rain;
 
+import com.aura.lamplight.picturesque.PicturesqueSounds;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,19 +8,29 @@ import java.util.Set;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biome.Precipitation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Math;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -37,6 +48,57 @@ public class ParticleRain {
    public static SoundEvent WEATHER_SNOW_ABOVE;
    public static SoundEvent WEATHER_SANDSTORM;
    public static SoundEvent WEATHER_SANDSTORM_ABOVE;
+
+   private static final Set<SoundType> AMETHYST_SOUNDS = Set.of(
+      SoundType.AMETHYST,
+      SoundType.AMETHYST_CLUSTER,
+      SoundType.SMALL_AMETHYST_BUD,
+      SoundType.MEDIUM_AMETHYST_BUD,
+      SoundType.LARGE_AMETHYST_BUD
+   );
+   private static final Set<SoundType> METAL_SOUNDS = Set.of(
+      SoundType.METAL,
+      SoundType.IRON,
+      SoundType.COPPER,
+      SoundType.COPPER_BULB,
+      SoundType.COPPER_GRATE,
+      SoundType.COPPER_GOLEM_STATUE,
+      SoundType.ANVIL,
+      SoundType.NETHERITE_BLOCK
+   );
+   private static final Set<SoundType> FOLIAGE_SOUNDS = Set.of(
+      SoundType.GRASS,
+      SoundType.WET_GRASS,
+      SoundType.MOSS,
+      SoundType.MOSS_CARPET,
+      SoundType.AZALEA,
+      SoundType.AZALEA_LEAVES,
+      SoundType.FLOWERING_AZALEA,
+      SoundType.CHERRY_LEAVES,
+      SoundType.VINE,
+      SoundType.WEEPING_VINES,
+      SoundType.TWISTING_VINES,
+      SoundType.CAVE_VINES,
+      SoundType.BIG_DRIPLEAF,
+      SoundType.SMALL_DRIPLEAF,
+      SoundType.LILY_PAD,
+      SoundType.SWEET_BERRY_BUSH,
+      SoundType.CROP,
+      SoundType.ROOTS,
+      SoundType.HANGING_ROOTS,
+      SoundType.FUNGUS,
+      SoundType.NYLIUM,
+      SoundType.NETHER_SPROUTS,
+      SoundType.WART_BLOCK,
+      SoundType.SPORE_BLOSSOM,
+      SoundType.PINK_PETALS,
+      SoundType.LEAF_LITTER,
+      SoundType.BAMBOO,
+      SoundType.BAMBOO_SAPLING
+   );
+
+   private static long nextWindGustAt;
+   private static ClientLevel windGustLevel;
 
    private static List<String> getDebugLines() {
       ClientLevel level = Minecraft.getInstance().level;
@@ -147,9 +209,126 @@ public class ParticleRain {
          level.playLocalSound(rainPos, sound, SoundSource.WEATHER, ConfigManager.getConfig().sound.windVolume, above ? 0.5F : 1.0F, false);
       }
 
+      if (precipitation == Precipitation.RAIN) {
+         maybePlayWindGust(level, cameraPos, above);
+         if (ConfigManager.getConfig().sound.rainVolume > 0.0F) {
+            SoundEvent surfaceSound = surfaceRainSound(level, rainPos);
+            if (surfaceSound != null) {
+               float volume = above
+                  ? ConfigManager.getConfig().sound.rainVolume * 0.5F
+                  : ConfigManager.getConfig().sound.rainVolume;
+               level.playLocalSound(rainPos, surfaceSound, SoundSource.WEATHER, volume, above ? 0.5F : 1.0F, false);
+               ci.cancel();
+               return;
+            }
+         }
+      }
+
       if (ConfigManager.getConfig().sound.rainVolume == 0.0F || !precipitation.equals(Precipitation.RAIN)) {
          ci.cancel();
       }
+   }
+
+   private static @Nullable SoundEvent surfaceRainSound(ClientLevel level, BlockPos surfacePos) {
+      BlockPos below = surfacePos.below();
+      if (!level.isLoaded(below)) {
+         return null;
+      }
+
+      BlockState state = level.getBlockState(below);
+      if (state.isAir()) {
+         return null;
+      }
+
+      FluidState fluid = state.getFluidState();
+      if (!fluid.isEmpty() && state.getCollisionShape(level, below).isEmpty()) {
+         if (fluid.is(FluidTags.LAVA)) {
+            return PicturesqueSounds.RAIN_LAVA;
+         }
+         if (fluid.is(FluidTags.WATER)) {
+            return PicturesqueSounds.RAIN_WATER;
+         }
+      }
+
+      if (state.is(Blocks.MAGMA_BLOCK)) {
+         return PicturesqueSounds.RAIN_LAVA;
+      }
+      if (state.is(Blocks.NOTE_BLOCK)) {
+         return PicturesqueSounds.RAIN_NOTEBLOCK;
+      }
+      if (state.is(BlockTags.LEAVES)) {
+         return PicturesqueSounds.RAIN_FOLIAGE;
+      }
+
+      SoundType soundType = state.getSoundType();
+      if (AMETHYST_SOUNDS.contains(soundType)) {
+         return PicturesqueSounds.RAIN_AMETHYST;
+      }
+      if (soundType == SoundType.GLASS) {
+         return PicturesqueSounds.RAIN_GLASS;
+      }
+      if (METAL_SOUNDS.contains(soundType)) {
+         return PicturesqueSounds.RAIN_METAL;
+      }
+      if (soundType == SoundType.WOOL) {
+         return PicturesqueSounds.RAIN_FABRIC;
+      }
+      if (FOLIAGE_SOUNDS.contains(soundType)) {
+         return PicturesqueSounds.RAIN_FOLIAGE;
+      }
+      return null;
+   }
+
+   private static void maybePlayWindGust(ClientLevel level, BlockPos cameraPos, boolean above) {
+      float windVolume = ConfigManager.getConfig().sound.windVolume;
+      if (windVolume <= 0.0F) {
+         return;
+      }
+
+      if (level != windGustLevel) {
+         windGustLevel = level;
+         nextWindGustAt = 0L;
+      }
+
+      long now = level.getGameTime();
+      if (now < nextWindGustAt) {
+         return;
+      }
+
+      boolean thundering = level.isThundering();
+      float volume = windVolume * (thundering ? 2.5F : 1.0F) * (0.4F + 0.6F * level.getRainLevel(1.0F)) * (above ? 0.4F : 1.0F);
+      float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
+      level.playLocalSound(cameraPos, PicturesqueSounds.WIND_GUST, SoundSource.WEATHER, volume, pitch, false);
+      nextWindGustAt = now + 300L + level.getRandom().nextInt(thundering ? 500 : 900);
+   }
+
+   public static void scheduleRollingThunder(ClientLevel level, double x, double y, double z) {
+      float thunderVolume = ConfigManager.getConfig().sound.thunderVolume;
+      if (thunderVolume <= 0.0F) {
+         return;
+      }
+
+      Minecraft mc = Minecraft.getInstance();
+      double distance = mc.gameRenderer.mainCamera().position().distanceTo(new Vec3(x, y, z));
+      int delayTicks = (int)Math.clamp(distance / 8.0, 4.0, 80.0);
+      float volume = thunderVolume * Mth.clamp(1.8F - (float)distance / 300.0F, 0.25F, 1.8F);
+      float pitch = (0.85F + level.getRandom().nextFloat() * 0.1F)
+         * Mth.clamp(1.15F - (float)distance / 900.0F, 0.7F, 1.15F);
+      SimpleSoundInstance instance = new SimpleSoundInstance(
+         PicturesqueSounds.THUNDER_ROLLING.location(),
+         SoundSource.WEATHER,
+         volume,
+         pitch,
+         SoundInstance.createUnseededRandom(),
+         false,
+         0,
+         SoundInstance.Attenuation.NONE,
+         0.0,
+         0.0,
+         0.0,
+         true
+      );
+      mc.getSoundManager().playDelayed(instance, delayTicks);
    }
 
    public static Vector3f getWind(double x, double y, double z) {

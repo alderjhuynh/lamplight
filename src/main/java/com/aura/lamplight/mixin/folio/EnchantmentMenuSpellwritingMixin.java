@@ -1,5 +1,6 @@
 package com.aura.lamplight.mixin.folio;
 
+import com.aura.lamplight.folio.spellwriting.SpellwritingCurrencySlot;
 import com.aura.lamplight.folio.spellwriting.SpellwritingInputSlot;
 import com.aura.lamplight.folio.spellwriting.SpellwritingMenu;
 import com.aura.lamplight.folio.spellwriting.SpellwritingRoller;
@@ -15,6 +16,7 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.RandomSource;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,17 +27,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Gives the enchanting table a second mode, "spellwriting", that turns a blank scroll into a random spell scroll.
- *
- * <p>It reuses the enchanting menu's own plumbing: slot 0 holds the item (a blank scroll in this mode), slot 1 holds
- * lapis, {@code costs} are the three required levels, and {@code enchantClue}/{@code levelClue} carry the hint shown when
- * hovering a button. In spellwriting mode those clue arrays hold (school ordinal, spell level) instead of
- * (enchantment id, enchantment level); the client screen mixin knows to read them that way.
- *
- * <p>Low priority number so these cancellable head injections win against the resonance mixin if both would act.
- * (The resonance mixin also steps aside while spellwriting, so correctness doesn't depend on the ordering.)
- */
 @Mixin(value = EnchantmentMenu.class, priority = 500)
 public abstract class EnchantmentMenuSpellwritingMixin extends AbstractContainerMenu implements SpellwritingMenu {
     @Shadow @Final private Container enchantSlots;
@@ -64,6 +55,11 @@ public abstract class EnchantmentMenuSpellwritingMixin extends AbstractContainer
         Slot replacement = new SpellwritingInputSlot(this, this.enchantSlots, 0, vanilla.x, vanilla.y);
         replacement.index = vanilla.index;
         this.slots.set(0, replacement);
+
+        Slot vanillaCurrency = this.slots.get(1);
+        Slot currencyReplacement = new SpellwritingCurrencySlot(this, this.enchantSlots, 1, vanillaCurrency.x, vanillaCurrency.y);
+        currencyReplacement.index = vanillaCurrency.index;
+        this.slots.set(1, currencyReplacement);
     }
 
     @Override
@@ -78,11 +74,18 @@ public abstract class EnchantmentMenuSpellwritingMixin extends AbstractContainer
         }
         this.lamplight$mode.set(spellwriting ? 1 : 0);
 
-        // Anything that can't sit in the slot in the new mode goes back to the player rather than getting stuck.
         ItemStack input = this.enchantSlots.getItem(0);
         if (spellwriting && !input.isEmpty() && !SpellwritingRoller.isBlankScroll(input)) {
             this.enchantSlots.setItem(0, ItemStack.EMPTY);
             this.lamplight$owner.getInventory().placeItemBackInInventory(input);
+        }
+        ItemStack currency = this.enchantSlots.getItem(1);
+        boolean wrongCurrency = !currency.isEmpty() && (spellwriting
+            ? !SpellwritingRoller.isAmethystShard(currency)
+            : !currency.is(Items.LAPIS_LAZULI));
+        if (wrongCurrency) {
+            this.enchantSlots.setItem(1, ItemStack.EMPTY);
+            this.lamplight$owner.getInventory().placeItemBackInInventory(currency);
         }
         this.slotsChanged(this.enchantSlots);
         this.broadcastChanges();
@@ -141,10 +144,38 @@ public abstract class EnchantmentMenuSpellwritingMixin extends AbstractContainer
         }
     }
 
-    /**
-     * Same gating as vanilla enchanting: button N costs N+1 lapis and N+1 levels, and the player needs at least
-     * {@code costs[N]} levels. On the client the {@code access} is NULL so only the checks run (the server does the work).
-     */
+    @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
+    private void lamplight$spellwritingQuickMove(final Player player, final int index,
+                                                 final CallbackInfoReturnable<ItemStack> cir) {
+        if (!this.lamplight$isSpellwriting() || index < 2) {
+            return;
+        }
+        Slot slot = this.slots.get(index);
+        if (slot == null || !slot.hasItem()) {
+            return;
+        }
+        ItemStack stack = slot.getItem();
+        if (!SpellwritingRoller.isAmethystShard(stack)) {
+            return;
+        }
+        ItemStack copy = stack.copy();
+        if (!this.moveItemStackTo(stack, 1, 2, false)) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            return;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        if (stack.getCount() == copy.getCount()) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            return;
+        }
+        slot.onTake(player, stack);
+        cir.setReturnValue(copy);
+    }
+
     @Unique
     private boolean lamplight$write(final Player player, final int buttonId) {
         if (buttonId < 0 || buttonId >= this.costs.length) {
@@ -155,7 +186,7 @@ public abstract class EnchantmentMenuSpellwritingMixin extends AbstractContainer
         int tier = buttonId + 1;
         boolean infinite = player.hasInfiniteMaterials();
 
-        if ((currency.isEmpty() || currency.getCount() < tier) && !infinite) {
+        if ((currency.isEmpty() || !SpellwritingRoller.isAmethystShard(currency) || currency.getCount() < tier) && !infinite) {
             return false;
         }
         if (this.costs[buttonId] <= 0 || !SpellwritingRoller.isBlankScroll(scroll)
@@ -173,7 +204,6 @@ public abstract class EnchantmentMenuSpellwritingMixin extends AbstractContainer
                 return;
             }
 
-            // Routed through the player so Journeyman's enchant XP and enchant cost reduction apply, and the seed rerolls.
             player.onEnchantmentPerformed(scroll, tier);
             this.enchantSlots.setItem(0, written);
 

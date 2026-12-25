@@ -20,6 +20,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -90,7 +92,8 @@ public abstract class EnchantmentScreenSpellwritingMixin extends AbstractContain
             return;
         }
         boolean infinite = this.minecraft.player.hasInfiniteMaterials();
-        int lapis = this.menu.getGoldCount();
+        ItemStack currency = this.menu.getSlot(1).getItem();
+        int shards = currency.is(Items.AMETHYST_SHARD) ? currency.getCount() : 0;
 
         for (int i = 0; i < 3; i++) {
             int minLevel = this.menu.costs[i];
@@ -111,10 +114,10 @@ public abstract class EnchantmentScreenSpellwritingMixin extends AbstractContain
                 if (this.minecraft.player.experienceLevel < minLevel) {
                     texts.add(Component.translatable("container.enchant.level.requirement", minLevel).withStyle(ChatFormatting.RED));
                 } else {
-                    MutableComponent lapisCost = cost == 1
-                        ? Component.translatable("container.enchant.lapis.one")
-                        : Component.translatable("container.enchant.lapis.many", cost);
-                    texts.add(lapisCost.withStyle(lapis >= cost ? ChatFormatting.GRAY : ChatFormatting.RED));
+                    MutableComponent shardCost = cost == 1
+                        ? Component.translatable("container.lamplight.spellwriting.amethyst.one")
+                        : Component.translatable("container.lamplight.spellwriting.amethyst.many", cost);
+                    texts.add(shardCost.withStyle(shards >= cost ? ChatFormatting.GRAY : ChatFormatting.RED));
                     MutableComponent levelCost = cost == 1
                         ? Component.translatable("container.enchant.level.one")
                         : Component.translatable("container.enchant.level.many", cost);

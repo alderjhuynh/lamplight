@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import org.jspecify.annotations.Nullable;
@@ -30,6 +31,10 @@ public final class SpellwritingRoller {
 
     public static boolean isBlankScroll(final ItemStack stack) {
         return stack.is(ModItems.BLANK_SCROLL);
+    }
+
+    public static boolean isAmethystShard(final ItemStack stack) {
+        return stack.is(Items.AMETHYST_SHARD);
     }
 
     public static int countShelves(final Level level, final BlockPos pos) {

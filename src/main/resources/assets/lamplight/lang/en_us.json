@@ -323,6 +323,8 @@
   "container.lamplight.spellwriting": "Imbue",
   "container.lamplight.spellwriting.tab": "Spellwriting",
   "container.lamplight.spellwriting.clue": "%1$s Spell, Level %2$s",
+  "container.lamplight.spellwriting.amethyst.one": "1 Amethyst Shard",
+  "container.lamplight.spellwriting.amethyst.many": "%s Amethyst Shards",
   "effect.lamplight.chill": "Chill",
   "effect.lamplight.shock": "Shock",
   "effect.lamplight.resilience": "Resilience",

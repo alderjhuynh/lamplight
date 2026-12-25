@@ -115,7 +115,7 @@ public final class XpHooks {
 	}
 
 	private static boolean rewardsDamage(final ServerPlayer attacker, final LivingEntity victim) {
-		if (victim instanceof ArmorStand) {
+		if (victim instanceof ArmorStand || com.aura.lamplight.folio.spell.MarionetteSpell.isDoll(victim)) {
 			return false;
 		}
 		return !(victim instanceof TamableAnimal pet && pet.isOwnedBy(attacker));

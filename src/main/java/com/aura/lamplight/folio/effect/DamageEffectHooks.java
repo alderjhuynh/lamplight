@@ -24,6 +24,12 @@ public final class DamageEffectHooks {
         boolean cancel(ServerLevel level, LivingEntity target, DamageSource source, float damage);
     }
 
+    @FunctionalInterface
+    public interface HealthLossListener {
+        void onHealthLost(ServerLevel level, LivingEntity target, DamageSource source, float lost);
+    }
+
+    private static final List<HealthLossListener> LOSS_LISTENERS = new ArrayList<>();
     private static final List<Modifier> MODIFIERS = new ArrayList<>();
     private static final List<Interceptor> INTERCEPTORS = new ArrayList<>();
 
@@ -33,6 +39,21 @@ public final class DamageEffectHooks {
 
     public static void registerInterceptor(final Interceptor interceptor) {
         INTERCEPTORS.add(interceptor);
+    }
+
+    public static void registerHealthLoss(final HealthLossListener listener) {
+        LOSS_LISTENERS.add(listener);
+    }
+
+    public static void healthLost(
+        final ServerLevel level,
+        final LivingEntity target,
+        final DamageSource source,
+        final float lost
+    ) {
+        for (HealthLossListener listener : LOSS_LISTENERS) {
+            listener.onHealthLost(level, target, source, lost);
+        }
     }
 
     public static boolean intercept(

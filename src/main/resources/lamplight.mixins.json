@@ -123,6 +123,7 @@
     "folio.FrozenPlayerMixin",
     "folio.HealMixin",
     "folio.HurtInterceptMixin",
+    "folio.HealthLossMixin",
     "folio.LivingEntityLastHurtAccessor",
     "folio.PlayerEffectDamageMixin",
     "folio.ProjectileShieldMixin",

@@ -2420,5 +2420,22 @@
   "lamplight.rain.FadeType.DISTANCE": "Fade by distance",
   "lamplight.rain.Precipitation.RAIN": "Rain",
   "lamplight.rain.Precipitation.SNOW": "Snow",
-  "lamplight.rain.Precipitation.NONE": "None"
+  "lamplight.rain.Precipitation.NONE": "None",
+  "spell.lamplight.tether": "Tether",
+  "spell.lamplight.tether.desc": "Link yourself to a target for 20 seconds. Whenever you take damage, they take a share of it too. The link snaps if you stray too far apart.",
+  "spell.lamplight.marionette": "Marionette",
+  "spell.lamplight.marionette.desc": "Summon a voodoo doll of your target. Part of the damage you deal to the doll strikes them, while you both stay near it. Anyone else can tear it apart.",
+  "entity.lamplight.voodoo_doll": "Voodoo Doll of %s",
+  "message.lamplight.spell.tether.no_target": "No target to tether.",
+  "message.lamplight.spell.tether.linked": "%s has tethered your blood to theirs.",
+  "message.lamplight.spell.marionette.no_target": "No target to make a doll of.",
+  "message.lamplight.spell.marionette.no_room": "There is no room for the doll.",
+  "message.lamplight.spell.marionette.hexed": "A voodoo doll of you has been made. Follow the thread and destroy it.",
+  "message.lamplight.spell.marionette.out_of_range": "Too far from the doll: the hex does not carry.",
+  "message.lamplight.spell.marionette.destroyed": "Your voodoo doll was torn apart.",
+  "message.lamplight.spell.marionette.unraveled": "Your voodoo doll unravels.",
+  "death.attack.lamplight.tether_bond": "%1$s bled for someone else",
+  "death.attack.lamplight.tether_bond.player": "%1$s bled out on %2$s's tether",
+  "death.attack.lamplight.voodoo_hex": "%1$s came apart at the seams",
+  "death.attack.lamplight.voodoo_hex.player": "%1$s was unstitched by %2$s"
 }

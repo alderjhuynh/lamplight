@@ -45,6 +45,8 @@ public final class BloodSpells {
     public static final Spell RETRIBUTION = Spells.register(new Retribution());
     public static final Spell BLOODHOUND = Spells.register(new BloodhoundSpell());
     public static final Spell BLOODVEIL = Spells.register(new BloodveilSpell());
+    public static final Spell TETHER = Spells.register(new TetherSpell());
+    public static final Spell MARIONETTE = Spells.register(new MarionetteSpell());
 
     public static void init() {
     }
@@ -57,6 +59,8 @@ public final class BloodSpells {
     public static void registerHooks() {
         BloodhoundSpell.registerHooks();
         BloodveilSpell.registerHooks();
+        TetherSpell.registerHooks();
+        MarionetteSpell.registerHooks();
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.getPlayer().getUUID();
             LINKS.remove(id);

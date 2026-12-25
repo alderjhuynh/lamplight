@@ -25,6 +25,9 @@ public final class FolioDamageTypes {
     public static final ResourceKey<DamageType> WIND = key("folio_wind");
     public static final ResourceKey<DamageType> HOLY = key("folio_holy");
 
+    public static final ResourceKey<DamageType> TETHER = key("tether_bond");
+    public static final ResourceKey<DamageType> VOODOO = key("voodoo_hex");
+
     public static ResourceKey<DamageType> of(final SpellSchool school) {
         return switch (school) {
             case ICE -> ICE;

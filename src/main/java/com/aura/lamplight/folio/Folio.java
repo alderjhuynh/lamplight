@@ -39,6 +39,7 @@ public class Folio implements ModInitializer {
 		ModDataComponents.initialize();
 		FolioMenus.initialize();
 		DragonbladeStatePayload.initialize();
+		ClawSlashPayload.initialize();
 		BloodhoundPayload.initialize();
 		DragonbladeTeleportRequestPayload.initialize();
 		CastSpellPayload.initialize();

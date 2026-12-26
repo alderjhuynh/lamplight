@@ -1,6 +1,7 @@
 package com.aura.lamplight.puppeteer;
 
 import com.aura.lamplight.arcanum.server.FlowGlideHandler;
+import com.aura.lamplight.folio.server.FeralClawsHandler;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition.EventKind;
@@ -69,7 +70,6 @@ public final class PlayerAnimationTracker {
     private static final ConcurrentHashMap<UUID, Identifier> SIT_ROLL = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Boolean> ATTACK_PARITY = new ConcurrentHashMap<>();
 
-    // Starts as true so that a player's first sprint jump leads with the right leg.
     private static final ConcurrentHashMap<UUID, Boolean> LAST_JUMP_LEFT = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Identifier> LAST_CRAWL = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Boolean> CRAWL_HOLDING = new ConcurrentHashMap<>();
@@ -118,9 +118,15 @@ public final class PlayerAnimationTracker {
             case "land" -> playEvent(player, EventKind.LAND);
             case "attack" -> {
                 ATTACK_PARITY.put(player.getUUID(), !attackParity(player));
-                playEvent(player, EventKind.ATTACK);
+                if (!FeralClawsHandler.swing(player, false)) {
+                    playEvent(player, EventKind.ATTACK);
+                }
             }
-            case "attack_hold" -> playEvent(player, EventKind.ATTACK_HOLD);
+            case "attack_hold" -> {
+                if (!FeralClawsHandler.swing(player, true)) {
+                    playEvent(player, EventKind.ATTACK_HOLD);
+                }
+            }
             case "swap_offhand" -> {
                 playEvent(player, EventKind.SWAP, Puppeteer.id("item_switch"));
             }
@@ -203,7 +209,6 @@ public final class PlayerAnimationTracker {
         if (bestPath.startsWith("sprint_jump")) {
             boolean leadsLeft = bestPath.endsWith("_left");
             LAST_JUMP_LEFT.put(uuid, leadsLeft);
-            // The previous jump can still be running; end it so the two poses don't add together.
             release(player, Puppeteer.id(leadsLeft ? "sprint_jump" : "sprint_jump_left"));
         }
         startOverlay(player, best, gameTime);

@@ -24,7 +24,8 @@ public final class EntityFx {
         OUTLINE,
         WHITEOUT,
         CHAINS,
-        ASTRAL_EYE;
+        ASTRAL_EYE,
+        CLAWS;
 
         public static Kind byOrdinal(final int ordinal) {
             Kind[] all = values();
@@ -36,7 +37,6 @@ public final class EntityFx {
 
     private static final class Entry {
         final ResourceKey<Level> dim;
-        @SuppressWarnings("unused")
         int entityId;
         int argb;
         long until;

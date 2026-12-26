@@ -117,6 +117,29 @@ public final class EntityFxClient {
         return false;
     }
 
+    public static int argbOf(final int entityId, final EntityFx.Kind kind) {
+        if (!LAYERS.isEmpty()) {
+            for (Layer l : live(entityId)) {
+                if (l.kind == kind) {
+                    return l.argb;
+                }
+            }
+        }
+        return 0;
+    }
+
+    public static float ageOf(final int entityId, final EntityFx.Kind kind, final float partialTick) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null && !LAYERS.isEmpty()) {
+            for (Layer l : live(entityId)) {
+                if (l.kind == kind) {
+                    return Math.max(0.0F, level.getGameTime() - l.born + partialTick);
+                }
+            }
+        }
+        return -1.0F;
+    }
+
     private static long lastOutlineNanos = Long.MIN_VALUE;
 
     public static boolean sketchOutlineActive() {

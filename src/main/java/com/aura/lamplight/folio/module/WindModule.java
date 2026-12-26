@@ -7,5 +7,6 @@ public final class WindModule {
 
     public static void init() {
         WindSpells.registerHooks();
+        com.aura.lamplight.folio.slipstream.SlipstreamHandler.initialize();
     }
 }

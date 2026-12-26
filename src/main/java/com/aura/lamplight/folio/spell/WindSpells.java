@@ -50,6 +50,7 @@ public final class WindSpells {
     public static final Spell METEOR_FIST = Spells.register(new MeteorFist());
     public static final Spell TAILWIND = Spells.register(new Tailwind());
     public static final Spell WINDBORNE = Spells.register(new Windborne());
+    public static final Spell SLIPSTREAM = Spells.register(new SlipstreamSpell());
 
     public static void init() {
     }

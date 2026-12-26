@@ -1,5 +1,6 @@
 package com.aura.lamplight.picturesque.tpcam.client.event.handler;
 
+import com.aura.lamplight.folio.client.wind.SlipstreamClient;
 import com.aura.lamplight.picturesque.tpcam.api.client.event.ComputePlayerAimStateEvent;
 import com.aura.lamplight.picturesque.tpcam.api.client.event.handler.ComputePlayerAimStateEventHandler;
 import com.aura.lamplight.picturesque.tpcam.api.util.Util;
@@ -7,6 +8,7 @@ import com.aura.lamplight.picturesque.tpcam.config.Config;
 import com.aura.lamplight.picturesque.tpcam.config.CrosshairConfig;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -19,6 +21,11 @@ public enum ComputePlayerAimStateEventHandlerImpl implements ComputePlayerAimSta
 
    @Override
    public void handle(ComputePlayerAimStateEvent event) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && event.getEntity() == minecraft.player && SlipstreamClient.isDrawing()) {
+         event.setResult(true);
+         return;
+      }
       ItemStack useStack = event.getEntity().getUseItem();
       CrosshairConfig crosshairConfig = Config.CLIENT.getCrosshairConfig();
       List<? extends String> useItems = crosshairConfig.getAdaptiveCrosshairUseItems();

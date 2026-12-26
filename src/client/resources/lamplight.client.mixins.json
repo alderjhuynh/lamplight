@@ -146,6 +146,7 @@
     "journeyman.LocalPlayerLogReachMixin",
     "journeyman.SlotPositionAccessor",
     "folio.DragonbladeAttackMixin",
+    "folio.WindbowUseMixin",
     "folio.EnchantmentScreenSpellwritingMixin",
     "folio.FlameStrikeAttackMixin",
     "folio.DragonbladeRenderStateMixin",

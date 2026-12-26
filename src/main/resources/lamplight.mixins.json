@@ -134,6 +134,7 @@
     "folio.ServerLevelTemporalMixin",
     "folio.WanderingTraderTradeMixin",
     "folio.WindborneTeleportMixin",
+    "folio.SlipstreamProjectileMixin",
     "hearthwright.CompassItemMixin",
     "hearthwright.PoiTypesAccessor",
     "journeyman.AnvilMenuReforgeMixin",

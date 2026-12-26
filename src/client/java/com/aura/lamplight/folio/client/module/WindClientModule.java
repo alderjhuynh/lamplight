@@ -4,5 +4,6 @@ public final class WindClientModule {
     private WindClientModule() {}
 
     public static void init() {
+        com.aura.lamplight.folio.client.wind.SlipstreamClient.init();
     }
 }

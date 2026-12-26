@@ -2172,6 +2172,8 @@
   "spell.lamplight.retribution.desc": "For 6 seconds, tally the damage you take. Then return it into the next enemy you hit.",
   "message.lamplight.retribution.stored": "Retribution: %s damage stored",
   "message.lamplight.retribution.charged": "Retribution charged: %s damage ready",
+  "spell.lamplight.slipstream": "Slipstream",
+  "spell.lamplight.slipstream.desc": "Your projectiles fly faster. With empty hands, hold use to draw a bow of wind and loose your arrows.",
   "spell.lamplight.windborne": "Windborne",
   "spell.lamplight.windborne.desc": "Take flight.",
   "spell.lamplight.bloodveil": "Bloodveil",

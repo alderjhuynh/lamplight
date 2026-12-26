@@ -250,6 +250,23 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         if ("vanilla_spear_use".equals(name)) {
             puppeteer$applyVanillaSpearUse(state, weight);
         }
+        if ("windbow_aim".equals(name)) {
+            puppeteer$applyWindbowAim(state);
+        }
+    }
+
+    /** Swings the raised arms to follow the head, both up and down and side to side. */
+    @Unique
+    private void puppeteer$applyWindbowAim(final T state) {
+        // Not faded by layer weight: how raised each arm is already scales it, and fading
+        // would drop the aim while the draw clip hands over to the release clip.
+        float pitch = (float) Math.toRadians(state.xRot);
+        float yaw = (float) Math.toRadians(state.yRot);
+        for (ModelPart arm : new ModelPart[] {rightArm, leftArm}) {
+            float forward = Math.max(0.0F, Math.min(1.0F, (float) (-arm.xRot / (Math.PI / 2.0D))));
+            arm.xRot += pitch * forward;
+            arm.yRot += yaw * forward;
+        }
     }
 
     @Unique

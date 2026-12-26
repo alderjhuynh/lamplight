@@ -24,8 +24,7 @@ public final class EntityFx {
         OUTLINE,
         WHITEOUT,
         CHAINS,
-        ASTRAL_EYE,
-        CLAWS;
+        ASTRAL_EYE;
 
         public static Kind byOrdinal(final int ordinal) {
             Kind[] all = values();

@@ -1,6 +1,6 @@
 {
-  "id": "lamplight:cast_feral_claws_hold",
-  "length_ticks": 14,
+  "id": "lamplight:cast_phantom_slash",
+  "length_ticks": 20,
   "loop": false,
   "priority": 0,
   "trigger": {
@@ -29,10 +29,38 @@
           "easing": "linear"
         },
         {
-          "time": 5,
+          "time": 3,
+          "rotation": [
+            6.0,
+            32.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            8.0,
+            38.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 10,
           "rotation": [
             14.0,
-            0.0,
+            -34.0,
             0.0
           ],
           "translation": [
@@ -45,7 +73,21 @@
         {
           "time": 14,
           "rotation": [
-            21.0,
+            12.0,
+            -38.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 20,
+          "rotation": [
+            0.0,
             0.0,
             0.0
           ],
@@ -76,10 +118,38 @@
           "easing": "linear"
         },
         {
-          "time": 5,
+          "time": 3,
           "rotation": [
-            -10.5,
             0.0,
+            -22.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            0.0,
+            -26.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 10,
+          "rotation": [
+            -4.0,
+            24.0,
             0.0
           ],
           "translation": [
@@ -92,7 +162,21 @@
         {
           "time": 14,
           "rotation": [
-            -15.75,
+            -4.0,
+            28.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 20,
+          "rotation": [
+            0.0,
             0.0,
             0.0
           ],
@@ -123,11 +207,39 @@
           "easing": "linear"
         },
         {
-          "time": 5,
+          "time": 3,
           "rotation": [
-            -62.0,
-            -36.0,
-            -4.0
+            -65.0,
+            65.0,
+            45.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -75.0,
+            78.0,
+            55.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 10,
+          "rotation": [
+            -85.0,
+            -45.0,
+            0.0
           ],
           "translation": [
             0.0,
@@ -139,9 +251,23 @@
         {
           "time": 14,
           "rotation": [
-            -70.0,
-            -44.0,
+            -72.0,
+            -56.0,
             -8.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 20,
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
           ],
           "translation": [
             0.0,
@@ -170,11 +296,39 @@
           "easing": "linear"
         },
         {
-          "time": 5,
+          "time": 3,
           "rotation": [
-            -54.0,
-            36.0,
-            4.0
+            -72.0,
+            -18.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -80.0,
+            -22.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 10,
+          "rotation": [
+            30.0,
+            0.0,
+            -35.0
           ],
           "translation": [
             0.0,
@@ -186,9 +340,23 @@
         {
           "time": 14,
           "rotation": [
-            -62.0,
-            44.0,
-            8.0
+            34.0,
+            0.0,
+            -38.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 20,
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
           ],
           "translation": [
             0.0,
@@ -217,30 +385,72 @@
           "easing": "linear"
         },
         {
-          "time": 5,
+          "time": 3,
           "rotation": [
-            -6.0,
+            16.0,
             0.0,
-            3.0
+            4.0
           ],
           "translation": [
             0.0,
-            -0.36,
-            2.9
+            0.0,
+            0.0
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            20.0,
+            0.0,
+            4.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 10,
+          "rotation": [
+            24.0,
+            0.0,
+            5.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
           ],
           "easing": "ease_out_cubic"
         },
         {
           "time": 14,
           "rotation": [
-            -10.0,
+            22.0,
             0.0,
             5.0
           ],
           "translation": [
             0.0,
-            -0.8,
-            4.3
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 20,
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
           ],
           "easing": "ease_in_out"
         }
@@ -264,62 +474,43 @@
           "easing": "linear"
         },
         {
-          "time": 5,
+          "time": 3,
           "rotation": [
-            4.0,
+            -16.0,
             0.0,
-            -3.0
+            -4.0
           ],
           "translation": [
             0.0,
-            -0.36,
-            2.9
+            0.0,
+            0.0
           ],
           "easing": "ease_out_cubic"
         },
         {
-          "time": 14,
+          "time": 8,
           "rotation": [
-            8.0,
+            -20.0,
+            0.0,
+            -4.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 10,
+          "rotation": [
+            -28.0,
             0.0,
             -5.0
           ],
           "translation": [
             0.0,
-            -0.8,
-            4.3
-          ],
-          "easing": "ease_in_out"
-        }
-      ]
-    },
-    {
-      "part": "root",
-      "keyframes": [
-        {
-          "time": 0,
-          "rotation": [
             0.0,
-            0.0,
-            0.0
-          ],
-          "translation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "easing": "linear"
-        },
-        {
-          "time": 5,
-          "rotation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "translation": [
-            0.0,
-            0.8,
             0.0
           ],
           "easing": "ease_out_cubic"
@@ -327,13 +518,27 @@
         {
           "time": 14,
           "rotation": [
+            -26.0,
+            0.0,
+            -5.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 20,
+          "rotation": [
             0.0,
             0.0,
             0.0
           ],
           "translation": [
             0.0,
-            1.5,
+            0.0,
             0.0
           ],
           "easing": "ease_in_out"

@@ -51,6 +51,7 @@ public final class WindSpells {
     public static final Spell TAILWIND = Spells.register(new Tailwind());
     public static final Spell WINDBORNE = Spells.register(new Windborne());
     public static final Spell SLIPSTREAM = Spells.register(new SlipstreamSpell());
+    public static final Spell PHANTOM_SLASH = Spells.register(new PhantomSlashSpell());
 
     public static void init() {
     }

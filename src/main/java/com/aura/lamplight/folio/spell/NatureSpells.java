@@ -25,7 +25,6 @@ public final class NatureSpells {
 
     public static final Spell BRIAR_FIELD = Spells.register(new BriarField());
     public static final Spell CONTAGION = Spells.register(new Contagion());
-    public static final Spell FERAL_CLAWS = Spells.register(new FeralClawsSpell());
 
     public static void init() {
     }

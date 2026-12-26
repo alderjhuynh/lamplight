@@ -1,7 +1,6 @@
 package com.aura.lamplight.puppeteer;
 
 import com.aura.lamplight.arcanum.server.FlowGlideHandler;
-import com.aura.lamplight.folio.server.FeralClawsHandler;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition.EventKind;
@@ -118,15 +117,9 @@ public final class PlayerAnimationTracker {
             case "land" -> playEvent(player, EventKind.LAND);
             case "attack" -> {
                 ATTACK_PARITY.put(player.getUUID(), !attackParity(player));
-                if (!FeralClawsHandler.swing(player, false)) {
-                    playEvent(player, EventKind.ATTACK);
-                }
+                playEvent(player, EventKind.ATTACK);
             }
-            case "attack_hold" -> {
-                if (!FeralClawsHandler.swing(player, true)) {
-                    playEvent(player, EventKind.ATTACK_HOLD);
-                }
-            }
+            case "attack_hold" -> playEvent(player, EventKind.ATTACK_HOLD);
             case "swap_offhand" -> {
                 playEvent(player, EventKind.SWAP, Puppeteer.id("item_switch"));
             }

@@ -116,8 +116,6 @@
     "folio.PlayerPhasePoseMixin",
     "folio.ServerPhaseMoveMixin",
     "folio.DragonbladeCritMixin",
-    "folio.FeralClawsPlayerMixin",
-    "folio.FeralClawsAttackPacketMixin",
     "folio.EffectDamageMixin",
     "folio.EnchantmentMenuSpellwritingMixin",
     "folio.FrozenCreeperMixin",

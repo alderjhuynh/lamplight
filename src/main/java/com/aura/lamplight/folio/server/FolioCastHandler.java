@@ -76,6 +76,7 @@ public final class FolioCastHandler {
                 UUID id = handler.player.getUUID();
                 cancelHold(handler.player, false);
                 CASTING.remove(id);
+                CastAnimations.end(handler.player);
                 MULTICAST.remove(id);
                 COOLDOWNS.remove(id);
                 SpellAim.clear(id);
@@ -243,6 +244,7 @@ public final class FolioCastHandler {
         CASTING.put(uuid, new Casting(spell, source, now, now + total, total, now + CHANNEL_INTERVAL, manaPaid));
         applySlow(player);
         sendCastingState(player, spell, total, total, spell.channeled());
+        CastAnimations.begin(player, spell);
     }
 
     private static void tick(final MinecraftServer server) {
@@ -310,6 +312,7 @@ public final class FolioCastHandler {
             FolioManaHandler.restore(player, manaPaid);
             startLockout(player, spell, now);
             sendCastingState(player, null, 0, 0, false);
+            CastAnimations.end(player);
             return;
         }
         CastGestures.play(player, spell);
@@ -442,6 +445,7 @@ public final class FolioCastHandler {
 
         int holdTicks = Math.max(1, spell.maxHoldTicks(spellLevel));
         sendCastingState(player, spell, holdTicks, holdTicks, false);
+        CastAnimations.begin(player, spell);
         return true;
     }
 
@@ -490,6 +494,11 @@ public final class FolioCastHandler {
             }
         }
         sendCastingState(player, null, 0, 0, false);
+        if (fizzled) {
+            CastAnimations.end(player);
+        } else {
+            CastAnimations.finish(player, holding.spell, 0);
+        }
         return !fizzled;
     }
 
@@ -500,6 +509,7 @@ public final class FolioCastHandler {
         }
         clearSlow(player);
         holding.spell.chargeCancel(player.level(), player, holding.origin);
+        CastAnimations.end(player);
         long now = player.level().getGameTime();
         int held = (int) Math.min(Integer.MAX_VALUE, now - holding.startTick);
         if (interrupted && holding.origin == CastOrigin.SPELLBOOK && !(holding.spell instanceof ChanneledSpell)) {
@@ -523,6 +533,7 @@ public final class FolioCastHandler {
             return;
         }
         clearSlow(player);
+        CastAnimations.end(player);
         sendCastingState(player, null, 0, 0, false);
         if (interrupted) {
             FolioManaHandler.restore(player, casting.manaPaid);

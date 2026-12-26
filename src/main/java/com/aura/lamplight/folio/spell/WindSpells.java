@@ -263,6 +263,7 @@ public final class WindSpells {
             dive.highestY = player.getY();
             dive.startY = player.getY();
             DIVES.put(player.getUUID(), dive);
+            PlayerAnimationTracker.hold(player, Puppeteer.id("cast_meteor_fist_hold"));
             Fx fx = Fx.on(level);
             fx.flash(player.position().add(0.0D, 1.0D, 0.0D), Fx.Palette.WIND.highlight(), 3.0F, 5);
             SpellKit.sound(level, player, SoundEvents.BREEZE_LAND, 1.0F, 0.6F);
@@ -270,12 +271,15 @@ public final class WindSpells {
             SpellKit.every(0, () -> {
                 if (DIVES.get(player.getUUID()) != dive || !player.isAlive() || player.isRemoved() || ++dive.ticks > 20 * 8) {
                     DIVES.remove(player.getUUID(), dive);
+                    PlayerAnimationTracker.release(player, Puppeteer.id("cast_meteor_fist_hold"));
                     return false;
                 }
                 dive.highestY = Math.max(dive.highestY, player.getY());
                 Vec3 v = player.getDeltaMovement();
                 if (player.onGround() || player.isInWater()) {
                     DIVES.remove(player.getUUID(), dive);
+                    PlayerAnimationTracker.release(player, Puppeteer.id("cast_meteor_fist_hold"));
+                    PlayerAnimationTracker.playOnce(player, Puppeteer.id("cast_meteor_fist_land"));
                     land(level, player, dive, spellLevel);
                     return false;
                 }

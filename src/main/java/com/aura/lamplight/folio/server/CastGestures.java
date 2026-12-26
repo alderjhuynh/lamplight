@@ -17,6 +17,7 @@ public final class CastGestures {
     }
 
     public static void play(final ServerPlayer player, final Spell spell, final int stage, final int holdTicks) {
+        CastAnimations.finish(player, spell, stage);
         ServerPlayNetworking.send(player, new CastGesturePayload(spell.id().toString(), stage, holdTicks));
     }
 }

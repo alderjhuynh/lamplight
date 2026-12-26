@@ -164,8 +164,13 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
             return;
         }
         float pitch = (float) Math.toRadians(state.xRot) * weight;
-        rightArm.xRot += pitch;
-        leftArm.xRot += pitch;
+        for (BodyPart part : definition.replaces()) {
+            ModelPart arm = part == BodyPart.RIGHT_ARM ? rightArm : part == BodyPart.LEFT_ARM ? leftArm : null;
+            if (arm != null) {
+                float forward = Math.max(0.0F, Math.min(1.0F, (float) (-arm.xRot / (Math.PI / 2.0D))));
+                arm.xRot += pitch * forward;
+            }
+        }
     }
 
     @Unique

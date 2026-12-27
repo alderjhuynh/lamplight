@@ -51,5 +51,14 @@ public class LamplightClient implements ClientModInitializer {
 		new ApostasyClient().onInitializeClient();
 		new CourierClient().onInitializeClient();
 		GodSequence.init();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.level == null || client.level.getGameTime() % 100 != 0) {
+				return;
+			}
+			String census = com.aura.lamplight.safeguard.InkTracer.census(client.level.entitiesForRendering());
+			if (census != null) {
+				com.aura.lamplight.Lamplight.LOGGER.warn("[InkTracer] CLIENT {}", census);
+			}
+		});
 	}
 }

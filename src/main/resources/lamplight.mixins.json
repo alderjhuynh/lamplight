@@ -198,6 +198,7 @@
     "panacea.VulnerabilityMixin",
     "safeguard.GlowSquidDropGateMixin",
     "safeguard.GlowSquidSpawnGateMixin",
+    "safeguard.InkTracerMixin",
     "tinkerer.CharmHurtServerMixin",
     "tinkerer.CharmSlotClickMixin",
     "tinkerer.InventoryMenuCharmSlotsMixin",

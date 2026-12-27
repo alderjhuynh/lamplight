@@ -442,6 +442,19 @@ public abstract class HeldItemsMixin {
         if (hand == InteractionHand.MAIN_HAND) {
             FpAnimsClient.updateFrameTime();
         }
+        if (hand == InteractionHand.MAIN_HAND && player == Minecraft.getInstance().player) {
+            poseStack.pushPose();
+            boolean wheel = com.aura.lamplight.folio.client.wind.GaleWheelClient
+                .poseFirstPersonArm(poseStack, player, player.getMainArm(), partialTicks);
+            if (wheel && !player.isInvisible() && !player.isScoping()) {
+                this.renderPlayerArm(poseStack, submitNodeCollector, light, equipProgress, 0.0F, player.getMainArm());
+            }
+            poseStack.popPose();
+            if (wheel) {
+                ci.cancel();
+                return;
+            }
+        }
         if (this.fpanims$castPose > 0.0F && player == Minecraft.getInstance().player) {
             if (!player.isInvisible() && !player.isScoping()) {
                 HumanoidArm arm = hand == InteractionHand.MAIN_HAND

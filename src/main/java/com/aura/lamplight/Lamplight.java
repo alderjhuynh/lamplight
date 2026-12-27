@@ -52,6 +52,7 @@ public class Lamplight implements ModInitializer {
 		new Apostasy().onInitialize();
 		new Courier().onInitialize();
 		GlowInkGuard.init();
+		com.aura.lamplight.safeguard.InkTracer.init();
 		JourneymanInit.initialize();
 		ChallengeAdvancements.init();
 

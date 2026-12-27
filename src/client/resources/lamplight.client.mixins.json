@@ -147,6 +147,7 @@
     "journeyman.SlotPositionAccessor",
     "folio.DragonbladeAttackMixin",
     "folio.WindbowUseMixin",
+    "folio.GaleWheelHeldItemMixin",
     "folio.EnchantmentScreenSpellwritingMixin",
     "folio.FlameStrikeAttackMixin",
     "folio.DragonbladeRenderStateMixin",

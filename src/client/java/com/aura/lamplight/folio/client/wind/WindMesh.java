@@ -12,10 +12,18 @@ final class WindMesh {
     private record Vertex(float x, float y, float z, float u, float v, int color) {}
 
     private final Vec3 camera;
+    private final Vec3 origin;
+    private final float density;
     private final List<Vertex> vertices = new ArrayList<>();
 
     WindMesh(final Vec3 camera) {
+        this(camera, camera, 1.0F);
+    }
+
+    WindMesh(final Vec3 camera, final Vec3 origin, final float density) {
         this.camera = camera;
+        this.origin = origin;
+        this.density = density;
     }
 
     boolean isEmpty() {
@@ -40,7 +48,7 @@ final class WindMesh {
         for (int i = 0; i < points.size(); i++) {
             Vec3 at = points.get(i);
             if (i > 0) {
-                length += (float) at.distanceTo(points.get(i - 1));
+                length += (float) at.distanceTo(points.get(i - 1)) * density;
             }
             Vec3 tangent = points.get(Math.min(i + 1, points.size() - 1)).subtract(points.get(Math.max(i - 1, 0)));
             Vec3 side = tangent.cross(camera.subtract(at));
@@ -84,7 +92,7 @@ final class WindMesh {
     }
 
     private void add(final Vec3 at, final float u, final float v, final int color) {
-        vertices.add(new Vertex((float) (at.x - camera.x), (float) (at.y - camera.y), (float) (at.z - camera.z), u, v, color));
+        vertices.add(new Vertex((float) (at.x - origin.x), (float) (at.y - origin.y), (float) (at.z - origin.z), u, v, color));
     }
 
     void emit(final PoseStack.Pose pose, final VertexConsumer consumer) {

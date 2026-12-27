@@ -442,6 +442,25 @@ public abstract class HeldItemsMixin {
         if (hand == InteractionHand.MAIN_HAND) {
             FpAnimsClient.updateFrameTime();
         }
+        if (player == Minecraft.getInstance().player
+                && com.aura.lamplight.folio.client.wind.GalefistClient.isAnimating(player.getId())) {
+            HumanoidArm fistArm = hand == InteractionHand.MAIN_HAND
+                ? player.getMainArm()
+                : player.getMainArm().getOpposite();
+            if (!player.isInvisible() && !player.isScoping()) {
+                poseStack.pushPose();
+                com.aura.lamplight.folio.client.wind.GalefistClient
+                    .poseFirstPersonArm(poseStack, player, fistArm, partialTicks);
+                this.renderPlayerArm(poseStack, submitNodeCollector, light, 0.0F, 0.0F, fistArm);
+                if (hand == InteractionHand.MAIN_HAND) {
+                    com.aura.lamplight.folio.client.wind.GalefistClient
+                        .submitFirstPersonWind(poseStack, submitNodeCollector, player, partialTicks);
+                }
+                poseStack.popPose();
+            }
+            ci.cancel();
+            return;
+        }
         if (hand == InteractionHand.MAIN_HAND && player == Minecraft.getInstance().player) {
             poseStack.pushPose();
             boolean wheel = com.aura.lamplight.folio.client.wind.GaleWheelClient

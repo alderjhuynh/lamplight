@@ -80,8 +80,6 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         leftLeg.resetPose();
         ((Model<?>) (Object) this).root().resetPose();
 
-        // Layers that take over body parts go last (fading ones first), so they blend
-        // away whatever the other layers put on those parts instead of adding to it.
         for (boolean replacing : new boolean[] {false, true}) {
             if (replacing) {
                 puppeteer$applyGhosts(layers, seen, clock, activeSet, state, true);
@@ -91,7 +89,8 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
                     continue;
                 }
                 AnimationClientState.Seen entry = seen.get(layer.animationId());
-                float weight = Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
+                float weight = puppeteer$cutsIn(layer.animationId()) ? 1.0F
+                    : Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
                 if (weight > 0.0F) {
                     puppeteer$applyLayer(layer, weight, AnimationClientState.phaseOf(activeSet, layer.animationId()));
                     puppeteer$aimArms(layer.animationId(), state, weight);
@@ -134,7 +133,8 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
             for (AnimationClientState.Layer layer : layers) {
                 present |= layer.animationId().equals(ghost.getKey());
             }
-            if (present || puppeteer$replaces(ghost.getKey()) != replacing) {
+            if (present || puppeteer$replaces(ghost.getKey()) != replacing
+                || puppeteer$cutOff(ghost.getKey(), layers)) {
                 continue;
             }
             float since = clock - ghost.getValue().lastPresent();
@@ -151,12 +151,22 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
     }
 
     @Unique
+    private static boolean puppeteer$cutsIn(final Identifier id) {
+        return id.getPath().startsWith("cast_galefist_release");
+    }
+
+    @Unique
+    private static boolean puppeteer$cutOff(final Identifier ghost, final List<AnimationClientState.Layer> layers) {
+        return ghost.getPath().startsWith("cast_galefist_hold")
+            && layers.stream().anyMatch(layer -> puppeteer$cutsIn(layer.animationId()));
+    }
+
+    @Unique
     private static boolean puppeteer$replaces(final Identifier id) {
         AnimationDefinition definition = AnimationDefinitions.byId(id);
         return definition != null && !definition.replaces().isEmpty();
     }
 
-    /** Tilts both arms with the view pitch so the hands stay pointed where the player looks. */
     @Unique
     private void puppeteer$aimArms(final Identifier id, final T state, final float weight) {
         AnimationDefinition definition = AnimationDefinitions.byId(id);
@@ -255,11 +265,8 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         }
     }
 
-    /** Swings the raised arms to follow the head, both up and down and side to side. */
     @Unique
     private void puppeteer$applyWindbowAim(final T state) {
-        // Not faded by layer weight: how raised each arm is already scales it, and fading
-        // would drop the aim while the draw clip hands over to the release clip.
         float pitch = (float) Math.toRadians(state.xRot);
         float yaw = (float) Math.toRadians(state.yRot);
         for (ModelPart arm : new ModelPart[] {rightArm, leftArm}) {

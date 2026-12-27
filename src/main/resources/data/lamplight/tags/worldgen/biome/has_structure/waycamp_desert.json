@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:is_desert",
+    "#minecraft:is_badlands"
+  ]
+}

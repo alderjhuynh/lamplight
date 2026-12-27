@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "lamplight:waycamp_temperate",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waycamp_snowy",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waycamp_desert",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 9,
+    "salt": 1873365021
+  }
+}

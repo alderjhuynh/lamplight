@@ -109,6 +109,7 @@
     "cairn.CreeperAccessor",
     "cairn.LivingEntityBandMixin",
     "cairn.SkeletonLeadMixin",
+    "cairn.StructureVoidShapeMixin",
     "cairn.ZombieLungeMixin",
     "folio.AbstractVillagerTradeInvoker",
     "folio.BloodveilStealthMixin",

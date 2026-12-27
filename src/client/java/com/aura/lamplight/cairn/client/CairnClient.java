@@ -9,5 +9,6 @@ public class CairnClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		CairnConfig.get();
 		ClientTickEvents.START_CLIENT_TICK.register(client -> BandParticles.resetBudget());
+		ClientTickEvents.END_CLIENT_TICK.register(StructureVoidOverlay::tick);
 	}
 }

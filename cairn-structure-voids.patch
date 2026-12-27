@@ -1,0 +1,213 @@
+diff -ruN a/src/client/java/com/aura/lamplight/cairn/client/CairnClient.java b/src/client/java/com/aura/lamplight/cairn/client/CairnClient.java
+--- a/src/client/java/com/aura/lamplight/cairn/client/CairnClient.java	2026-12-23 07:23:15.000000000 +0000
++++ b/src/client/java/com/aura/lamplight/cairn/client/CairnClient.java	2026-12-27 15:01:16.608854554 +0000
+@@ -9,5 +9,6 @@
+ 	public void onInitializeClient() {
+ 		CairnConfig.get();
+ 		ClientTickEvents.START_CLIENT_TICK.register(client -> BandParticles.resetBudget());
++		ClientTickEvents.END_CLIENT_TICK.register(StructureVoidOverlay::tick);
+ 	}
+ }
+\ No newline at end of file
+diff -ruN a/src/client/java/com/aura/lamplight/cairn/client/StructureVoidOverlay.java b/src/client/java/com/aura/lamplight/cairn/client/StructureVoidOverlay.java
+--- a/src/client/java/com/aura/lamplight/cairn/client/StructureVoidOverlay.java	1970-01-01 00:00:00.000000000 +0000
++++ b/src/client/java/com/aura/lamplight/cairn/client/StructureVoidOverlay.java	2026-12-27 15:01:16.561277740 +0000
+@@ -0,0 +1,122 @@
++package com.aura.lamplight.cairn.client;
++
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.SectionPos;
++import net.minecraft.gizmos.GizmoStyle;
++import net.minecraft.gizmos.Gizmos;
++import net.minecraft.util.ARGB;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.chunk.LevelChunk;
++import net.minecraft.world.level.chunk.LevelChunkSection;
++import net.minecraft.world.level.chunk.status.ChunkStatus;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.shapes.CollisionContext;
++import net.minecraft.world.phys.shapes.VoxelShape;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
++/** Outlines every nearby structure void for creative players, using the same shape the crosshair targets. */
++public final class StructureVoidOverlay {
++	private static final int RADIUS = 64;
++	private static final int MAX_BOXES = 8192;
++	private static final int SCAN_INTERVAL_TICKS = 4;
++	private static final GizmoStyle STYLE = GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 1.0F, 0.75F, 0.75F));
++
++	private static List<BlockPos> voids = List.of();
++	private static ClientLevel scannedLevel;
++	private static int ticksUntilScan;
++
++	private StructureVoidOverlay() {
++	}
++
++	public static void tick(Minecraft client) {
++		LocalPlayer player = client.player;
++		ClientLevel level = client.level;
++		if (player == null || level == null || !player.isCreative()) {
++			voids = List.of();
++			scannedLevel = null;
++			ticksUntilScan = 0;
++			return;
++		}
++		if (level != scannedLevel || --ticksUntilScan <= 0) {
++			voids = scan(level, player.blockPosition());
++			scannedLevel = level;
++			ticksUntilScan = SCAN_INTERVAL_TICKS;
++		}
++	}
++
++	public static void emitGizmos() {
++		Minecraft client = Minecraft.getInstance();
++		LocalPlayer player = client.player;
++		ClientLevel level = client.level;
++		if (player == null || level == null || level != scannedLevel || !player.isCreative()) {
++			return;
++		}
++		CollisionContext context = CollisionContext.of(player);
++		// Every void shares one shape, so it is resolved once per frame.
++		VoxelShape shape = null;
++		for (BlockPos pos : voids) {
++			BlockState state = level.getBlockState(pos);
++			if (!state.is(Blocks.STRUCTURE_VOID)) {
++				continue; // broken or replaced since the last scan
++			}
++			if (shape == null) {
++				shape = state.getShape(level, pos, context);
++			}
++			AABB box = shape.bounds().move(pos);
++			// Nudge full boxes outward so their edges do not z-fight with neighbouring blocks.
++			Gizmos.cuboid(player.isHolding(Items.STRUCTURE_VOID) ? box.inflate(0.002) : box, STYLE);
++		}
++	}
++
++	private static List<BlockPos> scan(ClientLevel level, BlockPos center) {
++		List<BlockPos> found = new ArrayList<>();
++		int radiusSq = RADIUS * RADIUS;
++		int minSectionY = Math.max(level.getMinSectionY(), SectionPos.blockToSectionCoord(center.getY() - RADIUS));
++		int maxSectionY = Math.min(level.getMaxSectionY(), SectionPos.blockToSectionCoord(center.getY() + RADIUS));
++
++		for (int cx = SectionPos.blockToSectionCoord(center.getX() - RADIUS); cx <= SectionPos.blockToSectionCoord(center.getX() + RADIUS); cx++) {
++			for (int cz = SectionPos.blockToSectionCoord(center.getZ() - RADIUS); cz <= SectionPos.blockToSectionCoord(center.getZ() + RADIUS); cz++) {
++				LevelChunk chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
++				if (chunk == null) {
++					continue;
++				}
++				for (int sy = minSectionY; sy <= maxSectionY; sy++) {
++					LevelChunkSection section = chunk.getSection(level.getSectionIndexFromSectionY(sy));
++					if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(Blocks.STRUCTURE_VOID))) {
++						continue;
++					}
++					for (int x = 0; x < 16; x++) {
++						for (int y = 0; y < 16; y++) {
++							for (int z = 0; z < 16; z++) {
++								if (!section.getBlockState(x, y, z).is(Blocks.STRUCTURE_VOID)) {
++									continue;
++								}
++								BlockPos pos = new BlockPos(
++									SectionPos.sectionToBlockCoord(cx, x),
++									SectionPos.sectionToBlockCoord(sy, y),
++									SectionPos.sectionToBlockCoord(cz, z));
++								if (pos.distSqr(center) <= radiusSq) {
++									found.add(pos);
++								}
++							}
++						}
++					}
++				}
++			}
++		}
++
++		if (found.size() > MAX_BOXES) {
++			found.sort(Comparator.comparingDouble(pos -> pos.distSqr(center)));
++			return List.copyOf(found.subList(0, MAX_BOXES));
++		}
++		return found;
++	}
++}
+diff -ruN a/src/client/java/com/aura/lamplight/client/mixin/cairn/LevelExtractorVoidMixin.java b/src/client/java/com/aura/lamplight/client/mixin/cairn/LevelExtractorVoidMixin.java
+--- a/src/client/java/com/aura/lamplight/client/mixin/cairn/LevelExtractorVoidMixin.java	1970-01-01 00:00:00.000000000 +0000
++++ b/src/client/java/com/aura/lamplight/client/mixin/cairn/LevelExtractorVoidMixin.java	2026-12-27 15:01:16.559412527 +0000
+@@ -0,0 +1,16 @@
++package com.aura.lamplight.client.mixin.cairn;
++
++import com.aura.lamplight.cairn.client.StructureVoidOverlay;
++import net.minecraft.client.renderer.extract.LevelExtractor;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++@Mixin(LevelExtractor.class)
++public abstract class LevelExtractorVoidMixin {
++	@Inject(method = "extractGizmos", at = @At("HEAD"))
++	private void lamplight$drawStructureVoids(CallbackInfo ci) {
++		StructureVoidOverlay.emitGizmos();
++	}
++}
+diff -ruN a/src/client/resources/lamplight.client.mixins.json b/src/client/resources/lamplight.client.mixins.json
+--- a/src/client/resources/lamplight.client.mixins.json	2026-12-27 08:08:46.000000000 +0000
++++ b/src/client/resources/lamplight.client.mixins.json	2026-12-27 15:01:16.609269122 +0000
+@@ -11,6 +11,7 @@
+     "almanac.FoliageColorMixin",
+     "almanac.GrassColorMixin",
+     "cairn.LivingEntityRendererBandMixin",
++    "cairn.LevelExtractorVoidMixin",
+     "cairn.MobBandParticleMixin",
+     "apostasy.NullDarknessGameMixin",
+     "apostasy.GodSkyRendererMixin",
+diff -ruN a/src/main/java/com/aura/lamplight/mixin/cairn/StructureVoidShapeMixin.java b/src/main/java/com/aura/lamplight/mixin/cairn/StructureVoidShapeMixin.java
+--- a/src/main/java/com/aura/lamplight/mixin/cairn/StructureVoidShapeMixin.java	1970-01-01 00:00:00.000000000 +0000
++++ b/src/main/java/com/aura/lamplight/mixin/cairn/StructureVoidShapeMixin.java	2026-12-27 15:01:16.557610707 +0000
+@@ -0,0 +1,30 @@
++package com.aura.lamplight.mixin.cairn;
++
++import net.minecraft.core.BlockPos;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.BlockGetter;
++import net.minecraft.world.level.block.StructureVoidBlock;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.phys.shapes.CollisionContext;
++import net.minecraft.world.phys.shapes.EntityCollisionContext;
++import net.minecraft.world.phys.shapes.Shapes;
++import net.minecraft.world.phys.shapes.VoxelShape;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++@Mixin(StructureVoidBlock.class)
++public abstract class StructureVoidShapeMixin {
++	@Inject(method = "getShape", at = @At("HEAD"), cancellable = true)
++	private void lamplight$fullHitboxWhileHoldingVoid(BlockState state, BlockGetter level, BlockPos pos,
++			CollisionContext context, CallbackInfoReturnable<VoxelShape> cir) {
++		if (context instanceof EntityCollisionContext entityContext
++				&& entityContext.getEntity() instanceof Player player
++				&& player.isCreative()
++				&& player.isHolding(Items.STRUCTURE_VOID)) {
++			cir.setReturnValue(Shapes.block());
++		}
++	}
++}
+diff -ruN a/src/main/resources/lamplight.mixins.json b/src/main/resources/lamplight.mixins.json
+--- a/src/main/resources/lamplight.mixins.json	2026-12-27 08:22:56.000000000 +0000
++++ b/src/main/resources/lamplight.mixins.json	2026-12-27 15:01:16.609096695 +0000
+@@ -109,6 +109,7 @@
+     "cairn.CreeperAccessor",
+     "cairn.LivingEntityBandMixin",
+     "cairn.SkeletonLeadMixin",
++    "cairn.StructureVoidShapeMixin",
+     "cairn.ZombieLungeMixin",
+     "folio.AbstractVillagerTradeInvoker",
+     "folio.BloodveilStealthMixin",

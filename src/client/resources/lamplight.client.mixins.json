@@ -11,6 +11,7 @@
     "almanac.FoliageColorMixin",
     "almanac.GrassColorMixin",
     "cairn.LivingEntityRendererBandMixin",
+    "cairn.LevelExtractorVoidMixin",
     "cairn.MobBandParticleMixin",
     "apostasy.NullDarknessGameMixin",
     "apostasy.GodSkyRendererMixin",

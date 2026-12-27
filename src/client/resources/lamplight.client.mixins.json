@@ -3,6 +3,7 @@
   "package": "com.aura.lamplight.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "safeguard.ClientInkTracerMixin",
     "almanac.BiomeColorOverrideMixin",
     "almanac.BlockColorsMixin",
     "almanac.ClientLevelFoliageMixin",

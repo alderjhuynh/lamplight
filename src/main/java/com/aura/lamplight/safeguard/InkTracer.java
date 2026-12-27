@@ -3,17 +3,18 @@ package com.aura.lamplight.safeguard;
 import com.aura.lamplight.Lamplight;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ChunkPos;
 
-// temp diagnostic for the FUCKING THOUSANDS OF GLOW INK SACS THAT CAUSE THE ONLY SOURCE OF LAG IN THE GAME
 public final class InkTracer {
-	private static final Map<String, Integer> ORIGINS = new HashMap<>();
-	private static int added;
+	private static final int FIRST_REPORT = 500;
+	private static final int REPORT_EVERY = 1000;
+	private static final Map<String, Integer> ADDED = new ConcurrentHashMap<>();
 
 	private InkTracer() {
 	}
@@ -32,48 +33,44 @@ public final class InkTracer {
 		});
 	}
 
-	public static void onAdded(Object entity, boolean loaded) {
-		if (!(entity instanceof ItemEntity item) || !item.getItem().is(Items.GLOW_INK_SAC)) {
+	private static String key(Entity entity) {
+		if (entity instanceof ItemEntity item && !item.getItem().isEmpty()) {
+			return "item:" + BuiltInRegistries.ITEM.getKey(item.getItem().getItem());
+		}
+		return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+	}
+
+	public static void onAdded(String side, Object added) {
+		if (!(added instanceof Entity entity)) {
 			return;
 		}
-		added++;
+		String key = key(entity);
+		int count = ADDED.merge(side + " " + key, 1, Integer::sum);
+		if (count != FIRST_REPORT && count % REPORT_EVERY != 0) {
+			return;
+		}
 		StringBuilder trace = new StringBuilder();
 		for (StackTraceElement frame : new Throwable().getStackTrace()) {
 			trace.append("\n    at ").append(frame);
 		}
-		String origin = (loaded ? "LOADED FROM SAVE" : "NEWLY ADDED") + trace;
-		int fromHere = ORIGINS.merge(origin, 1, Integer::sum);
-		if (fromHere == 1) {
-			Lamplight.LOGGER.warn("[InkTracer] new origin, sac #{} pos={} count={} age={} components={} {}",
-				added, item.blockPosition().toShortString(), item.getItem().getCount(), item.getAge(),
-				item.getItem().getComponentsPatch(), origin);
-		}
-		if (added % 100 == 0) {
-			Lamplight.LOGGER.warn("[InkTracer] {} sac entities added so far; latest pos={}; this origin={} : {}",
-				added, item.blockPosition().toShortString(), fromHere, origin);
-		}
+		Lamplight.LOGGER.warn("[InkTracer] {} add #{} of {} pos={}{}",
+			side, count, key, entity.blockPosition().toShortString(), trace);
 	}
 
 	public static String census(Iterable<? extends Entity> entities) {
 		int total = 0;
-		int items = 0;
-		int sacs = 0;
-		Map<ChunkPos, Integer> perChunk = new HashMap<>();
+		Map<String, Integer> types = new HashMap<>();
 		for (Entity entity : entities) {
 			total++;
-			if (entity instanceof ItemEntity item) {
-				items++;
-				if (item.getItem().is(Items.GLOW_INK_SAC)) {
-					sacs++;
-					perChunk.merge(item.chunkPosition(), 1, Integer::sum);
-				}
-			}
+			types.merge(key(entity), 1, Integer::sum);
 		}
-		if (sacs == 0 && total < 1000) {
+		if (total < 1000) {
 			return null;
 		}
-		int worst = perChunk.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-		return "entities=" + total + " items=" + items + " glowSacEntities=" + sacs
-			+ " sacChunks=" + perChunk.size() + " maxSacsInOneChunk=" + worst;
+		return "entities=" + total + " top: " + types.entrySet().stream()
+			.sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+			.limit(8)
+			.map(e -> e.getKey() + "=" + e.getValue())
+			.collect(Collectors.joining(", "));
 	}
 }

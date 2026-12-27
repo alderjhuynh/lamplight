@@ -13,7 +13,7 @@ public abstract class InkTracerMixin {
 	@Inject(method = "addEntity", at = @At("RETURN"))
 	private void safeguard$traceInk(EntityAccess entity, boolean loaded, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ()) {
-			InkTracer.onAdded(entity, loaded);
+			InkTracer.onAdded(loaded ? "SERVER(loaded)" : "SERVER(new)", entity);
 		}
 	}
 }

@@ -12,9 +12,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 
 public final class InkTracer {
-	private static final int FIRST_REPORT = 500;
-	private static final int REPORT_EVERY = 1000;
-	private static final Map<String, Integer> ADDED = new ConcurrentHashMap<>();
+	private static final int LIVE_LIMIT = 1000;
+	private static final int BURST_LIMIT = 500;
+	private static final long BURST_WINDOW_NANOS = 10_000_000_000L;
+	private static final Map<String, Burst> BURSTS = new ConcurrentHashMap<>();
+
+	private static final class Burst {
+		long start = System.nanoTime();
+		int count;
+	}
 
 	private InkTracer() {
 	}
@@ -45,16 +51,21 @@ public final class InkTracer {
 			return;
 		}
 		String key = key(entity);
-		int count = ADDED.merge(side + " " + key, 1, Integer::sum);
-		if (count != FIRST_REPORT && count % REPORT_EVERY != 0) {
+		Burst burst = BURSTS.computeIfAbsent(side + " " + key, k -> new Burst());
+		long now = System.nanoTime();
+		if (now - burst.start > BURST_WINDOW_NANOS) {
+			burst.start = now;
+			burst.count = 0;
+		}
+		if (++burst.count != BURST_LIMIT) {
 			return;
 		}
 		StringBuilder trace = new StringBuilder();
 		for (StackTraceElement frame : new Throwable().getStackTrace()) {
 			trace.append("\n    at ").append(frame);
 		}
-		Lamplight.LOGGER.warn("[InkTracer] {} add #{} of {} pos={}{}",
-			side, count, key, entity.blockPosition().toShortString(), trace);
+		Lamplight.LOGGER.warn("[InkTracer] {} {} of {} added within 10s, pos={}{}",
+			side, BURST_LIMIT, key, entity.blockPosition().toShortString(), trace);
 	}
 
 	public static String census(Iterable<? extends Entity> entities) {
@@ -64,7 +75,7 @@ public final class InkTracer {
 			total++;
 			types.merge(key(entity), 1, Integer::sum);
 		}
-		if (total < 1000) {
+		if (types.values().stream().noneMatch(count -> count >= LIVE_LIMIT)) {
 			return null;
 		}
 		return "entities=" + total + " top: " + types.entrySet().stream()

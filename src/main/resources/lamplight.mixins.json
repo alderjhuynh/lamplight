@@ -199,6 +199,7 @@
     "safeguard.GlowSquidDropGateMixin",
     "safeguard.GlowSquidSpawnGateMixin",
     "safeguard.InkTracerMixin",
+    "safeguard.FallingBlockGuardMixin",
     "tinkerer.CharmHurtServerMixin",
     "tinkerer.CharmSlotClickMixin",
     "tinkerer.InventoryMenuCharmSlotsMixin",

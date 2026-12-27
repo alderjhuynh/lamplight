@@ -71,6 +71,10 @@ public final class WindSpells {
         return true;
     }
 
+    static void graceFall(final ServerPlayer player, final int ticks) {
+        FALL_GRACE.merge(player.getUUID(), player.level().getGameTime() + ticks, Math::max);
+    }
+
     private static final Map<UUID, Dive> DIVES = new HashMap<>();
     private static final Set<UUID> NO_FALL = new HashSet<>();
     private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();

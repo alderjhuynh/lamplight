@@ -1,6 +1,7 @@
 package com.aura.lamplight.folio.client.wind.phantom;
 
 import com.aura.lamplight.folio.PhantomSlashPayload;
+import com.aura.lamplight.folio.spell.PhantomPath;
 import com.aura.lamplight.folio.spell.PhantomTimeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -21,6 +22,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -36,10 +38,16 @@ public final class PhantomSlashClient {
         final boolean slim;
         final PhantomRig.Layers layers;
         int lastBeat = -1;
+        Vec3 to;
+        Vec3 lastTo;
+        float yaw;
 
         Phantom(final PhantomSlashPayload p, final long start, final AbstractClientPlayer caster) {
             this.p = p;
             this.start = start;
+            this.to = p.to();
+            this.lastTo = p.to();
+            this.yaw = p.yaw();
             PlayerSkin look = caster.getSkin();
             this.skin = look.body().texturePath();
             this.slim = look.model() == PlayerModelType.SLIM;
@@ -53,7 +61,20 @@ public final class PhantomSlashClient {
         }
 
         Vec3 feet(final float age) {
-            return p.from().lerp(p.to(), PhantomRig.travelAt(age));
+            return p.from().lerp(end(), PhantomRig.travelAt(age));
+        }
+
+        Vec3 end() {
+            return lastTo.lerp(to, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        }
+
+        void track(final ClientLevel level, final AbstractClientPlayer mover) {
+            lastTo = to;
+            Entity target = level.getEntity(p.targetId());
+            if (target != null && target.isAlive() && target.position().distanceToSqr(p.from()) <= 400.0D) {
+                to = PhantomPath.destination(level, mover, p.from(), target);
+                yaw = PhantomPath.yaw(to, target.position(), yaw);
+            }
         }
     }
 
@@ -65,7 +86,8 @@ public final class PhantomSlashClient {
             context.client().execute(() -> {
                 ClientLevel level = context.client().level;
                 if (level != null && level.getEntity(payload.casterId()) instanceof AbstractClientPlayer caster) {
-                    ACTIVE.add(new Phantom(payload, level.getGameTime(), caster));
+                    long start = level.getGameTime() - (payload.followUp() ? PhantomTimeline.STRIKE : 0);
+                    ACTIVE.add(new Phantom(payload, start, caster));
                 }
             }));
         ClientTickEvents.END_CLIENT_TICK.register(PhantomSlashClient::tick);
@@ -90,6 +112,11 @@ public final class PhantomSlashClient {
                 it.remove();
             } else if (age != phantom.lastBeat) {
                 phantom.lastBeat = age;
+                if (age <= PhantomTimeline.STRIKE && level.getEntity(phantom.p.casterId()) instanceof AbstractClientPlayer mover) {
+                    phantom.track(level, mover);
+                } else {
+                    phantom.lastTo = phantom.to;
+                }
                 particles(level, phantom, age);
             }
         }
@@ -97,8 +124,8 @@ public final class PhantomSlashClient {
 
     private static void particles(final ClientLevel level, final Phantom phantom, final int age) {
         Vec3 from = phantom.p.from();
-        Vec3 to = phantom.p.to();
-        double yaw = Math.toRadians(phantom.p.yaw());
+        Vec3 to = phantom.to;
+        double yaw = Math.toRadians(phantom.yaw);
         Vec3 forward = new Vec3(-Math.sin(yaw), 0.0D, Math.cos(yaw));
         Vec3 right = new Vec3(-Math.cos(yaw), 0.0D, -Math.sin(yaw));
 
@@ -126,7 +153,7 @@ public final class PhantomSlashClient {
                 level.addParticle(ParticleTypes.CLOUD, at.x, at.y + 0.1D, at.z, -forward.x * 0.04D, 0.01D, -forward.z * 0.04D);
             }
         }
-        if (age == PhantomTimeline.STRIKE) {
+        if (age == PhantomTimeline.STRIKE && !phantom.p.followUp()) {
             double side = phantom.p.leftHanded() ? -1.0D : 1.0D;
             for (int i = 0; i <= 10; i++) {
                 double a = Math.toRadians(110.0D - i * 22.0D);
@@ -137,7 +164,7 @@ public final class PhantomSlashClient {
                 level.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, v.x, 0.0D, v.z);
             }
         }
-        if (age > PhantomTimeline.FADE && age < PhantomTimeline.END - 2) {
+        if (!phantom.p.followUp() && age > PhantomTimeline.FADE && age < PhantomTimeline.END - 2) {
             for (int i = 0; i < 3; i++) {
                 double x = to.x + (level.getRandom().nextDouble() - 0.5D) * 0.7D;
                 double z = to.z + (level.getRandom().nextDouble() - 0.5D) * 0.7D;
@@ -167,39 +194,45 @@ public final class PhantomSlashClient {
             if (age < 0.0F || age > PhantomTimeline.END) {
                 continue;
             }
-            float yaw = ph.p.yaw();
+            float yaw = ph.yaw;
             boolean left = ph.p.leftHanded();
             PhantomRig.Pose stance = PhantomRig.poseAt(age);
             float dissolve = PhantomRig.dissolveAt(age);
             Vec3 feet = ph.feet(age);
 
-            submit(collector, pose, camera, feet, 1, PhantomRenderTypes.figure(ph.skin),
-                sink -> PhantomRig.figure(sink, stance, yaw, ph.slim, left, ph.layers, dissolve, 0.0F));
-            submit(collector, pose, camera, feet, 1, PhantomRenderTypes.BLADE,
-                sink -> PhantomRig.blade(sink, stance, yaw, ph.slim, left, dissolve * 0.9F));
-            submit(collector, pose, camera, feet, 2, PhantomRenderTypes.SHELL,
-                sink -> PhantomRig.figure(sink, stance, yaw, ph.slim, left, ph.layers, dissolve, 1.1F));
+            if (!ph.p.followUp()) {
+                submit(collector, pose, camera, feet, 1, PhantomRenderTypes.figure(ph.skin),
+                    sink -> PhantomRig.figure(sink, stance, yaw, ph.slim, left, ph.layers, dissolve, 0.0F));
+                submit(collector, pose, camera, feet, 1, PhantomRenderTypes.BLADE,
+                    sink -> PhantomRig.blade(sink, stance, yaw, ph.slim, left, dissolve * 0.9F));
+                submit(collector, pose, camera, feet, 2, PhantomRenderTypes.SHELL,
+                    sink -> PhantomRig.figure(sink, stance, yaw, ph.slim, left, ph.layers, dissolve, 1.1F));
 
-            if (age > PhantomTimeline.FORMED && age < PhantomTimeline.STRIKE + 1) {
-                for (int echo = 1; echo <= 2; echo++) {
-                    float past = age - echo * 1.1F;
-                    Vec3 behind = ph.feet(past);
-                    if (behind.distanceToSqr(feet) < 0.2D || behind.add(0.0D, 1.2D, 0.0D).distanceToSqr(camera.pos) < 6.25D) {
-                        continue;
+                if (age > PhantomTimeline.FORMED && age < PhantomTimeline.STRIKE + 1) {
+                    for (int echo = 1; echo <= 2; echo++) {
+                        float past = age - echo * 1.1F;
+                        Vec3 behind = ph.feet(past);
+                        if (behind.distanceToSqr(feet) < 0.2D || behind.add(0.0D, 1.2D, 0.0D).distanceToSqr(camera.pos) < 6.25D) {
+                            continue;
+                        }
+                        PhantomRig.Pose then = PhantomRig.poseAt(past);
+                        float thin = echo == 1 ? 0.30F : 0.50F;
+                        submit(collector, pose, camera, behind, 1, PhantomRenderTypes.figure(ph.skin),
+                            sink -> PhantomRig.figure(sink, then, yaw, ph.slim, left, ph.layers, thin, 0.0F));
                     }
-                    PhantomRig.Pose then = PhantomRig.poseAt(past);
-                    float thin = echo == 1 ? 0.30F : 0.50F;
-                    submit(collector, pose, camera, behind, 1, PhantomRenderTypes.figure(ph.skin),
-                        sink -> PhantomRig.figure(sink, then, yaw, ph.slim, left, ph.layers, thin, 0.0F));
                 }
             }
 
             float cut = age - PhantomTimeline.STRIKE;
-            if (cut >= 0.0F && cut < 9.0F) {
+            // The follow-up's cuts are steeper and linger, so the second lands across the first as an X.
+            boolean cross = ph.p.followUp();
+            if (cut >= 0.0F && cut < (cross ? 11.0F : 9.0F)) {
                 float reveal = Math.min(1.0F, ((int) (cut * 2.0F) + 1) / 3.0F);
-                float torn = Math.max(0.0F, Math.min(1.0F, (cut - 3.0F) / 6.0F));
-                submit(collector, pose, camera, ph.p.to(), 2, PhantomRenderTypes.SLASH,
-                    sink -> PhantomRig.slash(sink, yaw, left, reveal, torn));
+                float torn = Math.max(0.0F, Math.min(1.0F, (cut - (cross ? 5.0F : 3.0F)) / 6.0F));
+                float roll = cross ? 45.0F : 27.0F;
+                float height = cross ? 1.15F : 0.95F;
+                submit(collector, pose, camera, ph.end(), 2, PhantomRenderTypes.SLASH,
+                    sink -> PhantomRig.slash(sink, yaw, left, roll, height, reveal, torn));
             }
         }
     }

@@ -308,15 +308,20 @@ final class PhantomRig {
 
     static void slash(final Sink sink, final float yaw, final boolean leftHanded,
                       final float reveal, final float dissolve) {
+        slash(sink, yaw, leftHanded, 27.0F, 0.95F, reveal, dissolve);
+    }
+
+    static void slash(final Sink sink, final float yaw, final boolean leftHanded, final float roll,
+                      final float height, final float reveal, final float dissolve) {
         float mirror = leftHanded ? -1.0F : 1.0F;
         float fx = -sin(yaw), fz = cos(yaw);
         float rx = -cos(yaw), rz = -sin(yaw);
-        float tiltC = cos(27.0F), tiltS = sin(27.0F) * mirror;
+        float tiltC = cos(roll), tiltS = sin(roll) * mirror;
         float[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
         for (float[] c : corners) {
             float a = c[0] * SLASH_HALF, b = c[1] * SLASH_HALF;
             float x = rx * a * tiltC + fx * b;
-            float y = 0.95F + a * tiltS + b * 0.36F;
+            float y = height + a * tiltS + b * 0.36F;
             float z = rz * a * tiltC + fz * b;
             sink.vertex(x, y, z, a * mirror, b, 0, 0, 0, 1.0F, dissolve, reveal);
         }

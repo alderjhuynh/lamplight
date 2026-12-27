@@ -42,9 +42,11 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import com.aura.lamplight.apostasy.NullDimension;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @SuppressWarnings ("all")
 public final class FolioCastHandler {
@@ -58,6 +60,9 @@ public final class FolioCastHandler {
     private static final Map<UUID, Holding> HOLDING = new HashMap<>();
     private static final Map<UUID, MultiCasting> MULTICAST = new HashMap<>();
     private static final Map<UUID, Map<Identifier, Cooldown>> COOLDOWNS = new HashMap<>();
+
+    private static final Map<UUID, Map<Identifier, FollowUp>> FOLLOW_UPS = new HashMap<>();
+    private static boolean bookCast;
 
     private static @Nullable UUID castScope;
     private static boolean castFizzled;
@@ -79,6 +84,7 @@ public final class FolioCastHandler {
                 CastAnimations.end(handler.player);
                 MULTICAST.remove(id);
                 COOLDOWNS.remove(id);
+                FOLLOW_UPS.remove(id);
                 SpellAim.clear(id);
             });
 
@@ -162,6 +168,22 @@ public final class FolioCastHandler {
         }
 
         long now = player.level().getGameTime();
+        FollowUp follow = followUp(uuid, spell.id());
+        if (follow != null) {
+            if (now < follow.expiryTick && player.level().dimension() == follow.dimension) {
+                // A null action means the first hit hasn't landed yet. The follow-up itself is free.
+                if (follow.action != null) {
+                    SpellbookItem.setSelected(book, index);
+                    equipped.sync(player);
+                    if (follow.action.test(player)) {
+                        endFollowUp(player, follow);
+                    }
+                }
+                return;
+            }
+            endFollowUp(player, follow);
+        }
+
         MultiCasting activeMulti = MULTICAST.get(uuid);
         if (activeMulti != null) {
             if (now >= activeMulti.expiryTick
@@ -250,6 +272,7 @@ public final class FolioCastHandler {
     private static void tick(final MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID uuid = player.getUUID();
+            tickFollowUps(player);
 
             Holding holding = HOLDING.get(uuid);
             if (holding != null) {
@@ -307,7 +330,13 @@ public final class FolioCastHandler {
         CASTING.remove(player.getUUID());
         clearSlow(player);
 
-        boolean fizzled = guarded(player, () -> spell.cast(player.level(), player, source));
+        bookCast = true;
+        boolean fizzled;
+        try {
+            fizzled = guarded(player, () -> spell.cast(player.level(), player, source));
+        } finally {
+            bookCast = false;
+        }
         if (fizzled) {
             FolioManaHandler.restore(player, manaPaid);
             startLockout(player, spell, now);
@@ -317,8 +346,57 @@ public final class FolioCastHandler {
         }
         CastGestures.play(player, spell);
 
-        startCooldown(player, spell, spell.levelOf(source), now);
+        if (followUp(player.getUUID(), spell.id()) == null) {
+            startCooldown(player, spell, spell.levelOf(source), now);
+        }
         sendCastingState(player, null, 0, 0, false);
+    }
+
+    public static @Nullable FollowUp holdFollowUp(final ServerPlayer player, final Spell spell, final int level,
+                                                  final int pendingTicks) {
+        if (!bookCast || !player.getUUID().equals(castScope)) {
+            return null;
+        }
+        FollowUp follow = new FollowUp(spell, player.level().dimension(), level);
+        follow.expiryTick = player.level().getGameTime() + pendingTicks;
+        FOLLOW_UPS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>()).put(spell.id(), follow);
+        return follow;
+    }
+
+    public static void openFollowUp(final ServerPlayer player, final FollowUp follow, final int windowTicks,
+                                    final Predicate<ServerPlayer> action) {
+        if (followUp(player.getUUID(), follow.spell.id()) != follow) {
+            return;
+        }
+        follow.action = action;
+        follow.windowTicks = windowTicks;
+        follow.expiryTick = player.level().getGameTime() + windowTicks;
+    }
+
+    /** Closes a follow-up and starts the spell's cooldown. */
+    public static void endFollowUp(final ServerPlayer player, final FollowUp follow) {
+        Map<Identifier, FollowUp> open = FOLLOW_UPS.get(player.getUUID());
+        if (open != null && open.remove(follow.spell.id(), follow)) {
+            startCooldown(player, follow.spell, follow.level, player.level().getGameTime());
+        }
+    }
+
+    private static @Nullable FollowUp followUp(final UUID uuid, final Identifier spellId) {
+        Map<Identifier, FollowUp> open = FOLLOW_UPS.get(uuid);
+        return open == null ? null : open.get(spellId);
+    }
+
+    private static void tickFollowUps(final ServerPlayer player) {
+        Map<Identifier, FollowUp> open = FOLLOW_UPS.get(player.getUUID());
+        if (open == null || open.isEmpty()) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        for (FollowUp follow : new ArrayList<>(open.values())) {
+            if (!player.isAlive() || player.level().dimension() != follow.dimension || now >= follow.expiryTick) {
+                endFollowUp(player, follow);
+            }
+        }
     }
 
     public static boolean guarded(final Player player, final Runnable body) {
@@ -595,6 +673,15 @@ public final class FolioCastHandler {
                 : 1.0F - Math.min(1.0F, (float) remaining / (float) casting.totalTicks);
             return new CastView(casting.spell, progress);
         }
+        Map<Identifier, FollowUp> open = FOLLOW_UPS.get(player.getUUID());
+        if (open != null) {
+            for (FollowUp follow : open.values()) {
+                if (follow.action != null) {
+                    long left = Math.max(0L, follow.expiryTick - player.level().getGameTime());
+                    return new CastView(follow.spell, Math.min(1.0F, (float) left / follow.windowTicks));
+                }
+            }
+        }
         MultiCasting multi = MULTICAST.get(player.getUUID());
         if (multi == null) {
             return null;
@@ -658,6 +745,21 @@ public final class FolioCastHandler {
     }
 
     private record Cooldown(long end, int total) {}
+
+    public static final class FollowUp {
+        private final Spell spell;
+        private final ResourceKey<Level> dimension;
+        private final int level;
+        private long expiryTick;
+        private int windowTicks = 1;
+        private @Nullable Predicate<ServerPlayer> action;
+
+        private FollowUp(final Spell spell, final ResourceKey<Level> dimension, final int level) {
+            this.spell = spell;
+            this.dimension = dimension;
+            this.level = level;
+        }
+    }
 
     private static final class Holding {
         final ChargeSpell spell;

@@ -1,5 +1,7 @@
 package com.aura.lamplight.wayfarer.client.render;
 
+import com.aura.lamplight.picturesque.tpcam.api.client.ITpcam;
+import com.aura.lamplight.picturesque.tpcam.api.client.Perspective;
 import com.aura.lamplight.wayfarer.Wayfarer;
 import com.aura.lamplight.wayfarer.client.WayfarerClient;
 import com.aura.lamplight.wayfarer.client.minimap.MinimapChunkKey;
@@ -43,6 +45,16 @@ public final class MinimapRenderer implements HudElement {
         }
     }
 
+    private static float minimapYaw(Minecraft mc, float partial) {
+        if (Perspective.current() == Perspective.SHOULDER_SURFING && !mc.player.isSleeping()) {
+            var camera = ITpcam.getInstance().getCamera();
+            if (camera != null && camera.getRenderRotation() != null) {
+                return camera.getRenderRotation().y();
+            }
+        }
+        return Mth.rotLerp(partial, mc.player.yRotO, mc.player.getYRot());
+    }
+
     public boolean canDraw() {
         var mc = Minecraft.getInstance();
         return WayfarerClient.CONFIG != null
@@ -73,7 +85,7 @@ public final class MinimapRenderer implements HudElement {
 
         double px = Mth.lerp(partial, mc.player.xo, mc.player.getX());
         double pz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
-        float yaw = Mth.rotLerp(partial, mc.player.yRotO, mc.player.getYRot());
+        float yaw = minimapYaw(mc, partial);
 
         double zoom = processor.updateZoom(Mth.clamp((float) config.minimapZoom, 0.25f, 8.0f));
         int renderDist = Math.max(2, Math.min(32, mc.options.getEffectiveRenderDistance()));

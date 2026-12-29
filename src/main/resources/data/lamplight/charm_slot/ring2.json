@@ -1,6 +1,6 @@
 {
   "slot_type": "ring",
-  "order": 2,
+  "order": 1,
   "unlocked_by_default": false,
   "unlock_cost": [
     {

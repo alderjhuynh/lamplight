@@ -1,0 +1,58 @@
+{
+  "structures": [
+    {
+      "structure": "lamplight:ruins_temperate",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:ruins_temperate_buried",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:ruins_snowy",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:ruins_snowy_buried",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:ruins_desert",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:ruins_desert_buried",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:ruins_badlands",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:ruins_badlands_buried",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:ruins_savanna",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:ruins_savanna_buried",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:ruins_jungle",
+      "weight": 4
+    },
+    {
+      "structure": "lamplight:ruins_jungle_buried",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 7,
+    "salt": 902114377
+  }
+}

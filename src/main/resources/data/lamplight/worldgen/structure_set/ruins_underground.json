@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lamplight:ruins_deepslate",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 6,
+    "salt": 551208843
+  }
+}

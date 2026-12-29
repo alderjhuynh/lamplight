@@ -79,6 +79,8 @@ public final class JourneymanConfig {
 	public int thresholdLow = 20;
 	public int thresholdHigh = 40;
 
+	public int spellweaveIntThreshold = 10;
+
 	public double repeatHalfLifeSeconds = 90.0;
 	public double repeatThresholdXp = 140.0;
 	public double repeatSharpness = 1.2;

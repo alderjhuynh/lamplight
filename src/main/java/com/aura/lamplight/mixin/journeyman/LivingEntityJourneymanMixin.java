@@ -24,13 +24,14 @@ public abstract class LivingEntityJourneymanMixin {
 	private boolean lamplight$journeymanHurt(final ServerLevel level, final DamageSource source, final float amount,
 		final Operation<Boolean> original) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		float adjusted = DamageModifiers.modify(level, self, source, SpellPower.apply(self, source, amount));
+		float attack = DamageModifiers.modifyAttack(level, self, source, SpellPower.apply(self, source, amount));
+		float adjusted = DamageModifiers.modifyDefense(level, self, source, attack);
 		if (adjusted == DamageModifiers.CANCEL) {
 			return false;
 		}
 		boolean result = original.call(level, source, adjusted);
 		if (result) {
-			DamageModifiers.afterHit(level, self, source, adjusted);
+			DamageModifiers.afterHit(level, self, source, attack);
 		}
 		return result;
 	}

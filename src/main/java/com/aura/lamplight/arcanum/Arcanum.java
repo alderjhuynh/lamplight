@@ -46,6 +46,7 @@ public class Arcanum implements ModInitializer {
 		JetServerHandler.register();
 		AerodynamicsHandler.register();
 		DashHandler.register();
+		com.aura.lamplight.arcanum.server.DefenseHandler.register();
 		DoubleJumpHandler.register();
 		FlowGlideHandler.register();
 		com.aura.lamplight.arcanum.server.WallRunHandler.register();

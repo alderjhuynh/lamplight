@@ -6,6 +6,18 @@
     "lamplight:borrowed_time",
     "lamplight:bloodveil",
     "lamplight:tether_bond",
-    "lamplight:voodoo_hex"
+    "lamplight:voodoo_hex",
+    "lamplight:folio_ice",
+    "lamplight:folio_lightning",
+    "lamplight:folio_nature",
+    "lamplight:folio_arcane",
+    "lamplight:folio_flame",
+    "lamplight:folio_blood",
+    "lamplight:folio_wind",
+    "lamplight:folio_holy",
+    "lamplight:folio_burn_explosion",
+    "lamplight:folio_retribution",
+    "lamplight:folio_rupture",
+    "lamplight:folio_shock_chain"
   ]
 }

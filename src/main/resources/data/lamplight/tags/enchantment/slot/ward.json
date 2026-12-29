@@ -18,6 +18,10 @@
     "lamplight:cover",
     "lamplight:sidestep",
     "lamplight:borrowed_time",
-    "lamplight:spellguard"
+    "lamplight:spellguard",
+    "lamplight:juggernaut",
+    "lamplight:spellweave",
+    "lamplight:slipstream",
+    "lamplight:standoff"
   ]
 }

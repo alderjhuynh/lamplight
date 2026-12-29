@@ -19,6 +19,7 @@ public final class DashHandler {
                     if (!MovementVerifier.verifyDash(player)) return;
 
                     CapstoneHandler.onDash(player);
+                    DefenseHandler.onMobility(player);
 
                     ServerLevel level = (ServerLevel) player.level();
                     var random = player.getRandom();

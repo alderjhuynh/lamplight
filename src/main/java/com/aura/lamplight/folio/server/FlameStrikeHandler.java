@@ -200,7 +200,7 @@ public final class FlameStrikeHandler {
             }
 
             target.hurtServer(level,
-                caster.damageSources().indirectMagic(caster, caster), DAMAGE);
+                new com.aura.lamplight.folio.effect.SpellMagicSource(level, caster, caster), DAMAGE);
             target.igniteForSeconds(IGNITE_SECONDS);
             SchoolEffects.onSpellDamage(SpellSchool.FLAME, caster, target, 1);
         }

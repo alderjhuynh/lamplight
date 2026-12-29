@@ -160,6 +160,10 @@
     "lamplight:swath",
     "lamplight:tunneler",
     "lamplight:borrowed_time",
-    "lamplight:spellguard"
+    "lamplight:spellguard",
+    "lamplight:juggernaut",
+    "lamplight:spellweave",
+    "lamplight:slipstream",
+    "lamplight:standoff"
   ]
 }

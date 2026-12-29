@@ -130,7 +130,10 @@ public final class ArcanumEnchantments {
     public static final ResourceKey<Enchantment> WHIRLWIND = key("whirlwind");
     public static final ResourceKey<Enchantment> WOUNDING = key("wounding");
 
-    // combat gear expansion (arsenal)
+    public static final ResourceKey<Enchantment> JUGGERNAUT = key("juggernaut");
+    public static final ResourceKey<Enchantment> SPELLWEAVE = key("spellweave");
+    public static final ResourceKey<Enchantment> SLIPSTREAM = key("slipstream");
+    public static final ResourceKey<Enchantment> STANDOFF = key("standoff");
     public static final ResourceKey<Enchantment> ABLATIVE = key("ablative");
     public static final ResourceKey<Enchantment> AFTERSHOCK = key("aftershock");
     public static final ResourceKey<Enchantment> ARROW_RAIN = key("arrow_rain");

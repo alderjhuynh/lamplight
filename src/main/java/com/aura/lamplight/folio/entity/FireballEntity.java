@@ -300,7 +300,7 @@ public class FireballEntity extends ThrowableProjectile implements DamageRecorde
         if (this.level() instanceof ServerLevel level) {
             Entity target = hitResult.getEntity();
             float charge = this.charge();
-            target.hurtServer(level, this.damageSources().indirectMagic(this, this.getOwner()),
+            target.hurtServer(level, new com.aura.lamplight.folio.effect.SpellMagicSource(level, this, this.getOwner()),
                 Mth.lerp(charge, MIN_DIRECT_DAMAGE, MAX_DIRECT_DAMAGE));
             target.igniteForSeconds(Mth.lerp(charge, MIN_IGNITE_SECONDS, MAX_IGNITE_SECONDS));
         }

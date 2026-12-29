@@ -270,7 +270,7 @@ public final class CapstoneHandler {
         if (direct && weapon != null && ArcanumEnchantmentHelper.hasEnchantmentOnStack(weapon, ArcanumEnchantments.GRAVECALLER)
                 && victim.getHealth() <= victim.getMaxHealth() * GRAVECALLER_EXECUTE_THRESHOLD) {
             dealAbilityDamage(level, victim,
-                    level.damageSources().indirectMagic(attacker, attacker), GRAVECALLER_EXECUTE_BONUS);
+                    RebuildHandler.procSource(level, attacker), GRAVECALLER_EXECUTE_BONUS);
         }
     }
 

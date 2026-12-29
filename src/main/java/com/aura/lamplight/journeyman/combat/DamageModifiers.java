@@ -1,5 +1,6 @@
 package com.aura.lamplight.journeyman.combat;
 
+import com.aura.lamplight.arcanum.server.RebuildHandler;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.ability.AbilityManager;
 import com.aura.lamplight.journeyman.gear.ArmorClass;
@@ -61,18 +62,21 @@ public final class DamageModifiers {
 		return source.getDirectEntity() == attacker && source.is(DamageTypes.PLAYER_ATTACK);
 	}
 
-	public static float modify(final ServerLevel level, final LivingEntity victim, final DamageSource source, final float amount) {
+	public static float modifyAttack(final ServerLevel level, final LivingEntity victim, final DamageSource source, final float amount) {
 		if (BUSY.get() || amount <= 0.0F || !JourneymanConfig.get().enabled) {
 			return amount;
 		}
-		float result = amount;
-		Entity attackerEntity = source.getEntity();
-		if (attackerEntity instanceof ServerPlayer attacker && attacker != victim) {
-			result = attackerBonuses(level, attacker, victim, source, result);
+		if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
+			return attackerBonuses(level, attacker, victim, source, amount);
 		}
-		if (victim instanceof ServerPlayer defender) {
-			result = defenderEffects(level, defender, source, result);
+		return amount;
+	}
+
+	public static float modifyDefense(final ServerLevel level, final LivingEntity victim, final DamageSource source, final float amount) {
+		if (amount <= 0.0F || !JourneymanConfig.get().enabled || !(victim instanceof ServerPlayer defender)) {
+			return amount;
 		}
+		float result = defenderEffects(level, defender, source, amount);
 		return result <= 0.0F ? CANCEL : result;
 	}
 
@@ -162,8 +166,7 @@ public final class DamageModifiers {
 		if (result <= 0.0F) {
 			return 0.0F;
 		}
-		boolean unavoidable = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.BYPASSES_ARMOR)
-			|| source.is(DamageTypes.FALL) || source.is(DamageTypes.STARVE) || source.is(DamageTypes.DROWN);
+		boolean unavoidable = isHardDamage(source) || source.is(DamageTypeTags.BYPASSES_ARMOR);
 		boolean attacked = source.getEntity() != null || source.getDirectEntity() != null;
 
 		if (!unavoidable && attacked) {
@@ -172,28 +175,43 @@ public final class DamageModifiers {
 				return 0.0F;
 			}
 			Entity attacker = source.getEntity();
-			if (attacker instanceof LivingEntity livingAttacker && source.getDirectEntity() == attacker && tryParry(level, defender, livingAttacker)) {
+			if (!BUSY.get() && !source.is(RebuildHandler.ENCHANT_PROC) && attacker instanceof LivingEntity livingAttacker
+				&& source.getDirectEntity() == attacker && tryParry(level, defender, livingAttacker)) {
 				result *= 0.4F;
 			}
 		}
 
-		if (!unavoidable) {
+		if (resistible(source)) {
 			double resist = isMagic(source) ? StatSheet.magicalResistance(defender) : StatSheet.physicalResistance(defender);
 			resist += StatSheet.lowHealthResistance(defender);
 			result *= (float) (1.0 - Mth.clamp(resist, 0.0, JourneymanConfig.get().capResistance + 0.15));
 		}
-
-		if (StatSheet.hasSecondWind(defender) && result >= defender.getHealth() + defender.getAbsorptionAmount() && !unavoidable) {
-			CombatState state = CombatState.of(defender);
-			long now = level.getGameTime();
-			if (now >= state.secondWindReadyTick) {
-				state.secondWindReadyTick = now + 12000;
-				defender.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2));
-				result = Math.max(0.0F, defender.getHealth() - 1.0F);
-				defender.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("journeyman.message.second_wind"));
-			}
-		}
 		return result;
+	}
+
+	private static boolean isHardDamage(final DamageSource source) {
+		return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.FALL)
+			|| source.is(DamageTypes.STARVE) || source.is(DamageTypes.DROWN);
+	}
+
+	private static boolean resistible(final DamageSource source) {
+		return !isHardDamage(source) && (!source.is(DamageTypeTags.BYPASSES_ARMOR) || isMagic(source));
+	}
+
+	public static float secondWind(final ServerPlayer defender, final DamageSource source, final float amount) {
+		if (!JourneymanConfig.get().enabled || !resistible(source) || !StatSheet.hasSecondWind(defender)
+			|| amount < defender.getHealth() + defender.getAbsorptionAmount()) {
+			return amount;
+		}
+		CombatState state = CombatState.of(defender);
+		long now = defender.level().getGameTime();
+		if (now < state.secondWindReadyTick) {
+			return amount;
+		}
+		state.secondWindReadyTick = now + 12000;
+		defender.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2));
+		defender.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("journeyman.message.second_wind"));
+		return Math.max(0.0F, defender.getHealth() - 1.0F);
 	}
 
 	private static boolean tryParry(final ServerLevel level, final ServerPlayer defender, final LivingEntity attacker) {

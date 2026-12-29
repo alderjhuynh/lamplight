@@ -17,6 +17,7 @@ public final class DoubleJumpHandler {
                     var player = context.player();
                     if (!MovementVerifier.verifyDoubleJump(player)) return;
                     player.resetFallDistance();
+                    DefenseHandler.onMobility(player);
                     ServerLevel level = (ServerLevel) player.level();
                     for (int i = 0; i < 5; i++) {
                         level.sendParticles(

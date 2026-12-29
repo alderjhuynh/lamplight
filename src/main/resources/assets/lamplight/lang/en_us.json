@@ -1,4 +1,13 @@
 {
+  "enchantment.lamplight.juggernaut": "Juggernaut",
+  "enchantment.lamplight.juggernaut.desc": "In heavy armor, the part of a hit above 40% of max health is halved.",
+  "enchantment.lamplight.spellweave": "Spellweave",
+  "enchantment.lamplight.spellweave.desc": "With enough Intelligence, 30% of damage is paid from mana instead.",
+  "enchantment.lamplight.slipstream": "Slipstream",
+  "enchantment.lamplight.slipstream.desc": "Take less projectile and spell damage just after a dash or double jump.",
+  "enchantment.lamplight.standoff": "Standoff",
+  "enchantment.lamplight.standoff.desc": "Take less damage from attackers more than 10 blocks away.",
+  "lamplight.saving_grace": "Saving Grace",
   "almanac.lamplight.date": "Day %1$s, Month %2$s, Year %3$s",
   "almanac.lamplight.season.autumn": "Autumn",
   "almanac.lamplight.season.spring": "Spring",

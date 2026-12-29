@@ -188,11 +188,24 @@ public final class RebuildHandler {
     }
 
     public static void bonusDamage(ServerLevel level, LivingEntity target, LivingEntity attacker, float amount) {
+        strike(level, target, procSource(level, attacker), amount);
+    }
+
+    public static DamageSource procSource(ServerLevel level, LivingEntity attacker) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                .getOrThrow(ENCHANT_PROC), attacker);
+    }
+
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> ENCHANT_PROC =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                    com.aura.lamplight.arcanum.Arcanum.id("enchant_proc"));
+
+    private static void strike(ServerLevel level, LivingEntity target, DamageSource source, float amount) {
         if (RECURSING.get() || target == null || !target.isAlive()) return;
         RECURSING.set(true);
         try {
             target.invulnerableTime = 0;
-            target.hurtServer(level, level.damageSources().indirectMagic(attacker, attacker), amount);
+            target.hurtServer(level, source, amount);
         } finally {
             RECURSING.set(false);
         }
@@ -268,7 +281,7 @@ public final class RebuildHandler {
 
     private static void bleedPulse(LivingEntity victim) {
         if (!(victim.level() instanceof ServerLevel level)) return;
-        bonusDamage(level, victim, victim, 1.0F);
+        strike(level, victim, level.damageSources().indirectMagic(victim, victim), 1.0F);
     }
 
     private static void startBleed(LivingEntity victim) {

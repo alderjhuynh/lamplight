@@ -23,7 +23,8 @@ public record AnimationDefinition(
     boolean overridesBase,
     Optional<String> procedural,
     int loopStartTick,
-    List<BodyPart> replaces
+    List<BodyPart> replaces,
+    Timing timing
 ) {
     public static final Codec<AnimationDefinition> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -41,7 +42,8 @@ public record AnimationDefinition(
             Codec.BOOL.optionalFieldOf("overrides_base", false).forGetter(AnimationDefinition::overridesBase),
             Codec.STRING.optionalFieldOf("procedural").forGetter(AnimationDefinition::procedural),
             Codec.INT.optionalFieldOf("loop_start_tick", 0).forGetter(AnimationDefinition::loopStartTick),
-            BodyPart.CODEC.listOf().optionalFieldOf("replaces", List.of()).forGetter(AnimationDefinition::replaces)
+            BodyPart.CODEC.listOf().optionalFieldOf("replaces", List.of()).forGetter(AnimationDefinition::replaces),
+            Timing.CODEC.optionalFieldOf("timing", Timing.DEFAULT).forGetter(AnimationDefinition::timing)
         ).apply(instance, AnimationDefinition::new)
     );
 
@@ -68,6 +70,16 @@ public record AnimationDefinition(
                 return com.mojang.serialization.DataResult.error(() -> "Unknown event kind: " + name);
             },
             kind -> kind.name().toLowerCase()
+        );
+    }
+
+    public record Timing(float fadeInTicks, float handoffTick) {
+        public static final Timing DEFAULT = new Timing(-1.0F, -1.0F);
+        public static final Codec<Timing> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                Codec.FLOAT.optionalFieldOf("fade_in_ticks", -1.0F).forGetter(Timing::fadeInTicks),
+                Codec.FLOAT.optionalFieldOf("handoff_tick", -1.0F).forGetter(Timing::handoffTick)
+            ).apply(instance, Timing::new)
         );
     }
 

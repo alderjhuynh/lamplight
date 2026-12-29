@@ -78,6 +78,8 @@ public record HeldItemGroupCondition(Group group, InteractionHand hand) implemen
         LANTERN("lantern", stack -> heldBlockId(stack, "lantern")),
         TORCH("torch", stack -> heldBlockId(stack, "torch")),
         MAP("map", stack -> stack.getItem() instanceof net.minecraft.world.item.MapItem),
+        BRUSH("brush", stack -> stack.getItem() instanceof net.minecraft.world.item.BrushItem),
+        GOAT_HORN("goat_horn", stack -> stack.getItem() instanceof net.minecraft.world.item.InstrumentItem),
         THROWABLE("throwable", stack -> heldItemPath(stack).endsWith("snowball")
             || heldItemPath(stack).endsWith("ender_pearl")
             || heldItemPath(stack).endsWith("egg")),

@@ -1,7 +1,7 @@
 {
   "id": "lamplight:throwable_item_in_waist_movement_right",
   "length_ticks": 16,
-  "loop": true,
+  "loop": false,
   "priority": 0,
   "trigger": {
     "type": "lamplight:manual"
@@ -1378,5 +1378,9 @@
     }
   ],
   "additive": false,
-  "hold_last_frame": false
+  "hold_last_frame": false,
+  "event": "swap",
+  "replaces": [
+    "body"
+  ]
 }

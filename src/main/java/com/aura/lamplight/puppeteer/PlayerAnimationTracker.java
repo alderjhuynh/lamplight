@@ -101,6 +101,7 @@ public final class PlayerAnimationTracker {
                 LAST_JUMP_LEFT.remove(handler.getPlayer().getUUID());
                 CRAWL_HOLDING.remove(handler.getPlayer().getUUID());
                 ATTACK_PARITY.remove(handler.getPlayer().getUUID());
+                PlayerActionAnimations.forget(handler.getPlayer().getUUID());
             }
         );
         UseBlockCallback.EVENT.register(PlayerAnimationTracker::onUseBlock);
@@ -117,6 +118,7 @@ public final class PlayerAnimationTracker {
             case "land" -> playEvent(player, EventKind.LAND);
             case "attack" -> {
                 ATTACK_PARITY.put(player.getUUID(), !attackParity(player));
+                PlayerActionAnimations.cancel(player);
                 playEvent(player, EventKind.ATTACK);
             }
             case "attack_hold" -> playEvent(player, EventKind.ATTACK_HOLD);
@@ -324,6 +326,7 @@ public final class PlayerAnimationTracker {
         WAS_IN_WATER.put(uuid, inWater);
 
         puppeteer$detectEquips(player, uuid);
+        PlayerActionAnimations.tick(player);
         final Identifier sitRoll = puppeteer$refreshSitRoll(player, uuid);
         State state = STATES.get(uuid);
 

@@ -110,6 +110,7 @@ public final class AnimationDefinitionParseTest {
         allowed.put("biome_temperature", List.of("min", "max"));
         allowed.put("motion_direction", List.of("direction"));
         allowed.put("held_item_group", List.of("group", "hand"));
+        allowed.put("using_item_group", List.of("group", "arm"));
         allowed.put("entity_pose", List.of("pose", "match"));
         allowed.put("has_mob_effect", List.of("effect", "min_amplifier"));
         allowed.put("passenger", List.of("entity", "match"));

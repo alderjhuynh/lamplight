@@ -90,7 +90,7 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
                 }
                 AnimationClientState.Seen entry = seen.get(layer.animationId());
                 float weight = puppeteer$cutsIn(layer.animationId()) ? 1.0F
-                    : Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
+                    : Math.min(1.0F, (clock - entry.firstSeen()) / puppeteer$fadeIn(layer.animationId()));
                 if (weight > 0.0F) {
                     puppeteer$applyLayer(layer, weight, AnimationClientState.phaseOf(activeSet, layer.animationId()));
                     puppeteer$aimArms(layer.animationId(), state, weight);
@@ -148,6 +148,13 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
                 puppeteer$aimArms(ghost.getKey(), state, weight);
             }
         }
+    }
+
+    @Unique
+    private static float puppeteer$fadeIn(final Identifier id) {
+        AnimationDefinition definition = AnimationDefinitions.byId(id);
+        float ticks = definition == null ? -1.0F : definition.timing().fadeInTicks();
+        return ticks < 0.0F ? AnimationClientState.FADE_TICKS : Math.max(0.01F, ticks);
     }
 
     @Unique

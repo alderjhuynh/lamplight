@@ -4,6 +4,7 @@ import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.network.AnimationLoopPayload;
 import com.aura.lamplight.puppeteer.particle.EmoteParticles;
 import com.aura.lamplight.puppeteer.network.AnimationStatePayload;
+import com.aura.lamplight.puppeteer.network.HowlSoundPayload;
 import com.aura.lamplight.puppeteer.trigger.TriggerConditionTypes;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -24,6 +25,7 @@ public class Puppeteer implements ModInitializer {
 
         PayloadTypeRegistry.clientboundPlay().register(AnimationStatePayload.TYPE, AnimationStatePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AnimationLoopPayload.TYPE, AnimationLoopPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(HowlSoundPayload.TYPE, HowlSoundPayload.STREAM_CODEC);
         PlayerAnimationTracker.initialize();
     }
 

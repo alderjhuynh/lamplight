@@ -1,11 +1,14 @@
 package com.aura.lamplight.puppeteer.client;
 
+import com.aura.lamplight.puppeteer.network.HowlSoundPayload;
 import com.aura.lamplight.puppeteer.particle.EmoteParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.world.entity.Entity;
 
 public class PuppeteerClient implements ClientModInitializer {
     @Override
@@ -14,6 +17,14 @@ public class PuppeteerClient implements ClientModInitializer {
         LocalActionDetector.initialize();
         EmoteClient.initialize();
         registerEmoteParticles();
+        ClientPlayNetworking.registerGlobalReceiver(HowlSoundPayload.TYPE, (payload, context) ->
+            context.client().execute(() -> {
+                Entity entity = context.client().level == null
+                    ? null : context.client().level.getEntity(payload.entityId());
+                if (entity != null) {
+                    context.client().getSoundManager().play(new HowlSound(entity));
+                }
+            }));
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatarRenderer) {
                 helper.register(new AnimationPropLayer(avatarRenderer));

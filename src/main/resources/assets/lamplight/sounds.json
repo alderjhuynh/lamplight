@@ -1,4 +1,13 @@
 {
+  "howl": {
+    "sounds": [
+      {
+        "name": "fabric-sound-api-v1:empty",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.lamplight.howl"
+  },
   "entity_glides": {
     "sounds": [
       {

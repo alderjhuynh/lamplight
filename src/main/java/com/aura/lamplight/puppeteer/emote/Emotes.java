@@ -17,9 +17,8 @@ public final class Emotes {
         register("cartwheel", Emote.Type.ONE_SHOT, 22.0F);
         register("meditation_mode", Emote.Type.HELD, 60.0F);
         register("flippin_fancy", Emote.Type.HELD, 60.0F);
-        register("67", Emote.Type.HELD, 50.0F);
         register("anime_embarrassed", Emote.Type.HELD, 115.0F);
-        register("backflip", Emote.Type.HELD, 27.0F);
+        register("backflip", Emote.Type.HELD, 127.0F);
         register("bow", Emote.Type.HELD, 36.0F);
         register("breakdance", Emote.Type.HELD, 116.0F);
         register("clap", Emote.Type.HELD, 7.0F);

@@ -1,13 +1,16 @@
 package com.aura.lamplight.puppeteer.emote;
 
 import com.aura.lamplight.puppeteer.PlayerAnimationTracker;
+import com.aura.lamplight.puppeteer.Puppeteer;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.network.EmoteRequestPayload;
+import com.aura.lamplight.puppeteer.network.HowlSoundPayload;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -19,6 +22,7 @@ public final class EmoteManager {
     private EmoteManager() {}
 
     private static final int SETTLE_TICKS = 5;
+    private static final int HOWL_SOUND_DELAY_TICKS = 20;
     private static final double MOVE_TOLERANCE_SQR = 0.2D * 0.2D;
 
     private static final class Active {
@@ -27,6 +31,7 @@ public final class EmoteManager {
         final ServerLevel level;
         Vec3 anchor;
         boolean sneakWasDown;
+        boolean howlPlayed;
 
         Active(final Emote emote, final ServerPlayer player) {
             this.emote = emote;
@@ -72,7 +77,22 @@ public final class EmoteManager {
         } else {
             PlayerAnimationTracker.playOnce(player, id);
         }
-        ACTIVE.put(player.getUUID(), new Active(emote, player));
+        Active started = new Active(emote, player);
+        ACTIVE.put(player.getUUID(), started);
+        playHowlIfDue(player, started, 0L);
+    }
+
+    private static void playHowlIfDue(final ServerPlayer player, final Active active, final long elapsed) {
+        if (active.howlPlayed || elapsed < HOWL_SOUND_DELAY_TICKS
+            || !active.emote.id().equals(Puppeteer.id("howling"))) {
+            return;
+        }
+        active.howlPlayed = true;
+        HowlSoundPayload payload = new HowlSoundPayload(player.getId());
+        ServerPlayNetworking.send(player, payload);
+        for (ServerPlayer viewer : PlayerLookup.tracking(player)) {
+            ServerPlayNetworking.send(viewer, payload);
+        }
     }
 
     public static void stop(final ServerPlayer player) {
@@ -116,7 +136,9 @@ public final class EmoteManager {
         }
         if (sneakPressed || player.position().distanceToSqr(active.anchor) > MOVE_TOLERANCE_SQR) {
             stop(player);
+            return;
         }
+        playHowlIfDue(player, active, elapsed);
     }
 
     private static boolean canEmote(final ServerPlayer player) {

@@ -49,6 +49,11 @@ public final class ClientCalls {
 		public float callVolume() {
 			return PhoneState.callVolume();
 		}
+
+		@Override
+		public String speaker() {
+			return Minecraft.getInstance().options.soundDevice().get();
+		}
 	};
 
 	private static Phase phase = Phase.IDLE;
@@ -305,6 +310,7 @@ public final class ClientCalls {
 
 	private static void startAudio() {
 		stopAudio();
+		Microphone.stopMeter();
 		CallAudio created = new CallAudio((seq, opus) -> {
 			if (phase == Phase.CONNECTED) {
 				ClientPlayNetworking.send(new VoiceFramePayload(seq, opus));

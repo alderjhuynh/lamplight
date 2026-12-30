@@ -741,7 +741,7 @@ public class PhoneScreen extends Screen {
 		@Override
 		public String microphoneName() {
 			String name = PhoneState.microphone();
-			return name.isEmpty() ? tr("system_default") : name;
+			return name.isEmpty() ? tr("system_default") : name.replaceFirst("^OpenAL Soft on ", "");
 		}
 
 		@Override
@@ -773,7 +773,8 @@ public class PhoneScreen extends Screen {
 				case CONNECTED -> String.format(Locale.ROOT, "%d:%02d", secs / 60L, secs % 60L);
 				default -> tr(ClientCalls.endKey());
 			};
-			String problem = ClientCalls.audioProblem().isEmpty() ? "" : tr("call_audio_problem");
+			String fault = ClientCalls.audioProblem();
+			String problem = fault.isEmpty() ? "" : tr(fault);
 			return new PhoneUi.CallView(mode, ClientCalls.peer(), ClientCalls.peerName(), status,
 					ClientCalls.muted(), ClientCalls.peerMuted(), problem);
 		}

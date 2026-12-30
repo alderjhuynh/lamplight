@@ -7,13 +7,9 @@ import io.github.jaredmdobson.concentus.OpusBandwidth;
 import io.github.jaredmdobson.concentus.OpusDecoder;
 import io.github.jaredmdobson.concentus.OpusEncoder;
 import io.github.jaredmdobson.concentus.OpusException;
-import java.io.IOException;
 import java.util.Arrays;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.SourceDataLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class CallAudio implements AutoCloseable {
 
@@ -27,7 +23,12 @@ public final class CallAudio implements AutoCloseable {
 		float micGain();
 
 		float callVolume();
+
+		String speaker();
 	}
+
+	private static final Logger LOGGER = LoggerFactory.getLogger("lamplight/call");
+	private static final int SILENT_FRAMES_BEFORE_WARNING = 150;
 
 	private static final int BITRATE = 32_000;
 	private static final int ENCODE_BUFFER = VoiceRules.MAX_FRAME_BYTES;
@@ -36,8 +37,9 @@ public final class CallAudio implements AutoCloseable {
 	private final Settings settings;
 	private final JitterBuffer queue = new JitterBuffer();
 	private volatile boolean closed;
-	private volatile AudioInputStream input;
-	private volatile SourceDataLine output;
+	private volatile int sent;
+	private volatile int received;
+	private volatile int loudest;
 
 	public volatile boolean muted;
 	public volatile String inputError = "";
@@ -55,6 +57,7 @@ public final class CallAudio implements AutoCloseable {
 
 	public void receive(int sequence, byte[] opus) {
 		if (!closed && opus.length > 0 && opus.length <= VoiceRules.MAX_FRAME_BYTES) {
+			received++;
 			queue.offer(sequence, opus, System.nanoTime());
 		}
 	}
@@ -63,6 +66,7 @@ public final class CallAudio implements AutoCloseable {
 		int sequence = 0;
 		byte[] pcm = new byte[Microphone.FRAME_BYTES];
 		byte[] compressed = new byte[ENCODE_BUFFER];
+		boolean logged = false;
 
 		while (!closed) {
 			if (muted) {
@@ -70,8 +74,7 @@ public final class CallAudio implements AutoCloseable {
 				continue;
 			}
 			String device = settings.microphone();
-			try (AudioInputStream line = Microphone.open(device)) {
-				input = line;
+			try (Microphone.Input input = Microphone.open(device)) {
 				OpusEncoder codec = new OpusEncoder(Microphone.SAMPLE_RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
 				codec.setBitrate(BITRATE);
 				codec.setUseVBR(true);
@@ -80,48 +83,49 @@ public final class CallAudio implements AutoCloseable {
 				codec.setUseDTX(true);
 				codec.setMaxBandwidth(OpusBandwidth.OPUS_BANDWIDTH_WIDEBAND);
 				inputError = "";
+				int silent = 0;
 
-				int filled = 0;
-				while (!closed && !muted && device.equals(settings.microphone())) {
-					int n = line.read(pcm, filled, pcm.length - filled);
-					if (n < 0) {
-						throw new IOException("Microphone closed");
-					}
-					filled += n;
-					if (filled < pcm.length) {
-						continue;
-					}
-					filled = 0;
+				while (input.read(pcm, () -> !closed && !muted && device.equals(settings.microphone()))) {
+					silent = Microphone.isDigitalSilence(pcm) ? silent + 1 : 0;
+					inputError = silent >= SILENT_FRAMES_BEFORE_WARNING ? "call_mic_silent" : "";
 					Microphone.applyGain(pcm, pcm.length, settings.micGain());
 					Microphone.level = Microphone.peak(pcm, pcm.length);
+					loudest = Math.max(loudest, Microphone.level);
 					int len = codec.encode(pcm, 0, Microphone.FRAME_SAMPLES, compressed, 0, compressed.length);
 					if (len > 0 && !closed && !muted) {
 						sender.send(sequence++, Arrays.copyOf(compressed, len));
+						sent++;
 					}
 				}
-			} catch (Exception e) {
-				inputError = "Microphone unavailable";
+			} catch (Exception | LinkageError e) {
+				if (!logged) {
+					LOGGER.warn("Call microphone failed", e);
+					logged = true;
+				}
+				inputError = "call_mic_unavailable";
 				pause(1000);
 			} finally {
-				input = null;
 				Microphone.level = 0;
 			}
 		}
 	}
 
 	private void play() {
+		byte[] pcm = new byte[Microphone.FRAME_BYTES];
+		boolean logged = false;
+
 		while (!closed) {
-			try (SourceDataLine line = openSpeaker()) {
-				output = line;
-				line.start();
+			String device = settings.speaker();
+			try (Speaker speaker = Speaker.open(device)) {
+				OpusDecoder codec = new OpusDecoder(Microphone.SAMPLE_RATE, 1);
 				outputError = "";
-				int rate = (int) line.getFormat().getSampleRate();
-				int frameSamples = rate / 50;
-				OpusDecoder codec = new OpusDecoder(rate, 1);
-				byte[] pcm = new byte[frameSamples * 2];
 				boolean playing = false;
 
-				while (!closed) {
+				while (!closed && device.equals(settings.speaker()) && speaker.connected()) {
+					if (!speaker.ready()) {
+						pause(4);
+						continue;
+					}
 					JitterBuffer.Frame frame = queue.poll(System.nanoTime());
 					if (frame == null) {
 						if (playing) {
@@ -133,43 +137,24 @@ public final class CallAudio implements AutoCloseable {
 						playing = true;
 						byte[] packet = frame.packet();
 						try {
-							codec.decode(packet, 0, packet == null ? 0 : packet.length, pcm, 0, frameSamples,
+							codec.decode(packet, 0, packet == null ? 0 : packet.length, pcm, 0, Microphone.FRAME_SAMPLES,
 									frame.recoverPrevious());
 						} catch (OpusException e) {
-							codec.decode(null, 0, 0, pcm, 0, frameSamples, false);
+							codec.decode(null, 0, 0, pcm, 0, Microphone.FRAME_SAMPLES, false);
 						}
 					}
 					Microphone.applyGain(pcm, pcm.length, settings.callVolume());
-
-					int offset = 0;
-					while (offset < pcm.length && !closed) {
-						offset += line.write(pcm, offset, pcm.length - offset);
-					}
+					speaker.write(pcm);
 				}
-			} catch (Exception e) {
-				outputError = "Audio output unavailable";
+			} catch (Exception | LinkageError e) {
+				if (!logged) {
+					LOGGER.warn("Call audio output failed", e);
+					logged = true;
+				}
+				outputError = "call_speaker_unavailable";
 				pause(1000);
-			} finally {
-				output = null;
 			}
 		}
-	}
-
-	private static SourceDataLine openSpeaker() throws LineUnavailableException {
-		for (int rate : new int[] { 48_000, 16_000 }) {
-			AudioFormat format = new AudioFormat(rate, 16, 1, true, false);
-			SourceDataLine line = null;
-			try {
-				line = AudioSystem.getSourceDataLine(format);
-				line.open(format, rate / 50 * 2 * 5);
-				return line;
-			} catch (IllegalArgumentException | LineUnavailableException e) {
-				if (line != null) {
-					line.close();
-				}
-			}
-		}
-		throw new LineUnavailableException("Speaker unavailable");
 	}
 
 	private static void pause(int millis) {
@@ -183,17 +168,7 @@ public final class CallAudio implements AutoCloseable {
 	@Override
 	public void close() {
 		closed = true;
-		AudioInputStream mic = input;
-		SourceDataLine speakers = output;
-		if (mic != null) {
-			try {
-				mic.close();
-			} catch (IOException ignored) {
-			}
-		}
-		if (speakers != null) {
-			speakers.close();
-		}
 		queue.clear();
+		LOGGER.info("Call audio ended: {} frames sent, {} received, loudest mic level {}/100", sent, received, loudest);
 	}
 }

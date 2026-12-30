@@ -22,6 +22,8 @@
     "arcanum.ArmorEnchantSwapMixin",
     "arcanum.ArrowBaseDamageAccessor",
     "arcanum.ArsenalHurtMixin",
+    "arcanum.BlightHealMixin",
+    "arcanum.RallyBlockMixin",
     "arcanum.StunForcesMixin",
     "arcanum.StunKnockbackMixin",
     "arcanum.ArsenalPlayerMixin",

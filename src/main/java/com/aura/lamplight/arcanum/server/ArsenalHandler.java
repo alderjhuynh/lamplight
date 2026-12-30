@@ -234,6 +234,7 @@ public final class ArsenalHandler {
 
     public static void clearPlayer(UUID id) {
         LAST_COMBAT.remove(id);
+        CombatFlourishHandler.clearPlayer(id);
         ABLATIVE_ACTIVE.remove(id);
         PERFECT_GUARD_CD.remove(id);
         BASH_CD.remove(id);
@@ -312,6 +313,12 @@ public final class ArsenalHandler {
             return Math.min(original, AMBUSH_VISIBILITY);
         }
         return original;
+    }
+
+    static boolean recentlyFought(UUID first, UUID second, long now, long window) {
+        Long out = PLAYER_HITS.getOrDefault(first, Map.of()).get(second);
+        Long in = PLAYER_HITS.getOrDefault(second, Map.of()).get(first);
+        return (out != null && now - out <= window) || (in != null && now - in <= window);
     }
 
     private static boolean ambushOpening(LivingEntity attacker, LivingEntity victim, long now) {
@@ -459,6 +466,7 @@ public final class ArsenalHandler {
 
     private static float victimSide(ServerLevel level, LivingEntity victim, DamageSource source, LivingEntity attacker,
                                     float a, long now) {
+        a = CombatFlourishHandler.modifyIncoming(victim, attacker, a, now);
         Exposed exposed = EXPOSED.get(victim.getUUID());
         if (exposed != null) {
             if (exposed.until() < now) {
@@ -627,6 +635,7 @@ public final class ArsenalHandler {
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 8, 0.2D, 0.2D, 0.2D, 0.4D);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.7F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.9F);
+        CombatFlourishHandler.onParry(player, source);
         return true;
     }
 
@@ -713,6 +722,7 @@ public final class ArsenalHandler {
     private static void meleeAfterHit(ServerLevel level, LivingEntity attacker, ItemStack weapon, LivingEntity victim,
                                       DamageSource source, long now) {
         int l;
+        CombatFlourishHandler.afterMeleeHit(level, attacker, weapon, victim, now);
         boolean smash = isSmash(attacker, weapon);
         if (smash) {
             double fall = attacker.fallDistance;
@@ -1656,6 +1666,7 @@ public final class ArsenalHandler {
         long now = server.overworld().getGameTime();
         ArsenalTools.tickGlobal(server);
         StunHandler.tick(server);
+        CombatFlourishHandler.tick(now);
         tickRain(server);
         tickFlames(server);
         tickBellowsDots(server);

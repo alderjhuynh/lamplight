@@ -1573,6 +1573,11 @@ public final class RebuildHandler {
         SWING_SCALE.put(player.getUUID(), scale);
     }
 
+    static boolean fullyCharged(Player player) {
+        Float scale = SWING_SCALE.get(player.getUUID());
+        return scale != null && scale >= 0.999F;
+    }
+
     private static void rhythm(ServerLevel level, LivingEntity attacker, LivingEntity victim, float amount, int lvl) {
         if (!(attacker instanceof Player player)) return;
 

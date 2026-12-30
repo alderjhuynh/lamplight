@@ -200,6 +200,7 @@ public final class ArmorEffects {
         player.setDeltaMovement(v.x - wall.getStepX() * 0.06D, 0.7D, v.z - wall.getStepZ() * 0.06D);
         player.hurtMarked = true;
         player.fallDistance = 0.0D;
+        com.aura.lamplight.puppeteer.MovementPoseState.wallKicked(player);
         if (player.tickCount % 4 == 0) {
             level.sendParticles(ParticleTypes.POOF, player.getX() + wall.getStepX() * 0.4, player.getY(0.4),
                     player.getZ() + wall.getStepZ() * 0.4, 6, 0.15, 0.2, 0.15, 0.02);

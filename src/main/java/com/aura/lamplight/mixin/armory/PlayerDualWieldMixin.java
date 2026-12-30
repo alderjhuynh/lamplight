@@ -44,6 +44,9 @@ public abstract class PlayerDualWieldMixin implements DualWieldedPlayer {
 
 	@Inject(method = "attack", at = @At("RETURN"))
 	private void armory$endAttack(Entity target, CallbackInfo ci) {
+		if (armory$offhandAttack && (Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
+			com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("offhand_stab_" + (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? "left" : "right")), "attack");
+		}
 		armory$offhandAttack = false;
 	}
 

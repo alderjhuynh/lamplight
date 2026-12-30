@@ -46,6 +46,7 @@ public record JewelingSetPatternPayload(int containerId, Optional<Identifier> te
 						}
 					}
 					ServerPlayer player = context.player();
+                    com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "pattern_set", net.minecraft.world.InteractionHand.MAIN_HAND);
 					menu.sendAllDataToRemote();
 					ServerPlayNetworking.send(player, new JewelingPatternAppliedPayload(
 							menu.containerId, Optional.ofNullable(menu.patternId())));

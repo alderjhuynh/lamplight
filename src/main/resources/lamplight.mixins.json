@@ -92,7 +92,7 @@
     "arcanum.WhirlwindMixin",
     "arcanum.ZephyrRollEntityMixin",
     "arcanum.ZephyrRollPlayerMixin",
-    "puppeteer.BlockPlaceAnimationMixin",
+    "puppeteer.BlockUseAnimationMixin", "puppeteer.EntityUseAnimationMixin", "puppeteer.SlotClickAnimationMixin", "puppeteer.BundleAnimationMixin", "puppeteer.ReleaseShotAnimationMixin", "puppeteer.CrossbowShotAnimationMixin", "puppeteer.TridentThrowAnimationMixin", "puppeteer.BucketAnimationMixin", "puppeteer.HorseInventoryAnimationMixin", "puppeteer.TotemAnimationMixin", "puppeteer.BlockPlaceAnimationMixin",
     "puppeteer.DropAnimationMixin",
     "puppeteer.FishingAnimationMixin",
     "puppeteer.ThrowAnimationMixin",

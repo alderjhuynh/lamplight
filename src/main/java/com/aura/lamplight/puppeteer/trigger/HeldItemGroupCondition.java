@@ -80,6 +80,9 @@ public record HeldItemGroupCondition(Group group, InteractionHand hand) implemen
         MAP("map", stack -> stack.getItem() instanceof net.minecraft.world.item.MapItem),
         BRUSH("brush", stack -> stack.getItem() instanceof net.minecraft.world.item.BrushItem),
         GOAT_HORN("goat_horn", stack -> stack.getItem() instanceof net.minecraft.world.item.InstrumentItem),
+        BUNDLE("bundle", stack -> stack.getItem() instanceof net.minecraft.world.item.BundleItem),
+        LUNGE_SPEAR("lunge_spear", stack -> stack.is(ItemTags.SPEARS) && stack.getEnchantments().keySet().stream()
+            .anyMatch(holder -> holder.is(net.minecraft.world.item.enchantment.Enchantments.LUNGE))),
         THROWABLE("throwable", stack -> heldItemPath(stack).endsWith("snowball")
             || heldItemPath(stack).endsWith("ender_pearl")
             || heldItemPath(stack).endsWith("egg")),

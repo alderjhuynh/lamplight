@@ -115,6 +115,7 @@ public final class RapierCombat {
 		double backZ = -Math.cos(yaw);
 		Vec3 motion = player.getDeltaMovement();
 		double y = player.onGround() ? PARRY_HOP_LIFT : motion.y;
+		com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "parry_hop", net.minecraft.world.InteractionHand.MAIN_HAND);
 		player.setSprinting(false);
 		player.setDeltaMovement(backX * PARRY_HOP_STRENGTH, y, backZ * PARRY_HOP_STRENGTH);
 		player.hurtMarked = true;
@@ -209,6 +210,7 @@ public final class RapierCombat {
 		if (wasThrust) {
 			s.hits = 0;
 			thrustEffects(player, target);
+			com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("fleche_" + (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? "right" : "left")), "attack");
 			com.aura.lamplight.arcanum.server.ArsenalHandler.onRapierThrust(player);
 		} else {
 			s.hits++;

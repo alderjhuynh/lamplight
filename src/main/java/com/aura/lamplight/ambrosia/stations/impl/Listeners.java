@@ -226,6 +226,9 @@ public final class Listeners {
       @Override
       public void onCustomAction(StationContext station, Player player, String action, CompoundTag data) {
          this.logic.onCustomAction(station, player, action, data);
+         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.aura.lamplight.puppeteer.KitchenAnimations.act(serverPlayer, action);
+         }
 
          for (StationListener listener : this.listeners) {
             Listeners.run(listener, () -> listener.onCustomAction(station, player, action, data));

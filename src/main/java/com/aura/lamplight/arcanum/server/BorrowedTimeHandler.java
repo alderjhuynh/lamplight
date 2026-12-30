@@ -77,6 +77,7 @@ public final class BorrowedTimeHandler {
         player.setHealth(player.getMaxHealth());
         player.clearFire();
         player.setAirSupply(player.getMaxAirSupply());
+        com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("borrowed_time"));
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 0.6F);

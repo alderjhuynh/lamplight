@@ -121,6 +121,7 @@ public final class WaystoneChanneling {
 		destination.sendParticles(ModParticles.WAYSTONE_TELEPORT,
 				stand.getX() + 0.5, stand.getY() + 1.2, stand.getZ() + 0.5,
 				24, 0.5, 0.8, 0.5, 0.04);
+		com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("blink_arrive"));
 		destination.playSound(null, stand, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 

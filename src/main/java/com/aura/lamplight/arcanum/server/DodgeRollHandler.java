@@ -56,6 +56,7 @@ public final class DodgeRollHandler {
         player.getCooldowns().addCooldown(piece, ZephyrState.COOLDOWN_TICKS);
         ZephyrState.start(player, yaw);
         player.applyPostImpulseGraceTime(ZephyrState.ROLL_TICKS);
+        com.aura.lamplight.puppeteer.PlayerActionAnimations.cancel(player);
         PlayerAnimationTracker.playOnce(player, ANIMATION);
 
         ServerLevel level = (ServerLevel) player.level();

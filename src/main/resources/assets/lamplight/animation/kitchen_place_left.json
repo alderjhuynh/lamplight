@@ -1,0 +1,163 @@
+{
+  "id": "lamplight:kitchen_place_left",
+  "length_ticks": 11,
+  "loop": false,
+  "priority": 0,
+  "trigger": {
+    "type": "lamplight:manual"
+  },
+  "event": "use_item",
+  "replaces": [
+    "left_arm",
+    "right_arm"
+  ],
+  "timing": {
+    "fade_in_ticks": 2
+  },
+  "channels": [
+    {
+      "part": "left_arm",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            -70,
+            14,
+            0
+          ]
+        },
+        {
+          "time": 4,
+          "rotation": [
+            -44,
+            12,
+            0
+          ],
+          "translation": [
+            0,
+            0.72,
+            -4.08
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 11,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "right_arm",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            -55,
+            -20,
+            0
+          ]
+        },
+        {
+          "time": 4,
+          "rotation": [
+            -32,
+            -22,
+            0
+          ],
+          "translation": [
+            0,
+            0.22,
+            -3.08
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 11,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "head",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            0.0,
+            0,
+            0
+          ]
+        },
+        {
+          "time": 4,
+          "rotation": [
+            19.6,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            0.26,
+            -2.49
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 11,
+          "rotation": [
+            0.0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "body",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "time": 4,
+          "rotation": [
+            12,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            0.26,
+            -2.49
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 11,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    }
+  ]
+}

@@ -60,6 +60,7 @@ public final class SeveringStepHandler {
         }
         Vec3 from = caster.position();
         move(level, caster, destination, caster.getYRot(), caster.getXRot());
+        com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(caster, com.aura.lamplight.puppeteer.Puppeteer.id("blink_arrive"));
         caster.resetFallDistance();
         departArrive(level, caster, from, destination);
     }

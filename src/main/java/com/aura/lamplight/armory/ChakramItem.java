@@ -81,6 +81,10 @@ public class ChakramItem extends Item {
 		serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
 				ArmorySounds.CHAKRAM_THROW, SoundSource.PLAYERS, 0.9F, 0.95F + serverLevel.getRandom().nextFloat() * 0.15F);
 
+		if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+			com.aura.lamplight.puppeteer.PlayerActionAnimations.play(serverPlayer, "chakram_throw", hand);
+		}
+
 		return InteractionResult.SUCCESS;
 	}
 

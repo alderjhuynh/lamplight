@@ -109,6 +109,7 @@ public final class FlameStrikeHandler {
         if (window.attacks % window.attacksPerStrike != 0) {
             return;
         }
+        com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("flame_strike"), "attack");
 
         PENDING_STRIKES.add(player);
         window.strikes++;

@@ -97,6 +97,9 @@ public class ScytheItem extends Item {
 				&& !player.level().isClientSide()
 				&& isCrit(player)) {
 			dragHitEntity(target, player, CRIT_DRAG_FORCE);
+			if (player instanceof ServerPlayer serverPlayer) {
+				com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(serverPlayer, com.aura.lamplight.puppeteer.Puppeteer.id("scythe_drag"), "attack");
+			}
 		}
 	}
 

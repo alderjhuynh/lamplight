@@ -56,6 +56,9 @@ public class CharmItem extends Item {
 			player.addItem(worn);
 		}
 		stack.shrink(1);
+		if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+			com.aura.lamplight.puppeteer.PlayerActionAnimations.play(serverPlayer, "charm_equip", hand);
+		}
 		level.playSound(null, player.blockPosition(), TinkererSounds.CHARM_EQUIP,
 				SoundSource.PLAYERS, 1.0F, 1.0F);
 		player.containerMenu.broadcastChanges();

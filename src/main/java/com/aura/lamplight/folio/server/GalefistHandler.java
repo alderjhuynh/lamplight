@@ -74,6 +74,9 @@ public final class GalefistHandler {
         SpellKit.later(STRIKE_DELAY, () -> {
             if (caster.isAlive() && !caster.isRemoved() && caster.level() == level) {
                 strike(level, caster, origin, dir, spellLevel, power);
+                if (caster instanceof ServerPlayer player) {
+                    com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("galefist_recoil"));
+                }
             }
         });
     }

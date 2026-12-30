@@ -2,9 +2,11 @@
   "id": "lamplight:spear_lunge_var_1",
   "length_ticks": 20,
   "loop": false,
-  "priority": 0,
+  "priority": 525,
   "trigger": {
-    "type": "lamplight:manual"
+    "type": "lamplight:held_item_group",
+    "group": "lunge_spear",
+    "hand": "main_hand"
   },
   "channels": [
     {
@@ -5689,5 +5691,12 @@
     }
   ],
   "additive": false,
-  "hold_last_frame": false
+  "hold_last_frame": false,
+  "event": "attack",
+  "replaces": [
+    "left_arm",
+    "left_leg",
+    "right_arm",
+    "right_leg"
+  ]
 }

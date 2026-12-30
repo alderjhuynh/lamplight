@@ -32,12 +32,27 @@ public final class PlayerActionAnimations {
         start(player, ACTIONS, Puppeteer.id(name + "_" + side(player, hand)));
     }
 
+    public static void playWithHead(final ServerPlayer player, final String name, final String headName,
+            final InteractionHand hand) {
+        if (player.isSpectator() || !player.isAlive() || player.isSleeping()) {
+            return;
+        }
+        cancel(player);
+        String side = side(player, hand);
+        start(player, ACTIONS, Puppeteer.id(name + "_" + side));
+        start(player, ACTIONS, Puppeteer.id(headName + "_" + side));
+    }
+
+    /** Stops whatever action or item draw is running. */
     public static void cancel(final ServerPlayer player) {
         stop(player, ACTIONS);
         stop(player, DRAWS);
     }
 
     static void forget(final UUID uuid) {
+        BodyStateAnimations.forget(uuid);
+        MovementPoseState.forget(uuid);
+        KitchenAnimations.forget(uuid);
         HANDS.remove(uuid);
         ACTIONS.remove(uuid);
         DRAWS.remove(uuid);

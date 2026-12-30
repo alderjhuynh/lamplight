@@ -1,0 +1,395 @@
+{
+  "id": "lamplight:spear_vault",
+  "length_ticks": 26,
+  "loop": false,
+  "priority": 40,
+  "trigger": {
+    "type": "lamplight:manual"
+  },
+  "event": "use_item",
+  "replaces": [
+    "right_arm",
+    "left_arm",
+    "right_leg",
+    "left_leg"
+  ],
+  "timing": {
+    "fade_in_ticks": 1
+  },
+  "channels": [
+    {
+      "part": "right_arm",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            -34,
+            -10,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.39,
+            -2.76
+          ]
+        },
+        {
+          "time": 3,
+          "rotation": [
+            -4,
+            -16,
+            0
+          ],
+          "translation": [
+            0.0,
+            1.34,
+            -7.0
+          ],
+          "easing": "ease_in_quad"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -182,
+            -18,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.05,
+            1.05
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 15,
+          "rotation": [
+            -86,
+            8,
+            24
+          ],
+          "translation": [
+            0.0,
+            0.15,
+            -1.74
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 26,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "left_arm",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            -44,
+            30,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.39,
+            -2.76
+          ]
+        },
+        {
+          "time": 3,
+          "rotation": [
+            -22,
+            34,
+            0
+          ],
+          "translation": [
+            0.0,
+            1.34,
+            -5.0
+          ],
+          "easing": "ease_in_quad"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -174,
+            26,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.05,
+            1.05
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 15,
+          "rotation": [
+            -50,
+            0,
+            -60
+          ],
+          "translation": [
+            0.0,
+            0.15,
+            -1.74
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 26,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "head",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            4.8,
+            0.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.46,
+            -3.31
+          ]
+        },
+        {
+          "time": 3,
+          "rotation": [
+            19.0,
+            0.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            1.61,
+            -6.0
+          ],
+          "easing": "ease_in_quad"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            4.2,
+            0.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.07,
+            1.25
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 15,
+          "rotation": [
+            13.0,
+            0.0,
+            0.0
+          ],
+          "translation": [
+            0.0,
+            0.18,
+            -2.08
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 26,
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "right_leg",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "time": 3,
+          "rotation": [
+            -30,
+            0,
+            0
+          ],
+          "easing": "ease_in_quad"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -64,
+            0,
+            4
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 15,
+          "rotation": [
+            -50,
+            0,
+            4
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 26,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "left_leg",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "time": 3,
+          "rotation": [
+            16,
+            0,
+            0
+          ],
+          "easing": "ease_in_quad"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -46,
+            0,
+            -4
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 15,
+          "rotation": [
+            26,
+            0,
+            -4
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 26,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    },
+    {
+      "part": "body",
+      "keyframes": [
+        {
+          "time": 0,
+          "rotation": [
+            16,
+            0,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.46,
+            -3.31
+          ]
+        },
+        {
+          "time": 3,
+          "rotation": [
+            30,
+            0,
+            0
+          ],
+          "translation": [
+            0.0,
+            1.61,
+            -6.0
+          ],
+          "easing": "ease_in_quad"
+        },
+        {
+          "time": 8,
+          "rotation": [
+            -6,
+            0,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.07,
+            1.25
+          ],
+          "easing": "ease_out_cubic"
+        },
+        {
+          "time": 15,
+          "rotation": [
+            10,
+            0,
+            0
+          ],
+          "translation": [
+            0.0,
+            0.18,
+            -2.08
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "time": 26,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "easing": "ease_in_out"
+        }
+      ]
+    }
+  ]
+}

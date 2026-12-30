@@ -1,7 +1,7 @@
 {
   "id": "lamplight:crossbow_shoot_left",
   "length_ticks": 15,
-  "loop": true,
+  "loop": false,
   "priority": 0,
   "trigger": {
     "type": "lamplight:manual"
@@ -1318,5 +1318,10 @@
     }
   ],
   "additive": false,
-  "hold_last_frame": false
+  "hold_last_frame": false,
+  "event": "use_item",
+  "replaces": [
+    "left_arm",
+    "right_arm"
+  ]
 }

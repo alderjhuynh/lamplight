@@ -24,6 +24,7 @@ public final class LocalActionDetector {
     }
 
     private static boolean lastSwapOffhandDown = false;
+    private static boolean lastInspectDown = false;
 
     private static int airborneTicks = 0;
 
@@ -70,6 +71,13 @@ public final class LocalActionDetector {
             send("swap_offhand");
         }
         lastSwapOffhandDown = swappingOffhand;
+
+        boolean inspecting = com.aura.lamplight.puppeteer.fpanims.FpAnimsClient.CUSTOM_KEY != null
+            && com.aura.lamplight.puppeteer.fpanims.FpAnimsClient.CUSTOM_KEY.isDown();
+        if (inspecting && !lastInspectDown && !client.player.getMainHandItem().isEmpty()) {
+            send("inspect");
+        }
+        lastInspectDown = inspecting;
         
         boolean freshPress = jumpDown && !lastJumpDown;
         lastJumpDown = jumpDown;

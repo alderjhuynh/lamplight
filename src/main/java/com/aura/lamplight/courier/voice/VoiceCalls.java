@@ -80,10 +80,22 @@ public final class VoiceCalls {
 
 		switch (cmd.action()) {
 			case DIAL -> dial(server, player, cmd.peer(), now);
-			case ACCEPT -> accept(server, player, cmd.callId(), now);
-			case DECLINE, HANG_UP -> BOOK.end(self, cmd.callId()).ifPresent(call -> finish(server, call, self, false));
-			case MUTE -> relayMute(server, self, Event.PEER_MUTED);
-			case UNMUTE -> relayMute(server, self, Event.PEER_UNMUTED);
+			case ACCEPT -> {
+				com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "phone_answer", net.minecraft.world.InteractionHand.MAIN_HAND);
+				accept(server, player, cmd.callId(), now);
+			}
+			case DECLINE, HANG_UP -> BOOK.end(self, cmd.callId()).ifPresent(call -> {
+				com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "phone_decline", net.minecraft.world.InteractionHand.MAIN_HAND);
+				finish(server, call, self, false);
+			});
+			case MUTE -> {
+				com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "phone_mute", net.minecraft.world.InteractionHand.MAIN_HAND);
+				relayMute(server, self, Event.PEER_MUTED);
+			}
+			case UNMUTE -> {
+				com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "phone_mute", net.minecraft.world.InteractionHand.MAIN_HAND);
+				relayMute(server, self, Event.PEER_UNMUTED);
+			}
 			case INVALID -> {
 			}
 		}

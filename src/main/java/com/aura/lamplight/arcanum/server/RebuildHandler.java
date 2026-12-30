@@ -448,6 +448,9 @@ public final class RebuildHandler {
             return;
         }
         FEINT_ARMED.put(id, player.tickCount);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(serverPlayer, com.aura.lamplight.puppeteer.Puppeteer.id("feint"), "attack");
+        }
         if (player instanceof ServerPlayer sp
                 && lvl(player.getMainHandItem(), ArcanumEnchantments.QUICKDRAW) > 0) {
             ArsenalHandler.flicker(sp, player.getMainHandItem());

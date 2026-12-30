@@ -46,6 +46,18 @@ public final class ArcanumPackets {
         }
     }
 
+    public record MovementPosePayload(boolean sliding, boolean waveDashing) implements CustomPacketPayload {
+        public static final Type<MovementPosePayload> TYPE = new Type<>(Arcanum.id("movement_pose"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MovementPosePayload> CODEC =
+                StreamCodec.composite(ByteBufCodecs.BOOL, MovementPosePayload::sliding,
+                        ByteBufCodecs.BOOL, MovementPosePayload::waveDashing, MovementPosePayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record DashPayload(boolean backwards) implements CustomPacketPayload {
         public static final Type<DashPayload> TYPE = new Type<>(Arcanum.id("dash"));
         public static final StreamCodec<RegistryFriendlyByteBuf, DashPayload> CODEC =

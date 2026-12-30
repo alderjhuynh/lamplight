@@ -172,6 +172,7 @@ public final class WindSpells {
         static void parry(final ServerLevel level, final ServerPlayer player, final DamageSource source) {
             int spellLevel = TimedBuffs.level(player, COUNTER_STANCE);
             TimedBuffs.end(player, COUNTER_STANCE);
+            com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("counter_parry"));
             Fx fx = Fx.on(level);
             Vec3 chest = player.position().add(0.0D, 1.1D, 0.0D);
             Vec3 view = player.getViewVector(1.0F);
@@ -220,6 +221,7 @@ public final class WindSpells {
             flat = flat.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : flat.normalize();
             double power = power(spellLevel);
             Vec3 velocity = flat.scale(power).add(0.0D, 0.28D + Math.max(0.0D, view.y) * 0.4D, 0.0D);
+            com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("skystep"));
             Vec3 feet = player.position();
             player.setDeltaMovement(velocity);
             player.hurtMarked = true;

@@ -1339,6 +1339,7 @@ public final class ArsenalHandler {
             return;
         }
         VAULT_CD.put(player.getUUID(), now + VAULT_COOLDOWN_TICKS);
+        com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("spear_vault"), "attack");
         player.getCooldowns().addCooldown(held, VAULT_COOLDOWN_TICKS);
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0.0D, look.z);
@@ -1381,6 +1382,7 @@ public final class ArsenalHandler {
             return;
         }
         SIDESTEP_CD.put(player.getUUID(), now + SIDESTEP_COOLDOWN_TICKS);
+        com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id(direction == 0 ? "sidestep_left" : direction == 1 ? "sidestep_right" : "sidestep_back"));
         if (!legs.isEmpty()) {
             player.getCooldowns().addCooldown(legs, SIDESTEP_COOLDOWN_TICKS);
         }

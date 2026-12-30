@@ -56,6 +56,7 @@ public final class DragonbladeHandler {
                 ServerLevel level = sp.level();
                 Vec3 tp = target.position();
                 sp.teleportTo(level, tp.x, tp.y, tp.z, java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
+                com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(sp, com.aura.lamplight.puppeteer.Puppeteer.id("blink_strike"), "attack");
                 state.teleportedEntities.add(target.getUUID());
                 state.expiry = level.getGameTime() + state.resetTicks;
                 state.durationTicks = state.resetTicks;

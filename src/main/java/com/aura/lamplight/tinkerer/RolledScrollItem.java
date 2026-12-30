@@ -44,6 +44,7 @@ public class RolledScrollItem extends Item {
             return InteractionResult.FAIL;
         }
         stack.consume(1, player);
+        com.aura.lamplight.puppeteer.PlayerActionAnimations.play(server, "slot_unlock", hand);
         level.playSound(null, player.blockPosition(),
                 SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
         server.containerMenu.broadcastChanges();

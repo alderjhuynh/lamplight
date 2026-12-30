@@ -1410,5 +1410,6 @@
     }
   ],
   "additive": false,
-  "hold_last_frame": false
+  "hold_last_frame": false,
+  "event": "use_item"
 }

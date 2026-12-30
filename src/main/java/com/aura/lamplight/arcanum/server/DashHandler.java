@@ -20,6 +20,7 @@ public final class DashHandler {
 
                     CapstoneHandler.onDash(player);
                     DefenseHandler.onMobility(player);
+                    com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id(payload.backwards() ? "dash_back" : "dash"));
 
                     ServerLevel level = (ServerLevel) player.level();
                     var random = player.getRandom();

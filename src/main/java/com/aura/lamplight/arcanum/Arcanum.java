@@ -29,6 +29,10 @@ public class Arcanum implements ModInitializer {
 		LOGGER.info("Arcanum initialized");
 
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.GlidePayload.TYPE, ArcanumPackets.GlidePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.MovementPosePayload.TYPE, ArcanumPackets.MovementPosePayload.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(ArcanumPackets.MovementPosePayload.TYPE,
+				(payload, context) -> context.server().execute(() -> com.aura.lamplight.puppeteer.MovementPoseState.set(
+						context.player(), payload.sliding(), payload.waveDashing())));
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.AerodynamicsPayload.TYPE, ArcanumPackets.AerodynamicsPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DashPayload.TYPE, ArcanumPackets.DashPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DodgeRollPayload.TYPE, ArcanumPackets.DodgeRollPayload.CODEC);

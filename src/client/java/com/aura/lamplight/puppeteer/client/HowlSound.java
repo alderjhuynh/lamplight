@@ -20,7 +20,6 @@ import org.lwjgl.BufferUtils;
 
 public class HowlSound extends AbstractTickableSoundInstance {
 
-    // Read straight from the mod jar: resource ids can't contain capital letters, and the file keeps its name.
     private static final String FILE = "/assets/lamplight/easter_egg/AUUUUUUUU.ogg";
 
     private final Entity entity;
@@ -70,7 +69,6 @@ public class HowlSound extends AbstractTickableSoundInstance {
         }, Util.nonCriticalIoPool());
     }
 
-    // Stereo sounds aren't positioned in the world, so mix down to mono for distance falloff and direction.
     private static AudioStream mono(final AudioStream source) {
         AudioFormat format = source.getFormat();
         int channels = format.getChannels();

@@ -50,6 +50,8 @@ public final class ArmorLoadouts {
 
 		ArmorLoadout target = next.loadout(index);
 		equip(player, target.armor());
+		com.aura.lamplight.puppeteer.PlayerAnimationTracker.skipNextEquipAnimation(player);
+		com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "loadout_swap", net.minecraft.world.InteractionHand.MAIN_HAND);
 		next = next.withLoadout(index, target.withArmor(ArmorLoadout.emptyArmor())).withActive(index);
 		set(player, next);
 

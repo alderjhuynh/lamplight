@@ -16,6 +16,11 @@ public final class WaypointTeleport {
         try {
             var conn = mc.player.connection;
             if (conn != null) {
+                if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(
+                        com.aura.lamplight.puppeteer.network.PlayerActionPayload.TYPE)) {
+                    net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                            new com.aura.lamplight.puppeteer.network.PlayerActionPayload("waypoint"));
+                }
                 conn.sendCommand(cmd);
                 return;
             }

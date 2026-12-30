@@ -294,6 +294,8 @@ public final class AbilityManager {
 			default -> Abilities.excavate(player, level, pos, state);
 		};
 		if (done) {
+			com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id(id == AbilityId.VEINMINING ? "veinmine"
+					: id == AbilityId.TREECAPITATOR ? "treecapitator" : "excavate"), "attack");
 			consume(player, id, 0);
 		} else {
 			fizzle(player);
@@ -307,12 +309,14 @@ public final class AbilityManager {
 		}
 		if (id == AbilityId.FLURRY) {
 			if (Abilities.flurry(player)) {
+				com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("flurry"), "attack");
 				consume(player, id, Abilities.flurryDuration(player));
 				DerivedStats.refresh(player);
 			} else {
 				fizzle(player);
 			}
 		} else if (Abilities.earthshaker(player, level, target)) {
+			com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("earthshaker"), "attack");
 			consume(player, id, 0);
 		} else {
 			fizzle(player);
@@ -324,6 +328,7 @@ public final class AbilityManager {
 			return;
 		}
 		if (Abilities.chargedShot(player, arrow)) {
+			com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("charged_shot"));
 			consume(player, AbilityId.CHARGED_SHOT, 0);
 		} else {
 			fizzle(player);
@@ -337,6 +342,7 @@ public final class AbilityManager {
 		AbilityId id = readied(player, AbilityId.EVASION, AbilityId.AEGIS);
 		if (id == AbilityId.EVASION && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			if (Abilities.evasion(player)) {
+				com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(player, com.aura.lamplight.puppeteer.Puppeteer.id("evasion"));
 				consume(player, id, 0);
 				player.level().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.8F);
 				return 0.0F;

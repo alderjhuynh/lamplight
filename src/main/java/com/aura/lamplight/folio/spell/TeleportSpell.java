@@ -85,6 +85,10 @@ public final class TeleportSpell extends MultiCastSpell {
             return;
         }
 
+        if ((Object) caster instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(serverPlayer, com.aura.lamplight.puppeteer.Puppeteer.id("blink_arrive"));
+        }
+
         double endY = caster.getY() + caster.getBbHeight() * 0.5D;
         level.playSound(null, startX, startY, startZ,
             SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.4F);

@@ -86,6 +86,9 @@ public class BackpackItem extends Item {
                 return new BackpackMenu(containerId, inventory, inventorySlot);
             }
         });
+        if (opened.isPresent()) {
+            com.aura.lamplight.puppeteer.PlayerActionAnimations.play(serverPlayer, "backpack_open", net.minecraft.world.InteractionHand.MAIN_HAND);
+        }
         if (previous != serverPlayer.containerMenu) {
             previous.resumeRemoteUpdates();
         }

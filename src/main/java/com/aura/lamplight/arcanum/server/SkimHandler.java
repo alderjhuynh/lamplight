@@ -35,6 +35,10 @@ public final class SkimHandler {
                 context.server().execute(() -> handle(context.player(), payload)));
     }
 
+    public static boolean isSkimming(ServerPlayer player) {
+        return STATES.containsKey(player.getUUID());
+    }
+
     private static void handle(ServerPlayer player, ArcanumPackets.SkimPayload payload) {
         switch (payload.phase()) {
             case ArcanumPackets.SkimPayload.START -> start(player);

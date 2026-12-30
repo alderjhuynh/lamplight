@@ -84,6 +84,7 @@ public final class PlayerAnimationTracker {
     private static final float GATE_SMOOTHING = 0.8F;
     private static final float RATE_BROADCAST_DELTA = 0.05F;
     private static final int EVENT_COOLDOWN_TICKS = 10;
+    private static final int CLAIM_TICKS = 3;
 
     public static void initialize() {
         PayloadTypeRegistry.serverboundPlay().register(PlayerActionPayload.TYPE, PlayerActionPayload.STREAM_CODEC);
@@ -133,6 +134,8 @@ public final class PlayerAnimationTracker {
                 playEvent(player, EventKind.ATTACK);
             }
             case "attack_hold" -> playEvent(player, EventKind.ATTACK_HOLD);
+            case "inspect" -> PlayerActionAnimations.play(player, "inspect", InteractionHand.MAIN_HAND);
+            case "waypoint" -> playOnce(player, Puppeteer.id("blink_arrive"));
             case "swap_offhand" -> {
                 EmoteManager.stop(player);
                 playEvent(player, EventKind.SWAP, Puppeteer.id("item_switch"));
@@ -254,6 +257,21 @@ public final class PlayerAnimationTracker {
         startOverlay(player, definition, player.level().getGameTime());
     }
 
+    public static void claim(final ServerPlayer player, final Identifier animationId, final String clientAction) {
+        String kind = switch (clientAction) {
+            case "jump" -> EventKind.JUMP.name();
+            case "attack" -> EventKind.ATTACK.name();
+            default -> throw new IllegalArgumentException(clientAction);
+        };
+        LAST_EVENT_AT.computeIfAbsent(player.getUUID(), id -> new ConcurrentHashMap<>())
+            .put(kind, player.level().getGameTime() - EVENT_COOLDOWN_TICKS + CLAIM_TICKS);
+        playOnce(player, animationId);
+    }
+
+    public static void skipNextEquipAnimation(final ServerPlayer player) {
+        EQUIP_SNAPSHOTS.remove(player.getUUID());
+    }
+
     public static void hold(final ServerPlayer player, final Identifier animationId) {
         AnimationDefinition definition = AnimationDefinitions.byId(animationId);
         if (definition == null) {
@@ -361,6 +379,7 @@ public final class PlayerAnimationTracker {
         puppeteer$detectEquips(player, uuid);
         PlayerActionAnimations.tick(player);
         EmoteManager.tick(player);
+        BodyStateAnimations.tick(player);
         final Identifier sitRoll = puppeteer$refreshSitRoll(player, uuid);
         State state = STATES.get(uuid);
 

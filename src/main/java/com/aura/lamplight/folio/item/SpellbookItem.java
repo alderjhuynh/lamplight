@@ -196,6 +196,7 @@ public class SpellbookItem extends CharmItem {
                 return InteractionResult.FAIL;
             }
             other.shrink(1);
+            com.aura.lamplight.puppeteer.PlayerActionAnimations.play(server, "spellbook_inscribe", hand);
             server.sendSystemMessage(Component.translatable(
                 "message.lamplight.spellbook.inscribed", heldSpell.name()
             ).withStyle(ChatFormatting.AQUA), true);
@@ -206,6 +207,7 @@ public class SpellbookItem extends CharmItem {
         int targetSlot = hand == InteractionHand.OFF_HAND
             ? Inventory.SLOT_OFFHAND
             : server.getInventory().getSelectedSlot();
+        com.aura.lamplight.puppeteer.PlayerActionAnimations.play(server, "spellbook_open", hand);
         openMenu(server, targetSlot, stack);
         return InteractionResult.CONSUME;
     }
@@ -217,6 +219,7 @@ public class SpellbookItem extends CharmItem {
                 .withStyle(ChatFormatting.RED), true);
             return;
         }
+        com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "spellbook_open", net.minecraft.world.InteractionHand.MAIN_HAND);
         openMenu(player, SpellbookMenu.EQUIPPED_TARGET, equipped.stack());
     }
 

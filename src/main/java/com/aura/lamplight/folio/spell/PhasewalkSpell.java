@@ -48,6 +48,9 @@ public final class PhasewalkSpell extends Spell {
         }
         int spellLevel = levelOf(sourceItem);
         PhasewalkState.set(player, true);
+        if ((Object) player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(serverPlayer, com.aura.lamplight.puppeteer.Puppeteer.id("phasewalk_enter"));
+        }
         burst(level, player.position());
         SpellKit.sound(level, player, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 0.5F);
         SpellKit.sound(level, player, SoundEvents.ENDERMAN_TELEPORT, 0.6F, 0.6F);
@@ -87,6 +90,9 @@ public final class PhasewalkSpell extends Spell {
             @Override
             public void onEnd(final ServerPlayer p, final TimedBuffs.Buff buff, final boolean expired) {
                 PhasewalkState.set(p, false);
+                if (p.isAlive()) {
+                    com.aura.lamplight.puppeteer.PlayerAnimationTracker.playOnce(p, com.aura.lamplight.puppeteer.Puppeteer.id("phasewalk_exit"));
+                }
                 clearSlow(p);
                 if (p.isAlive() && !p.isRemoved() && isEmbedded(p)) {
                     Vec3 exit = findExit(p);

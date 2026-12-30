@@ -663,6 +663,12 @@ public class ThrownChakram extends Projectile implements ItemSupplier {
 					ArmorySounds.CHAKRAM_CATCH, SoundSource.PLAYERS, 0.6F, 1.5F);
 		}
 
+		if (owner instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+			com.aura.lamplight.puppeteer.PlayerActionAnimations.play(serverPlayer, "chakram_catch",
+					this.returnSlot == net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND
+							? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+
 		Vec3 c = owner.getBoundingBox().getCenter();
 		level.playSound(null, c.x, c.y, c.z, ArmorySounds.CHAKRAM_CATCH,
 				SoundSource.PLAYERS, 0.9F, 1.0F + Math.min(this.hits, 4) * 0.05F);

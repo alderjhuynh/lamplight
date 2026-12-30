@@ -18,6 +18,7 @@ public final class DoubleJumpHandler {
                     if (!MovementVerifier.verifyDoubleJump(player)) return;
                     player.resetFallDistance();
                     DefenseHandler.onMobility(player);
+                    com.aura.lamplight.puppeteer.PlayerAnimationTracker.claim(player, com.aura.lamplight.puppeteer.Puppeteer.id("double_jump"), "jump");
                     ServerLevel level = (ServerLevel) player.level();
                     for (int i = 0; i < 5; i++) {
                         level.sendParticles(

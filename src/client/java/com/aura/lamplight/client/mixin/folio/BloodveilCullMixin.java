@@ -1,6 +1,5 @@
-package com.aura.lamplight.client.mixin.arcanum;
+package com.aura.lamplight.client.mixin.folio;
 
-import com.aura.lamplight.arcanum.server.ZephyrState;
 import com.aura.lamplight.folio.server.BloodveilState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -12,14 +11,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderDispatcher.class)
-public class ZephyrCullMixin {
+public class BloodveilCullMixin {
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private <E extends Entity> void lamplight$zephyrCull(E entity, Frustum culler, double camX, double camY, double camZ,
-                                                         CallbackInfoReturnable<Boolean> cir) {
-        // A veiled player still sees themselves, as a translucent ripple (see BloodveilRendererMixin).
-        if (ZephyrState.isActive(entity)
-            || BloodveilState.isVeiled(entity) && entity != Minecraft.getInstance().player) {
+    private <E extends Entity> void lamplight$veilCull(E entity, Frustum culler, double camX, double camY, double camZ,
+                                                       CallbackInfoReturnable<Boolean> cir) {
+        if (BloodveilState.isVeiled(entity) && entity != Minecraft.getInstance().player) {
             cir.setReturnValue(false);
         }
     }

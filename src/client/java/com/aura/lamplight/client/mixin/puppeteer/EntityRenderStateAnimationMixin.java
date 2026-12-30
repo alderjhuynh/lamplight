@@ -1,5 +1,6 @@
 package com.aura.lamplight.client.mixin.puppeteer;
 
+import com.aura.lamplight.arcanum.server.ZephyrState;
 import com.aura.lamplight.puppeteer.client.AnimationClientState;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
@@ -21,5 +22,6 @@ public abstract class EntityRenderStateAnimationMixin<T extends LivingEntity, S 
         float clock = entity.level().getGameTime() + globalPartialTicks;
         ((FabricRenderState) state).setData(AnimationClientState.ANIMATION_RENDER_DATA,
             new AnimationClientState.Captured(activeSet, clock));
+        ((FabricRenderState) state).setData(AnimationClientState.ROLL_YAW, ZephyrState.yaw(entity));
     }
 }

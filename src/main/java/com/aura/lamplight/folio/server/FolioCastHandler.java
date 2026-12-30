@@ -133,7 +133,8 @@ public final class FolioCastHandler {
             return;
         }
         if (!player.isAlive() || player.isRemoved() || Frozen.is(player)
-            || com.aura.lamplight.arcanum.server.StunHandler.isStunned(player)) {
+            || com.aura.lamplight.arcanum.server.StunHandler.isStunned(player)
+            || com.aura.lamplight.arcanum.server.ZephyrState.isActive(player)) {
             return;
         }
 
@@ -484,7 +485,8 @@ public final class FolioCastHandler {
 
     public static boolean beginScrollHold(final ServerPlayer player, final ChargeSpell spell, final ItemStack scroll) {
         if (!player.isAlive() || player.isRemoved() || Frozen.is(player)
-            || com.aura.lamplight.arcanum.server.StunHandler.isStunned(player)) {
+            || com.aura.lamplight.arcanum.server.StunHandler.isStunned(player)
+            || com.aura.lamplight.arcanum.server.ZephyrState.isActive(player)) {
             return false;
         }
         UUID uuid = player.getUUID();

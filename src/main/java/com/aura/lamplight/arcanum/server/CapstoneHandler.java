@@ -66,7 +66,6 @@ public final class CapstoneHandler {
     private static final float GRAVECALLER_EXECUTE_BONUS = 6.0F;
     private static final float SHROUD_LIFESTEAL = 1.5F;
     private static final float SHROUD_LOW_HEALTH_FRACTION = 0.4F;
-    private static final float ZEPHYR_DODGE_CHANCE = 0.25F;
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(CapstoneHandler::tick);
@@ -110,25 +109,6 @@ public final class CapstoneHandler {
             handleAttackSide(level, attacker, source.getWeaponItem(), victim, source);
         }
         handleWearerSide(level, victim, attacker, source, dealt);
-    }
-
-    public static boolean tryDodge(LivingEntity victim, DamageSource source) {
-        if (RETALIATING.get()) return false;
-        if (!ArcanumEnchantmentHelper.wearsEnchantment(victim, ArcanumEnchantments.ZEPHYR)) return false;
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        if (ZephyrState.isActive(victim)) return true;
-        if (!(source.getEntity() instanceof LivingEntity)) return false;
-        boolean meleeOrProjectile = source.isDirect() || source.is(DamageTypeTags.IS_PROJECTILE);
-        if (!meleeOrProjectile) return false;
-        if (victim.getRandom().nextFloat() >= ZEPHYR_DODGE_CHANCE) return false;
-        ZephyrState.start(victim);
-        if (victim.level() instanceof ServerLevel level) {
-            level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
-                    SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.9F);
-            level.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
-                    SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
-        }
-        return true;
     }
 
     public static void onDeath(ServerLevel level, LivingEntity dead, DamageSource source) {

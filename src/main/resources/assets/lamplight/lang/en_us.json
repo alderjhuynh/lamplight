@@ -603,7 +603,7 @@
   "enchantment.lamplight.wounding": "Wounding",
   "enchantment.lamplight.wounding.desc": "Arrows ignore some armor.",
   "enchantment.lamplight.zephyr": "Zephyr",
-  "enchantment.lamplight.zephyr.desc": "Chance to dodge direct attacks, deflects projectiles, and breaks falls safely.",
+  "enchantment.lamplight.zephyr.desc": "Tap crouch while holding a direction to dodge roll, untouchable until you rise. Softens projectiles and falls.",
   "enchantment.minecraft.aqua_affinity.desc": "Lets you mine underwater at normal speed.",
   "enchantment.minecraft.bane_of_arthropods.desc": "Deals extra damage to arthropods.",
   "enchantment.minecraft.blast_protection.desc": "Reduces explosion damage and knockback.",

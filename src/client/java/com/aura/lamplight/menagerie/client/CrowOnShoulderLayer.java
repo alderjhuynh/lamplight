@@ -40,6 +40,7 @@ public class CrowOnShoulderLayer extends RenderLayer<AvatarRenderState, PlayerMo
     private void submitCrow(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
             AvatarRenderState playerState, float yRot, float xRot, boolean isLeft, boolean isBaby) {
         poseStack.pushPose();
+        this.getParentModel().root().translateAndRotate(poseStack);
         this.getParentModel().body.translateAndRotate(poseStack);
         poseStack.translate(isLeft ? 0.4F : -0.4F, -1.5F, 0.0F);
         CrowRenderState crowState = new CrowRenderState();

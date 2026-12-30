@@ -23,6 +23,7 @@ public abstract class ParrotShoulderAnimationMixin {
     private void puppeteer$followAnimatedBody(final PoseStack poseStack, final float x, final float y,
         final float z, final Operation<Void> original) {
         PlayerModel model = ((RenderLayer<AvatarRenderState, PlayerModel>) (Object) this).getParentModel();
+        model.root().translateAndRotate(poseStack);
         model.body.translateAndRotate(poseStack);
         original.call(poseStack, x, -1.5F, z);
     }

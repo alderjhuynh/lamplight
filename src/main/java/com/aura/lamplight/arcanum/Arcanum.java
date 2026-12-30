@@ -31,6 +31,7 @@ public class Arcanum implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.GlidePayload.TYPE, ArcanumPackets.GlidePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.AerodynamicsPayload.TYPE, ArcanumPackets.AerodynamicsPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DashPayload.TYPE, ArcanumPackets.DashPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DodgeRollPayload.TYPE, ArcanumPackets.DodgeRollPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.SidestepPayload.TYPE, ArcanumPackets.SidestepPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.DoubleJumpPayload.TYPE, ArcanumPackets.DoubleJumpPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ArcanumPackets.FlowGlidePayload.TYPE, ArcanumPackets.FlowGlidePayload.CODEC);
@@ -46,6 +47,7 @@ public class Arcanum implements ModInitializer {
 		JetServerHandler.register();
 		AerodynamicsHandler.register();
 		DashHandler.register();
+		com.aura.lamplight.arcanum.server.DodgeRollHandler.register();
 		com.aura.lamplight.arcanum.server.DefenseHandler.register();
 		DoubleJumpHandler.register();
 		FlowGlideHandler.register();

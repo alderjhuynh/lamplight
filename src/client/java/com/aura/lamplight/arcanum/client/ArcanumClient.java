@@ -22,6 +22,7 @@ public class ArcanumClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(Dash::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Sidestep::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Slide::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(DodgeRoll::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(DoubleJump::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(WaveDash::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(FlowGlide::tick);

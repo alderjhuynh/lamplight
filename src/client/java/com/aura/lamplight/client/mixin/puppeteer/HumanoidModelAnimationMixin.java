@@ -17,6 +17,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -112,7 +113,12 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
             }
             float weight = Math.min(1.0F, (clock - entry.firstSeen()) / AnimationClientState.FADE_TICKS);
             if (weight > 0.0F) {
-                puppeteer$applyProcedural(definition.procedural().get(), state, weight);
+                if (definition.procedural().get().equals("roll_heading")) {
+                    puppeteer$applyRollHeading(state, weight, AnimationClientState.phaseOf(activeSet, layer.animationId()),
+                        definition.lengthTicks());
+                } else {
+                    puppeteer$applyProcedural(definition.procedural().get(), state, weight);
+                }
             }
         }
 
@@ -269,6 +275,31 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         }
         if ("windbow_aim".equals(name)) {
             puppeteer$applyWindbowAim(state);
+        }
+    }
+
+    @Unique
+    private void puppeteer$applyRollHeading(final T state, final float weight, final float phase, final float length) {
+        Float worldYaw = ((FabricRenderState) state).getData(AnimationClientState.ROLL_YAW);
+        if (worldYaw == null) {
+            return;
+        }
+        float relative = Mth.wrapDegrees(worldYaw - state.bodyRot);
+        if (relative < -170.0F) {
+            relative += 360.0F;
+        }
+        float turnIn = Mth.clamp(phase / 2.0F, 0.0F, 1.0F);
+        float turnOut = Mth.clamp((length - phase) / 3.5F, 0.0F, 1.0F);
+        float yaw = (float) Math.toRadians(relative * turnIn * turnOut);
+
+        ModelPart root = ((Model<?>) (Object) this).root();
+        float x = root.x;
+        float z = root.z;
+        root.x = x * Mth.cos(yaw) + z * Mth.sin(yaw);
+        root.z = -x * Mth.sin(yaw) + z * Mth.cos(yaw);
+        root.yRot += yaw;
+        if (state.isCrouching) {
+            root.y -= 2.1F * weight;
         }
     }
 

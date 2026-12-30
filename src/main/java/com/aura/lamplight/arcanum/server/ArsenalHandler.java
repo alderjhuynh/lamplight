@@ -792,7 +792,7 @@ public final class ArsenalHandler {
     }
 
     public static boolean attackLocked(Player player) {
-        if (StunHandler.isStunned(player)) {
+        if (StunHandler.isStunned(player) || ZephyrState.isActive(player)) {
             return true;
         }
         ItemStack held = player.getMainHandItem();

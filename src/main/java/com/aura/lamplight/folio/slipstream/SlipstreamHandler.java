@@ -112,7 +112,8 @@ public final class SlipstreamHandler {
 
     private static boolean canDraw(final ServerPlayer player) {
         return TimedBuffs.active(player, WindSpells.SLIPSTREAM) && Windbow.canDraw(player)
-            && !Frozen.is(player) && !StunHandler.isStunned(player);
+            && !Frozen.is(player) && !StunHandler.isStunned(player)
+            && !com.aura.lamplight.arcanum.server.ZephyrState.isActive(player);
     }
 
     private static void draw(final ServerPlayer player) {

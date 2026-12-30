@@ -33,6 +33,10 @@ public final class AnimationClientState {
         () -> Puppeteer.id("active_animation").toString()
     );
 
+    public static final RenderStateDataKey<Float> ROLL_YAW = RenderStateDataKey.create(
+        () -> Puppeteer.id("roll_yaw").toString()
+    );
+
     private static final Map<Integer, ActiveSet> BY_ENTITY_ID = new ConcurrentHashMap<>();
     private static final Map<Identifier, Integer> LOOP_OVERRIDES = new ConcurrentHashMap<>();
     private static final Map<Integer, Map<Identifier, Seen>> LAYER_SEEN = new HashMap<>();

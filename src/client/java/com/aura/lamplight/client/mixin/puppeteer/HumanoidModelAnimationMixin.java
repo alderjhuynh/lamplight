@@ -3,6 +3,7 @@ package com.aura.lamplight.client.mixin.puppeteer;
 import com.aura.lamplight.puppeteer.animation.AnimationChannel;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
+import com.aura.lamplight.puppeteer.animation.BlendRotation;
 import com.aura.lamplight.puppeteer.animation.BodyPart;
 import com.aura.lamplight.puppeteer.animation.Vector3;
 import com.aura.lamplight.puppeteer.client.AnimationClientState;
@@ -48,6 +49,17 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
     private void puppeteer$applyAnimation(final T state, final CallbackInfo ci) {
+        AnimationClientState.Preview preview = ((FabricRenderState) state).getData(AnimationClientState.PREVIEW);
+        if (preview != null) {
+            body.resetPose();
+            rightArm.resetPose();
+            leftArm.resetPose();
+            rightLeg.resetPose();
+            leftLeg.resetPose();
+            ((Model<?>) (Object) this).root().resetPose();
+            puppeteer$applyLayer(new AnimationClientState.Layer(preview.animationId(), 0L), 1.0F, preview.phase());
+            return;
+        }
         AnimationClientState.Captured captured = ((FabricRenderState) state).getData(AnimationClientState.ANIMATION_RENDER_DATA);
         if (captured == null) {
             return;
@@ -144,10 +156,11 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
                 continue;
             }
             float since = clock - ghost.getValue().lastPresent();
-            if (since < 0.0F || since > AnimationClientState.FADE_TICKS) {
+            float fadeOut = AnimationClientState.fadeOutTicks(ghost.getKey());
+            if (since < 0.0F || since > fadeOut) {
                 continue;
             }
-            float weight = 1.0F - since / AnimationClientState.FADE_TICKS;
+            float weight = 1.0F - since / fadeOut;
             if (weight > 0.0F) {
                 puppeteer$applyLayer(new AnimationClientState.Layer(ghost.getKey(), 0L), weight,
                     AnimationClientState.phaseOf(activeSet, ghost.getKey()));
@@ -251,6 +264,9 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
                 }
                 Vector3 rotation = sampled[0];
                 Vector3 translation = sampled[1];
+                if (channel.part() == BodyPart.ROOT && weight < 1.0F) {
+                    rotation = BlendRotation.shortest(rotation);
+                }
 
                 if (!channel.scaleKeyframes().isEmpty()) {
                     part.xScale *= lerp(1.0F, sampled[2].x(), weight);

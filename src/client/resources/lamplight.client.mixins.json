@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "safeguard.ClientInkTracerMixin",
+    "puppeteer.GuiPreviewRendererMixin",
     "almanac.BiomeColorOverrideMixin",
     "almanac.BlockColorsMixin",
     "almanac.ClientLevelFoliageMixin",

@@ -2,6 +2,7 @@ package com.aura.lamplight.puppeteer;
 
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.network.AnimationLoopPayload;
+import com.aura.lamplight.puppeteer.particle.EmoteParticles;
 import com.aura.lamplight.puppeteer.network.AnimationStatePayload;
 import com.aura.lamplight.puppeteer.trigger.TriggerConditionTypes;
 import net.fabricmc.api.ModInitializer;
@@ -19,6 +20,7 @@ public class Puppeteer implements ModInitializer {
         LOGGER.info("Initializing Puppeteer");
         TriggerConditionTypes.initialize();
         AnimationDefinitions.initialize();
+        EmoteParticles.register();
 
         PayloadTypeRegistry.clientboundPlay().register(AnimationStatePayload.TYPE, AnimationStatePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AnimationLoopPayload.TYPE, AnimationLoopPayload.STREAM_CODEC);

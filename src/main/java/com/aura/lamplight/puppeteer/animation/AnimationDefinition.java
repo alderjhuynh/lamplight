@@ -24,27 +24,37 @@ public record AnimationDefinition(
     Optional<String> procedural,
     int loopStartTick,
     List<BodyPart> replaces,
-    Timing timing
+    Timing timing,
+    List<PropDefinition> props,
+    List<ParticleEvent> particles
 ) {
     public static final Codec<AnimationDefinition> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-            Identifier.CODEC.fieldOf("id").forGetter(AnimationDefinition::id),
-            Codec.INT.fieldOf("length_ticks").forGetter(AnimationDefinition::lengthTicks),
-            Codec.BOOL.optionalFieldOf("loop", false).forGetter(AnimationDefinition::loop),
-            Codec.INT.optionalFieldOf("priority", 0).forGetter(AnimationDefinition::priority),
-            TriggerConditionTypes.CODEC.fieldOf("trigger").forGetter(AnimationDefinition::trigger),
-            AnimationChannel.CODEC.listOf().fieldOf("channels").forGetter(AnimationDefinition::channels),
-            Codec.BOOL.optionalFieldOf("additive", false).forGetter(AnimationDefinition::additive),
-            Codec.BOOL.optionalFieldOf("hold_last_frame", false).forGetter(AnimationDefinition::holdLastFrame),
-            EventKind.CODEC.optionalFieldOf("event").forGetter(AnimationDefinition::eventKind),
-            Ambience.CODEC.optionalFieldOf("ambience").forGetter(AnimationDefinition::ambience),
-            PlaybackRate.CODEC.optionalFieldOf("playback_rate").forGetter(AnimationDefinition::playbackRate),
-            Codec.BOOL.optionalFieldOf("overrides_base", false).forGetter(AnimationDefinition::overridesBase),
-            Codec.STRING.optionalFieldOf("procedural").forGetter(AnimationDefinition::procedural),
-            Codec.INT.optionalFieldOf("loop_start_tick", 0).forGetter(AnimationDefinition::loopStartTick),
-            BodyPart.CODEC.listOf().optionalFieldOf("replaces", List.of()).forGetter(AnimationDefinition::replaces),
-            Timing.CODEC.optionalFieldOf("timing", Timing.DEFAULT).forGetter(AnimationDefinition::timing)
-        ).apply(instance, AnimationDefinition::new)
+        instance -> instance.ap2(
+            instance.group(
+                Identifier.CODEC.fieldOf("id").forGetter(AnimationDefinition::id),
+                Codec.INT.fieldOf("length_ticks").forGetter(AnimationDefinition::lengthTicks),
+                Codec.BOOL.optionalFieldOf("loop", false).forGetter(AnimationDefinition::loop),
+                Codec.INT.optionalFieldOf("priority", 0).forGetter(AnimationDefinition::priority),
+                TriggerConditionTypes.CODEC.fieldOf("trigger").forGetter(AnimationDefinition::trigger),
+                AnimationChannel.CODEC.listOf().fieldOf("channels").forGetter(AnimationDefinition::channels),
+                Codec.BOOL.optionalFieldOf("additive", false).forGetter(AnimationDefinition::additive),
+                Codec.BOOL.optionalFieldOf("hold_last_frame", false).forGetter(AnimationDefinition::holdLastFrame),
+                EventKind.CODEC.optionalFieldOf("event").forGetter(AnimationDefinition::eventKind),
+                Ambience.CODEC.optionalFieldOf("ambience").forGetter(AnimationDefinition::ambience),
+                PlaybackRate.CODEC.optionalFieldOf("playback_rate").forGetter(AnimationDefinition::playbackRate),
+                Codec.BOOL.optionalFieldOf("overrides_base", false).forGetter(AnimationDefinition::overridesBase),
+                Codec.STRING.optionalFieldOf("procedural").forGetter(AnimationDefinition::procedural),
+                Codec.INT.optionalFieldOf("loop_start_tick", 0).forGetter(AnimationDefinition::loopStartTick),
+                BodyPart.CODEC.listOf().optionalFieldOf("replaces", List.of()).forGetter(AnimationDefinition::replaces),
+                Timing.CODEC.optionalFieldOf("timing", Timing.DEFAULT).forGetter(AnimationDefinition::timing)
+            ).apply(instance, (id, lengthTicks, loop, priority, trigger, channels, additive, holdLastFrame,
+                    event, ambience, playbackRate, overridesBase, procedural, loopStartTick, replaces, timing)
+                -> (props, particles) -> new AnimationDefinition(id, lengthTicks, loop, priority, trigger,
+                    channels, additive, holdLastFrame, event, ambience, playbackRate, overridesBase,
+                    procedural, loopStartTick, replaces, timing, props, particles)),
+            PropDefinition.CODEC.listOf().optionalFieldOf("props", List.of()).forGetter(AnimationDefinition::props),
+            ParticleEvent.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(AnimationDefinition::particles)
+        )
     );
 
     public enum EventKind {
@@ -73,12 +83,13 @@ public record AnimationDefinition(
         );
     }
 
-    public record Timing(float fadeInTicks, float handoffTick) {
-        public static final Timing DEFAULT = new Timing(-1.0F, -1.0F);
+    public record Timing(float fadeInTicks, float handoffTick, float fadeOutTicks) {
+        public static final Timing DEFAULT = new Timing(-1.0F, -1.0F, -1.0F);
         public static final Codec<Timing> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                 Codec.FLOAT.optionalFieldOf("fade_in_ticks", -1.0F).forGetter(Timing::fadeInTicks),
-                Codec.FLOAT.optionalFieldOf("handoff_tick", -1.0F).forGetter(Timing::handoffTick)
+                Codec.FLOAT.optionalFieldOf("handoff_tick", -1.0F).forGetter(Timing::handoffTick),
+                Codec.FLOAT.optionalFieldOf("fade_out_ticks", -1.0F).forGetter(Timing::fadeOutTicks)
             ).apply(instance, Timing::new)
         );
     }

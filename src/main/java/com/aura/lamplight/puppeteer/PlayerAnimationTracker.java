@@ -4,6 +4,8 @@ import com.aura.lamplight.arcanum.server.FlowGlideHandler;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinitions;
 import com.aura.lamplight.puppeteer.animation.AnimationDefinition.EventKind;
+import com.aura.lamplight.puppeteer.emote.EmoteManager;
+import com.aura.lamplight.puppeteer.emote.Emotes;
 import com.aura.lamplight.puppeteer.network.AnimationStatePayload;
 import com.aura.lamplight.puppeteer.network.PlayerActionPayload;
 import com.aura.lamplight.puppeteer.trigger.HeldItemGroupCondition;
@@ -19,6 +21,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -102,8 +105,15 @@ public final class PlayerAnimationTracker {
                 CRAWL_HOLDING.remove(handler.getPlayer().getUUID());
                 ATTACK_PARITY.remove(handler.getPlayer().getUUID());
                 PlayerActionAnimations.forget(handler.getPlayer().getUUID());
+                EmoteManager.forget(handler.getPlayer().getUUID());
             }
         );
+        EmoteManager.initialize();
+        EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
+            if (entity instanceof ServerPlayer tracked) {
+                sendCurrentState(tracked, viewer);
+            }
+        });
         UseBlockCallback.EVENT.register(PlayerAnimationTracker::onUseBlock);
         UseItemCallback.EVENT.register(PlayerAnimationTracker::onUseItem);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(PlayerAnimationTracker::onDamaged);
@@ -118,11 +128,13 @@ public final class PlayerAnimationTracker {
             case "land" -> playEvent(player, EventKind.LAND);
             case "attack" -> {
                 ATTACK_PARITY.put(player.getUUID(), !attackParity(player));
+                EmoteManager.stop(player);
                 PlayerActionAnimations.cancel(player);
                 playEvent(player, EventKind.ATTACK);
             }
             case "attack_hold" -> playEvent(player, EventKind.ATTACK_HOLD);
             case "swap_offhand" -> {
+                EmoteManager.stop(player);
                 playEvent(player, EventKind.SWAP, Puppeteer.id("item_switch"));
             }
             default -> { }
@@ -141,6 +153,7 @@ public final class PlayerAnimationTracker {
         if (cancelled || !(entity instanceof ServerPlayer player)) {
             return;
         }
+        EmoteManager.stop(player);
 
         boolean backward = false;
         if (source.getSourcePosition() != null) {
@@ -237,6 +250,7 @@ public final class PlayerAnimationTracker {
             Puppeteer.LOGGER.warn("playOnce() called with unknown animation id {}", animationId);
             return;
         }
+        interruptEmoteFor(player, animationId);
         startOverlay(player, definition, player.level().getGameTime());
     }
 
@@ -246,6 +260,7 @@ public final class PlayerAnimationTracker {
             Puppeteer.LOGGER.warn("hold() called with unknown animation id {}", animationId);
             return;
         }
+        interruptEmoteFor(player, animationId);
         HELD.computeIfAbsent(player.getUUID(), id -> ConcurrentHashMap.newKeySet()).add(animationId);
         startOverlay(player, definition, player.level().getGameTime());
     }
@@ -272,6 +287,24 @@ public final class PlayerAnimationTracker {
         STATES.put(uuid, new State(state.continuous(), kept, state.lastBroadcast(), state.broadcastedRate(),
             state.measuredSpeed(), state.gateSpeed(), state.lastInstant(), state.previousInstant(),
             state.nextAmbientAt(), state.lastX(), state.lastZ()));
+    }
+
+    private static void interruptEmoteFor(final ServerPlayer player, final Identifier animationId) {
+        if (Emotes.byId(animationId) == null) {
+            EmoteManager.stop(player);
+        }
+    }
+
+    private static void sendCurrentState(final ServerPlayer subject, final ServerPlayer viewer) {
+        State state = STATES.get(subject.getUUID());
+        if (state == null || state.lastBroadcast().isEmpty()) {
+            return;
+        }
+        List<AnimationStatePayload.Entry> entries = state.lastBroadcast().stream()
+            .map(layer -> new AnimationStatePayload.Entry(layer.animationId(), layer.startGameTime()))
+            .toList();
+        ServerPlayNetworking.send(viewer, new AnimationStatePayload(subject.getId(), subject.level().getGameTime(),
+            state.broadcastedRate(), state.measuredSpeed(), new ArrayList<>(entries)));
     }
 
     private static boolean isHeld(final UUID uuid, final Identifier animationId) {
@@ -327,6 +360,7 @@ public final class PlayerAnimationTracker {
 
         puppeteer$detectEquips(player, uuid);
         PlayerActionAnimations.tick(player);
+        EmoteManager.tick(player);
         final Identifier sitRoll = puppeteer$refreshSitRoll(player, uuid);
         State state = STATES.get(uuid);
 
@@ -426,8 +460,9 @@ public final class PlayerAnimationTracker {
             overlays.add(layer);
         }
 
-        long nextAmbientAt = scheduleAmbient(player, state == null ? 0L : state.nextAmbientAt(),
-            overlays, gameTime);
+        long nextAmbientAt = EmoteManager.isEmoting(player)
+            ? (state == null ? 0L : state.nextAmbientAt())
+            : scheduleAmbient(player, state == null ? 0L : state.nextAmbientAt(), overlays, gameTime);
 
         float rate = 1.0F;
         if (baseDef != null && baseDef.playbackRate().isPresent()) {
@@ -634,6 +669,9 @@ public final class PlayerAnimationTracker {
         final Level level,
         final InteractionHand hand
     ) {
+        if (player instanceof ServerPlayer emoting) {
+            EmoteManager.stop(emoting);
+        }
         if (player instanceof ServerPlayer serverPlayer && !serverPlayer.isSpectator()
             && HeldItemGroupCondition.Group.FLINT.matches(serverPlayer.getItemInHand(hand))) {
             puppeteer$fireFlintUse(serverPlayer, hand);
@@ -647,6 +685,9 @@ public final class PlayerAnimationTracker {
         final InteractionHand hand,
         final BlockHitResult hitResult
     ) {
+        if (player instanceof ServerPlayer emoting) {
+            EmoteManager.stop(emoting);
+        }
         if (player instanceof ServerPlayer serverPlayer && !serverPlayer.isSpectator()
             && HeldItemGroupCondition.Group.FLINT.matches(serverPlayer.getItemInHand(hand))) {
             puppeteer$fireFlintUse(serverPlayer, hand);
@@ -743,6 +784,7 @@ public final class PlayerAnimationTracker {
                             return 0;
                         }
                         release(player, id);
+                        EmoteManager.onReleased(player, id);
                         context.getSource().sendSuccess(() -> Component.literal("Stopped animation " + id), false);
                         return 1;
                     }))

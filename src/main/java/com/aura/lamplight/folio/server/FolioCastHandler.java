@@ -213,6 +213,12 @@ public final class FolioCastHandler {
             }
         }
 
+        Component blocker = spell.castBlocker(player);
+        if (blocker != null) {
+            message(player, blocker, ChatFormatting.RED);
+            return;
+        }
+
         if (!FolioManaHandler.hasMana(player, spell.manaCost())) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_NO,
                 SoundSource.PLAYERS, 0.7F, 1.0F);
@@ -241,7 +247,7 @@ public final class FolioCastHandler {
             boolean fizzled = guarded(player,
                 () -> running.spell.castAt(player.level(), player, castSource, running.castsUsed));
             if (fizzled) {
-                FolioManaHandler.restore(player, manaPaid);
+                FolioManaHandler.refund(player, manaPaid);
                 if (activeMulti == null) {
                     startLockout(player, multiSpell, now);
                 }
@@ -347,7 +353,7 @@ public final class FolioCastHandler {
             bookCast = false;
         }
         if (fizzled) {
-            FolioManaHandler.restore(player, manaPaid);
+            FolioManaHandler.refund(player, manaPaid);
             startLockout(player, spell, now);
             sendCastingState(player, null, 0, 0, false);
             CastAnimations.end(player);
@@ -438,13 +444,17 @@ public final class FolioCastHandler {
     }
 
     public static void setCooldown(final ServerPlayer player, final Spell spell, final int ticks) {
-        int scaled = (int) Math.round(ticks * FolioHooks.spell().cooldownScale(player));
+        int scaled = (int) Math.round(ticks * cooldownScale(player));
         if (scaled <= 0) {
             return;
         }
         COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>())
             .put(spell.id(), new Cooldown(player.level().getGameTime() + scaled, scaled));
         ServerPlayNetworking.send(player, new SpellCooldownPayload(spell.id().toString(), scaled, scaled));
+    }
+
+    private static double cooldownScale(final ServerPlayer player) {
+        return FolioHooks.spell().cooldownScale(player) * Corruption.cooldownScale(player);
     }
 
     private static void startLockout(final ServerPlayer player, final Spell spell, final long now) {
@@ -465,7 +475,7 @@ public final class FolioCastHandler {
 
     private static void startCooldown(final ServerPlayer player, final Spell spell, final int level, final long now,
                                       final int activeTicks) {
-        int cooldown = (int) Math.round(spell.cooldownTicks(level, activeTicks) * FolioHooks.spell().cooldownScale(player));
+        int cooldown = (int) Math.round(spell.cooldownTicks(level, activeTicks) * cooldownScale(player));
         if (cooldown > 0) {
             if (SwirlReset.tryConsume(player, spell)) {
                 return;
@@ -532,7 +542,7 @@ public final class FolioCastHandler {
             clearSlow(player);
             spell.chargeCancel(player.level(), player, origin);
             if (origin == CastOrigin.SPELLBOOK) {
-                FolioManaHandler.restore(player, manaPaid);
+                FolioManaHandler.refund(player, manaPaid);
                 startLockout(player, spell, now);
             }
             sendCastingState(player, null, 0, 0, false);
@@ -583,7 +593,7 @@ public final class FolioCastHandler {
 
         if (holding.origin == CastOrigin.SPELLBOOK) {
             if (fizzled) {
-                FolioManaHandler.restore(player, holding.manaPaid);
+                FolioManaHandler.refund(player, holding.manaPaid);
                 startLockout(player, holding.spell, now);
             } else {
                 startCooldown(player, holding.spell, holding.level, now, held);
@@ -609,7 +619,7 @@ public final class FolioCastHandler {
         long now = player.level().getGameTime();
         int held = (int) Math.min(Integer.MAX_VALUE, now - holding.startTick);
         if (interrupted && holding.origin == CastOrigin.SPELLBOOK && !(holding.spell instanceof ChanneledSpell)) {
-            FolioManaHandler.restore(player, holding.manaPaid);
+            FolioManaHandler.refund(player, holding.manaPaid);
         } else if (holding.origin == CastOrigin.SPELLBOOK && holding.spell.cooldownOnCancel()) {
             startCooldown(player, holding.spell, holding.level, now, held);
         }
@@ -632,7 +642,7 @@ public final class FolioCastHandler {
         casting.spell.castCancelled(player.level(), player);
         sendCastingState(player, null, 0, 0, false);
         if (interrupted) {
-            FolioManaHandler.restore(player, casting.manaPaid);
+            FolioManaHandler.refund(player, casting.manaPaid);
             message(player, "message.lamplight.spellbook.interrupted", ChatFormatting.RED);
         }
     }
@@ -669,6 +679,10 @@ public final class FolioCastHandler {
 
     public static boolean isCasting(final ServerPlayer player) {
         return CASTING.containsKey(player.getUUID()) || HOLDING.containsKey(player.getUUID());
+    }
+
+    static boolean isWindingUp(final ServerPlayer player) {
+        return CASTING.containsKey(player.getUUID());
     }
 
     public record CastView(Spell spell, float progress, int sections, int remainingCasts) {

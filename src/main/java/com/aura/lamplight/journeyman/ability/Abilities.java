@@ -1,5 +1,6 @@
 package com.aura.lamplight.journeyman.ability;
 
+import com.aura.lamplight.folio.server.Corruption;
 import com.aura.lamplight.folio.server.FolioManaHandler;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.skill.Attr;
@@ -40,7 +41,7 @@ public final class Abilities {
 	}
 
 	public static boolean pay(final ServerPlayer player, final double cost) {
-		return FolioManaHandler.spend(player, cost);
+		return !Corruption.active(player) && FolioManaHandler.spend(player, cost);
 	}
 
 	public static int speedMiningDuration(final ServerPlayer p) {
@@ -188,7 +189,7 @@ public final class Abilities {
 	private static boolean breakAll(final ServerPlayer p, final ServerLevel level, final List<BlockPos> blocks,
 		final AbilityId id, final double perBlock) {
 		double base = mana(id, 0);
-		if (!FolioManaHandler.hasMana(p, base)) {
+		if (Corruption.active(p) || !FolioManaHandler.hasMana(p, base)) {
 			return false;
 		}
 		int affordable = blocks.size();

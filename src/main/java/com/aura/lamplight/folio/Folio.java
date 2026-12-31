@@ -74,6 +74,8 @@ public class Folio implements ModInitializer {
 		FolioManaHandler.initialize();
 		com.aura.lamplight.folio.server.TrustList.initialize();
 		FolioCastHandler.initialize();
+		// After the cast handler, so a cast finishing this tick is settled before backlash is applied.
+		com.aura.lamplight.folio.server.Corruption.initialize();
 		FolioBossBars.initialize();
 		TemporalFields.initialize();
 		ModItems.initialize();

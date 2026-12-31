@@ -28,6 +28,9 @@ public final class FolioDamageTypes {
     public static final ResourceKey<DamageType> TETHER = key("tether_bond");
     public static final ResourceKey<DamageType> VOODOO = key("voodoo_hex");
 
+    public static final ResourceKey<DamageType> CORRUPTION_BACKLASH = key("corruption_backlash");
+    public static final ResourceKey<DamageType> CORRUPTION_COLLAPSE = key("corruption_collapse");
+
     public static ResourceKey<DamageType> of(final SpellSchool school) {
         return switch (school) {
             case ICE -> ICE;

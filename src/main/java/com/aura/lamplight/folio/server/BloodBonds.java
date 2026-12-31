@@ -15,6 +15,7 @@ public final class BloodBonds {
     public static boolean canCarry(final DamageSource source) {
         return !source.is(FolioDamageTypes.TETHER)
             && !source.is(FolioDamageTypes.VOODOO)
+            && !Corruption.isSelfDamage(source)
             && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 

@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "lamplight:borrowed_time",
-    "lamplight:bloodveil"
+    "lamplight:bloodveil",
+    "lamplight:corruption_backlash",
+    "lamplight:corruption_collapse"
   ]
 }

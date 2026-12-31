@@ -1,5 +1,6 @@
 package com.aura.lamplight.folio.effect;
 
+import com.aura.lamplight.folio.server.Corruption;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -62,7 +63,8 @@ public final class DamageEffectHooks {
         final DamageSource source,
         final float damage
     ) {
-        if (INTERCEPTORS.isEmpty() || damage <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (INTERCEPTORS.isEmpty() || damage <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            || Corruption.isSelfDamage(source)) {
             return false;
         }
         for (Interceptor interceptor : INTERCEPTORS) {
@@ -81,6 +83,7 @@ public final class DamageEffectHooks {
     ) {
         if (incoming <= 0.0F
             || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            || Corruption.isSelfDamage(source)
             || target.isInvulnerableTo(level, source)) {
             return incoming;
         }

@@ -144,6 +144,11 @@ public abstract class Spell {
         return Component.translatable(id.toLanguageKey("spell") + ".desc");
     }
 
+    /** Why this caster cannot start the spell from a spellbook right now, or null if they can. */
+    public @Nullable Component castBlocker(final Player caster) {
+        return null;
+    }
+
     public abstract void cast(ServerLevel level, Player caster, ItemStack sourceItem);
 
     public void castStarted(final ServerLevel level, final Player caster) {

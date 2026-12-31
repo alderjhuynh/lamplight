@@ -56,12 +56,22 @@ public final class FolioBossBars {
         double mana = Math.max(0.0D, Math.min(max, FolioManaHandler.mana(player)));
         FolioCastHandler.CastView cast = FolioCastHandler.castView(player);
 
+        Corruption.View corruption = Corruption.view(player);
         boolean showCast = cast != null && !player.isSpectator(); 
         boolean showMana = max > 0.0D && !player.isSpectator() && max != mana
             && (cast != null || mana < max || SpellbookItem.findEquipped(player) != null);
 
-        bars.mana.setVisible(showMana);
-        if (showMana) {
+        boolean showCorruption = corruption != null && !player.isSpectator();
+        bars.mana.setColor(showCorruption ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.BLUE);
+        bars.mana.setVisible(showMana || showCorruption);
+        if (showCorruption) {
+            double filled = corruption.capacity() <= 0.0D ? 1.0D : corruption.points() / corruption.capacity();
+            int seconds = (corruption.remainingTicks() + 19) / 20;
+            bars.mana.setProgress((float) Math.min(1.0D, filled));
+            bars.mana.setName(Component.translatable("bossbar.lamplight.corruption",
+                (int) Math.ceil(corruption.points()), (int) Math.ceil(corruption.capacity()),
+                String.format("%d:%02d", seconds / 60, seconds % 60)));
+        } else if (showMana) {
             bars.mana.setProgress((float) (mana / max));
             bars.mana.setName(Component.translatable("bossbar.lamplight.mana",
                 (int) Math.ceil(mana), (int) Math.ceil(max)));

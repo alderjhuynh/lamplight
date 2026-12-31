@@ -2524,5 +2524,15 @@
   "death.attack.lamplight.tether_bond": "%1$s bled for someone else",
   "death.attack.lamplight.tether_bond.player": "%1$s bled out on %2$s's tether",
   "death.attack.lamplight.voodoo_hex": "%1$s came apart at the seams",
-  "death.attack.lamplight.voodoo_hex.player": "%1$s was unstitched by %2$s"
+  "death.attack.lamplight.voodoo_hex.player": "%1$s was unstitched by %2$s",
+  "spell.lamplight.corruption_catalyst": "Corruption Catalyst",
+  "spell.lamplight.corruption_catalyst.desc": "Consume your Bad Omen to trade mana for Corruption for one minute. Spells recharge up to 75% faster and fill the meter instead. Casting past its limit wounds you. Strike with weapons to drain it. What remains at the end wounds you too.",
+  "message.lamplight.spell.corruption_catalyst.no_omen": "You need Bad Omen to feed the catalyst.",
+  "message.lamplight.spell.corruption_catalyst.active": "You are already Corrupted.",
+  "bossbar.lamplight.corruption": "Corruption %s/%s (%s)",
+  "effect.lamplight.mana_burnout": "Mana Burnout",
+  "death.attack.lamplight.corruption_backlash": "%1$s was consumed by their own Corruption",
+  "death.attack.lamplight.corruption_backlash.player": "%1$s was consumed by their own Corruption while fighting %2$s",
+  "death.attack.lamplight.corruption_collapse": "%1$s did not survive the end of their Corruption",
+  "death.attack.lamplight.corruption_collapse.player": "%1$s did not survive the end of their Corruption while fighting %2$s"
 }

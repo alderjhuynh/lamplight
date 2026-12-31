@@ -57,7 +57,7 @@ public final class FolioManaHandler {
     }
 
     public static boolean hasMana(final Player player, final double amount) {
-        return mana(player) + 1.0E-6D >= scaledCost(player, amount);
+        return Corruption.active(player) || mana(player) + 1.0E-6D >= scaledCost(player, amount);
     }
 
     public static double scaledCost(final Player player, final double amount) {
@@ -66,7 +66,7 @@ public final class FolioManaHandler {
 
     public static double restore(final Player player, final double amount) {
         AttributeInstance instance = player.getAttribute(MANA);
-        if (instance == null || amount <= 0.0D) {
+        if (instance == null || amount <= 0.0D || Corruption.active(player)) {
             return 0.0D;
         }
         double before = instance.getValue();
@@ -79,12 +79,24 @@ public final class FolioManaHandler {
 
     public static boolean spend(final Player player, final double rawAmount) {
         double amount = scaledCost(player, rawAmount);
+        if (Corruption.active(player)) {
+            Corruption.add(player, amount);
+            return true;
+        }
         AttributeInstance instance = player.getAttribute(MANA);
         if (instance == null || instance.getValue() + 1.0E-6D < amount) {
             return false;
         }
         instance.setBaseValue(Math.max(0.0D, instance.getValue() - amount));
         return true;
+    }
+    
+    public static void refund(final Player player, final double paid) {
+        if (Corruption.active(player)) {
+            Corruption.refund(player, paid);
+        } else {
+            restore(player, paid);
+        }
     }
 
     public static double drain(final Player player, final double amount) {
@@ -100,7 +112,7 @@ public final class FolioManaHandler {
     public static void refill(final Player player) {
         AttributeInstance instance = player.getAttribute(MANA);
         AttributeInstance max = player.getAttribute(MAX_MANA);
-        if (instance != null && max != null) {
+        if (instance != null && max != null && !Corruption.active(player)) {
             instance.setBaseValue(Math.max(0.0D, max.getValue()));
             REGEN_ACCUMULATOR.remove(player.getUUID());
         }
@@ -130,6 +142,12 @@ public final class FolioManaHandler {
             AttributeInstance mana = player.getAttribute(MANA);
             AttributeInstance max = player.getAttribute(MAX_MANA);
             if (mana == null || max == null) {
+                continue;
+            }
+
+            if (Corruption.active(player)) {
+                mana.setBaseValue(0.0D);
+                REGEN_ACCUMULATOR.remove(player.getUUID());
                 continue;
             }
 

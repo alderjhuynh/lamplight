@@ -49,6 +49,7 @@ public final class BloodSpells {
     public static final Spell CRIMSON_RIPOSTE = Spells.register(new CrimsonRiposteSpell());
     public static final Spell TETHER = Spells.register(new TetherSpell());
     public static final Spell MARIONETTE = Spells.register(new MarionetteSpell());
+    public static final Spell CORRUPTION_CATALYST = Spells.register(new CorruptionCatalystSpell());
 
     public static void init() {
     }
@@ -74,7 +75,9 @@ public final class BloodSpells {
         });
         DamageEffectHooks.registerModifier(BloodSpells::shareWithThrall);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
-            Retribution.onDamageTaken(entity, damageTaken);
+            if (!com.aura.lamplight.folio.server.Corruption.isSelfDamage(source)) {
+                Retribution.onDamageTaken(entity, damageTaken);
+            }
             if (damageTaken > 0.0F && entity.level() instanceof ServerLevel level) {
                 Retribution.onDamageDealt(level, entity, source);
             }

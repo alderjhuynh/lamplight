@@ -1,6 +1,7 @@
 package com.aura.lamplight.folio.effect;
 
 import com.aura.lamplight.folio.Folio;
+import com.aura.lamplight.folio.attribute.FolioAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,6 +46,11 @@ public final class FolioEffects {
         new SchoolEffect(MobEffectCategory.HARMFUL, 0xF2C94C));
 
     public static final Holder<MobEffect> FROZEN = register("frozen", new FrozenEffect(0xBDF3FF));
+
+    public static final Holder<MobEffect> MANA_BURNOUT = register("mana_burnout",
+        new SchoolEffect(MobEffectCategory.HARMFUL, 0x4A0A14)
+            .addAttributeModifier(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.MANA_REGEN),
+                Folio.id("effect.mana_burnout"), -0.8D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
     private static Holder<MobEffect> register(final String path, final MobEffect effect) {
         return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Folio.id(path), effect);

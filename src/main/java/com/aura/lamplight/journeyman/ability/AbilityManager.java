@@ -1,5 +1,6 @@
 package com.aura.lamplight.journeyman.ability;
 
+import com.aura.lamplight.folio.server.Corruption;
 import com.aura.lamplight.folio.server.FolioManaHandler;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.gear.ArmorClass;
@@ -215,7 +216,8 @@ public final class AbilityManager {
 				(cooldown + 19) / 20).withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (!FolioManaHandler.hasMana(player, selected.baseMana() * JourneymanConfig.get().abilityManaMultiplier)) {
+		if (Corruption.active(player)
+			|| !FolioManaHandler.hasMana(player, selected.baseMana() * JourneymanConfig.get().abilityManaMultiplier)) {
 			player.sendOverlayMessage(Component.translatable("journeyman.ability.no_mana").withStyle(ChatFormatting.RED));
 			return;
 		}

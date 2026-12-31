@@ -103,7 +103,7 @@ public final class BloodveilSpell extends ChanneledSpell {
         }
     }
 
-    private static void mist(final ServerLevel level, final Vec3 at) {
+    static void mist(final ServerLevel level, final Vec3 at) {
         smoke(level, at);
         Fx fx = Fx.on(level);
         Vec3 chest = at.add(0.0D, 1.0D, 0.0D);
@@ -181,7 +181,7 @@ public final class BloodveilSpell extends ChanneledSpell {
         });
     }
 
-    private static void ownSound(final ServerPlayer player, final net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound,
+    static void ownSound(final ServerPlayer player, final net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound,
                                  final float volume, final float pitch) {
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
             sound, SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), volume, pitch, player.getRandom().nextLong()));

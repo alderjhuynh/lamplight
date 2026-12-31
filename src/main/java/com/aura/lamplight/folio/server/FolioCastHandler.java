@@ -63,6 +63,7 @@ public final class FolioCastHandler {
 
     private static final Map<UUID, Map<Identifier, FollowUp>> FOLLOW_UPS = new HashMap<>();
     private static boolean bookCast;
+    private static int cooldownOverride = -1;
 
     private static @Nullable UUID castScope;
     private static boolean castFizzled;
@@ -172,7 +173,6 @@ public final class FolioCastHandler {
         FollowUp follow = followUp(uuid, spell.id());
         if (follow != null) {
             if (now < follow.expiryTick && player.level().dimension() == follow.dimension) {
-                // A null action means the first hit hasn't landed yet. The follow-up itself is free.
                 if (follow.action != null) {
                     SpellbookItem.setSelected(book, index);
                     equipped.sync(player);
@@ -268,6 +268,7 @@ public final class FolioCastHandler {
         applySlow(player);
         sendCastingState(player, spell, total, total, spell.channeled());
         CastAnimations.begin(player, spell);
+        spell.castStarted(player.level(), player);
     }
 
     private static void tick(final MinecraftServer server) {
@@ -332,6 +333,7 @@ public final class FolioCastHandler {
         clearSlow(player);
 
         bookCast = true;
+        cooldownOverride = -1;
         boolean fizzled;
         try {
             fizzled = guarded(player, () -> spell.cast(player.level(), player, source));
@@ -348,9 +350,19 @@ public final class FolioCastHandler {
         CastGestures.play(player, spell);
 
         if (followUp(player.getUUID(), spell.id()) == null) {
-            startCooldown(player, spell, spell.levelOf(source), now);
+            if (cooldownOverride < 0) {
+                startCooldown(player, spell, spell.levelOf(source), now);
+            } else if (!SwirlReset.tryConsume(player, spell)) {
+                setCooldown(player, spell, cooldownOverride);
+            }
         }
         sendCastingState(player, null, 0, 0, false);
+    }
+
+    public static void overrideCooldown(final ServerPlayer player, final int ticks) {
+        if (bookCast && player.getUUID().equals(castScope)) {
+            cooldownOverride = ticks;
+        }
     }
 
     public static @Nullable FollowUp holdFollowUp(final ServerPlayer player, final Spell spell, final int level,
@@ -374,7 +386,6 @@ public final class FolioCastHandler {
         follow.expiryTick = player.level().getGameTime() + windowTicks;
     }
 
-    /** Closes a follow-up and starts the spell's cooldown. */
     public static void endFollowUp(final ServerPlayer player, final FollowUp follow) {
         Map<Identifier, FollowUp> open = FOLLOW_UPS.get(player.getUUID());
         if (open != null && open.remove(follow.spell.id(), follow)) {
@@ -420,7 +431,6 @@ public final class FolioCastHandler {
         }
     }
 
-    /** Sets a spell's cooldown outright, for spells that only know how long it should be once they have ended. */
     public static void setCooldown(final ServerPlayer player, final Spell spell, final int ticks) {
         int scaled = (int) Math.round(ticks * FolioHooks.spell().cooldownScale(player));
         if (scaled <= 0) {
@@ -593,7 +603,6 @@ public final class FolioCastHandler {
         long now = player.level().getGameTime();
         int held = (int) Math.min(Integer.MAX_VALUE, now - holding.startTick);
         if (interrupted && holding.origin == CastOrigin.SPELLBOOK && !(holding.spell instanceof ChanneledSpell)) {
-            // A charge that never got to fire gives its mana back. A channel already did its work, so it doesn't.
             FolioManaHandler.restore(player, holding.manaPaid);
         } else if (holding.origin == CastOrigin.SPELLBOOK && holding.spell.cooldownOnCancel()) {
             startCooldown(player, holding.spell, holding.level, now, held);
@@ -614,6 +623,7 @@ public final class FolioCastHandler {
         }
         clearSlow(player);
         CastAnimations.end(player);
+        casting.spell.castCancelled(player.level(), player);
         sendCastingState(player, null, 0, 0, false);
         if (interrupted) {
             FolioManaHandler.restore(player, casting.manaPaid);

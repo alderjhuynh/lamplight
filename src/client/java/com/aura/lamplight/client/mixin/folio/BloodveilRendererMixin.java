@@ -16,11 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Draws the local player's veiled model with the ripple shader and without layers (armor, held items, cape), which
- * would otherwise sit solid on top of it. Hooks the call sites in {@code submit}, not the methods themselves, because
- * {@code AvatarRenderer} overrides {@code shouldRenderLayers}.
- */
 @Mixin(LivingEntityRenderer.class)
 @SuppressWarnings("rawtypes")
 public abstract class BloodveilRendererMixin {
@@ -31,7 +26,8 @@ public abstract class BloodveilRendererMixin {
     private void lamplight$extractVeil(final LivingEntity entity, final LivingEntityRenderState state,
                                        final float partialTick, final CallbackInfo ci) {
         ((FabricRenderState) (Object) state).setData(EntityFxRenderState.SELF_VEILED,
-            entity == Minecraft.getInstance().player && BloodveilState.isVeiled(entity));
+            (entity == Minecraft.getInstance().player && BloodveilState.isVeiled(entity))
+                || com.aura.lamplight.folio.client.CrimsonStepClient.isStepping(entity));
     }
 
     @ModifyExpressionValue(method = SUBMIT, at = @At(value = "INVOKE",

@@ -45,6 +45,8 @@ public final class BloodSpells {
     public static final Spell RETRIBUTION = Spells.register(new Retribution());
     public static final Spell BLOODHOUND = Spells.register(new BloodhoundSpell());
     public static final Spell BLOODVEIL = Spells.register(new BloodveilSpell());
+    public static final Spell CRIMSON_STEP = Spells.register(new CrimsonStepSpell());
+    public static final Spell CRIMSON_RIPOSTE = Spells.register(new CrimsonRiposteSpell());
     public static final Spell TETHER = Spells.register(new TetherSpell());
     public static final Spell MARIONETTE = Spells.register(new MarionetteSpell());
 
@@ -58,6 +60,8 @@ public final class BloodSpells {
 
     public static void registerHooks() {
         BloodhoundSpell.registerHooks();
+        CrimsonStepSpell.registerHooks();
+        CrimsonRiposteSpell.registerHooks();
         BloodveilSpell.registerHooks();
         TetherSpell.registerHooks();
         MarionetteSpell.registerHooks();

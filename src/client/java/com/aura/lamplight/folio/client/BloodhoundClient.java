@@ -67,7 +67,7 @@ public final class BloodhoundClient {
     }
 
     public static void renderGrade(final Minecraft client) {
-        if (!active || client.level == null) {
+        if ((!active && CrimsonStepClient.darkness() <= 0.0F) || client.level == null) {
             return;
         }
         PostChain chain = client.getShaderManager().getPostChain(CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);

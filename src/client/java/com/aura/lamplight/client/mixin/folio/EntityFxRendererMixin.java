@@ -38,6 +38,7 @@ public abstract class EntityFxRendererMixin {
         }
         fabric.setData(EntityFxRenderState.WHITEOUT, EntityFxClient.has(entity.getId(), EntityFx.Kind.WHITEOUT));
         fabric.setData(EntityFxRenderState.QUARRY, BloodhoundClient.isQuarry(entity));
+        fabric.setData(EntityFxRenderState.ENTITY_ID, entity.getId());
     }
 
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",

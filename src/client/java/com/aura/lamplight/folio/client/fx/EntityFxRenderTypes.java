@@ -54,7 +54,6 @@ public final class EntityFxRenderTypes {
     private static RenderPipeline veilPipeline;
     private static final Map<Identifier, RenderType> VEIL = new HashMap<>();
 
-    /** The veiled player's own view of their skin: translucent and rippling. */
     public static RenderType veil(final Identifier texture) {
         return VEIL.computeIfAbsent(texture, t -> {
             if (veilPipeline == null) {
@@ -76,7 +75,7 @@ public final class EntityFxRenderTypes {
         });
     }
 
-    private static RenderPipeline.Snippet entitySnippet() {
+    public static RenderPipeline.Snippet entitySnippet() {
         try {
             Field f = RenderPipelines.class.getDeclaredField("ENTITY_SNIPPET");
             f.setAccessible(true);

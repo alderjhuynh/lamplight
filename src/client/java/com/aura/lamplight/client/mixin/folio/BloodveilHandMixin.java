@@ -11,12 +11,14 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** First person arms get the same ripple as the body. */
 @Mixin(AvatarRenderer.class)
 public abstract class BloodveilHandMixin {
     @ModifyExpressionValue(method = "renderHand", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entityTranslucent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
     private RenderType lamplight$veilArm(final RenderType original, @Local(argsOnly = true) final Identifier skinTexture) {
-        return BloodveilState.isVeiled(Minecraft.getInstance().player) ? EntityFxRenderTypes.veil(skinTexture) : original;
+        var player = Minecraft.getInstance().player;
+        boolean rippling = BloodveilState.isVeiled(player)
+            || (player != null && com.aura.lamplight.folio.client.CrimsonStepClient.isStepping(player));
+        return rippling ? EntityFxRenderTypes.veil(skinTexture) : original;
     }
 }

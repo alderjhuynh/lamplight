@@ -16,7 +16,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import org.jspecify.annotations.Nullable;
 
 public final class CastAnimations {
-    private static final Set<String> SELF_ANIMATED = Set.of("windborne", "meteor_fist");
+    private static final Set<String> SELF_ANIMATED = Set.of("windborne", "meteor_fist", "crimson_step");
     private static final Map<UUID, Identifier> HELD = new ConcurrentHashMap<>();
 
     private CastAnimations() {}

@@ -146,6 +146,12 @@ public abstract class Spell {
 
     public abstract void cast(ServerLevel level, Player caster, ItemStack sourceItem);
 
+    public void castStarted(final ServerLevel level, final Player caster) {
+    }
+
+    public void castCancelled(final ServerLevel level, final Player caster) {
+    }
+
     public void castTick(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
     }
 

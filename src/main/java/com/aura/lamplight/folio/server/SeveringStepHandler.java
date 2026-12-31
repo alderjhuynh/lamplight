@@ -207,7 +207,8 @@ public final class SeveringStepHandler {
 
         AttributeInstance power = caster.getAttribute(
             BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.SPELL_DAMAGE));
-        float spellPower = power == null ? 1.0F : (float) power.getValue();
+        float spellPower = (power == null ? 1.0F : (float) power.getValue())
+            * SpellbookBonuses.schoolPower(caster, com.aura.lamplight.folio.spell.SpellSchool.ARCANE);
 
         float damage = enchanted * SeveringStepSpell.weaponScale(spellLevel)
             + SeveringStepSpell.arcaneBonus(spellLevel) * spellPower;

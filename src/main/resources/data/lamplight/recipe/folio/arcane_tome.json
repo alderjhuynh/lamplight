@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:ender_pearl",
+    "R": "lamplight:rambling_notes",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:arcane_tome",
+    "count": 1
+  }
+}

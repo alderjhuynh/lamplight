@@ -444,7 +444,8 @@ public final class FolioCastHandler {
     }
 
     public static void setCooldown(final ServerPlayer player, final Spell spell, final int ticks) {
-        int scaled = (int) Math.round(ticks * cooldownScale(player));
+        int scaled = (int) Math.round(ticks * cooldownScale(player)
+            * SpellbookBonuses.cooldownScale(player, spell));
         if (scaled <= 0) {
             return;
         }
@@ -475,7 +476,8 @@ public final class FolioCastHandler {
 
     private static void startCooldown(final ServerPlayer player, final Spell spell, final int level, final long now,
                                       final int activeTicks) {
-        int cooldown = (int) Math.round(spell.cooldownTicks(level, activeTicks) * cooldownScale(player));
+        int cooldown = (int) Math.round(spell.cooldownTicks(level, activeTicks) * cooldownScale(player)
+            * SpellbookBonuses.cooldownScale(player, spell));
         if (cooldown > 0) {
             if (SwirlReset.tryConsume(player, spell)) {
                 return;

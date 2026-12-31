@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:heavy_core",
+    "D": "minecraft:diamond",
+    "R": "lamplight:windswept_pages",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:wind_grimoire",
+    "count": 1
+  }
+}

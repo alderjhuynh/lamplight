@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:dragon_breath",
+    "D": "minecraft:diamond",
+    "R": "lamplight:charred_notebook",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:flame_grimoire",
+    "count": 1
+  }
+}

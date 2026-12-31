@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:blue_ice",
+    "R": "lamplight:frozen_folio",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:ice_tome",
+    "count": 1
+  }
+}

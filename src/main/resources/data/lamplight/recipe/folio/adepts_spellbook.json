@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:lapis_block",
+    "R": "lamplight:tattered_spellbook",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:adepts_spellbook",
+    "count": 1
+  }
+}

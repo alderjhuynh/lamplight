@@ -30,10 +30,16 @@ import org.jspecify.annotations.Nullable;
 public class SpellbookItem extends CharmItem {
 
     public static final String SLOT_TYPE = "spellbook";
-    public static final int CAPACITY = 6;
 
-    public SpellbookItem(final Properties properties) {
+    private final SpellbookTier tier;
+
+    public SpellbookItem(final SpellbookTier tier, final Properties properties) {
         super(SLOT_TYPE, properties);
+        this.tier = tier;
+    }
+
+    public SpellbookTier tier() {
+        return this.tier;
     }
 
     @Override
@@ -42,7 +48,33 @@ public class SpellbookItem extends CharmItem {
     }
 
     public static int capacity(final ItemStack book) {
-        return CAPACITY;
+        return book.getItem() instanceof SpellbookItem item ? item.tier.slots() : 0;
+    }
+
+    public static boolean ejectOverflow(final ServerPlayer player, final ItemStack book) {
+        List<Identifier> spells = getSpells(book);
+        int capacity = capacity(book);
+        if (spells.size() <= capacity) {
+            return false;
+        }
+        List<Integer> levels = new ArrayList<>(capacity);
+        for (int i = 0; i < capacity; i++) {
+            levels.add(levelAt(book, i));
+        }
+        for (int i = capacity; i < spells.size(); i++) {
+            Spell spell = spellAt(book, i);
+            if (spell == null) {
+                continue;
+            }
+            ItemStack scroll = scrollFor(spell, levelAt(book, i));
+            if (!player.getInventory().add(scroll)) {
+                player.drop(scroll, false);
+            }
+        }
+        int selected = getSelected(book);
+        setSpells(book, spells.subList(0, capacity), levels);
+        setSelected(book, Math.min(selected, capacity - 1));
+        return true;
     }
 
     public static List<Identifier> getSpells(final ItemStack stack) {
@@ -208,6 +240,7 @@ public class SpellbookItem extends CharmItem {
             ? Inventory.SLOT_OFFHAND
             : server.getInventory().getSelectedSlot();
         com.aura.lamplight.puppeteer.PlayerActionAnimations.play(server, "spellbook_open", hand);
+        ejectOverflow(server, stack);
         openMenu(server, targetSlot, stack);
         return InteractionResult.CONSUME;
     }
@@ -218,6 +251,9 @@ public class SpellbookItem extends CharmItem {
             player.sendSystemMessage(Component.translatable("message.lamplight.spellbook.missing")
                 .withStyle(ChatFormatting.RED), true);
             return;
+        }
+        if (ejectOverflow(player, equipped.stack())) {
+            equipped.sync(player);
         }
         com.aura.lamplight.puppeteer.PlayerActionAnimations.play(player, "spellbook_open", net.minecraft.world.InteractionHand.MAIN_HAND);
         openMenu(player, SpellbookMenu.EQUIPPED_TARGET, equipped.stack());
@@ -258,10 +294,12 @@ public class SpellbookItem extends CharmItem {
         builder.accept(Component.translatable("tooltip.lamplight.spellbook.slots", spells.size(), capacity(book))
             .withStyle(ChatFormatting.GRAY));
 
+        appendBonuses(builder);
+
         Spell selectedSpell = null;
         if (spells.isEmpty()) {
             builder.accept(Component.translatable("tooltip.lamplight.spellbook.empty")
-                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+                .withStyle(ChatFormatting.DARK_GRAY));
         } else {
             int selected = getSelected(book);
             for (int i = 0; i < spells.size(); i++) {
@@ -277,7 +315,7 @@ public class SpellbookItem extends CharmItem {
                 builder.accept(((net.minecraft.network.chat.MutableComponent) line)
                     .withStyle(isSelected ? ChatFormatting.BLUE : ChatFormatting.GRAY));
             }
-            selectedSpell = Spells.byId(spells.get(selected));
+            selectedSpell = selected < 0 ? null : Spells.byId(spells.get(selected));
         }
 
         if (selectedSpell != null) {
@@ -288,5 +326,41 @@ public class SpellbookItem extends CharmItem {
             ).withStyle(ChatFormatting.GRAY));
             builder.accept(selectedSpell.description().copy().withStyle(ChatFormatting.DARK_GRAY));
         }
+    }
+
+    private void appendBonuses(final Consumer<Component> builder) {
+        boolean hasBonuses = this.tier.maxMana() > 0.0D
+            || this.tier.manaRegen() > 0.0D
+            || this.tier.spellDamage() > 0.0D
+            || this.tier.cooldownReduction() > 0.0D
+            || (this.tier.school() != null
+                && (this.tier.schoolDamage() > 0.0D || this.tier.schoolCooldown() > 0.0D));
+        if (!hasBonuses) {
+            return;
+        }
+        builder.accept(Component.empty());
+        builder.accept(Component.translatable("tooltip.lamplight.spellbook.in_slot").withStyle(ChatFormatting.GRAY));
+        bonus(builder, "max_mana", this.tier.maxMana());
+        bonus(builder, "mana_regen", this.tier.manaRegen() * 100.0D);
+        bonus(builder, "spell_damage", this.tier.spellDamage() * 100.0D);
+        bonus(builder, "cooldown", this.tier.cooldownReduction() * 100.0D);
+        if (this.tier.school() != null) {
+            Component school = this.tier.school().displayName();
+            bonus(builder, "school_damage", this.tier.schoolDamage() * 100.0D, school);
+            bonus(builder, "school_cooldown", this.tier.schoolCooldown() * 100.0D, school);
+        }
+        builder.accept(Component.empty());
+    }
+
+    private static void bonus(final Consumer<Component> builder, final String key, final double value,
+                              final Object... extra) {
+        if (value <= 0.0D) {
+            return;
+        }
+        Object[] args = new Object[extra.length + 1];
+        args[0] = Math.round(value);
+        System.arraycopy(extra, 0, args, 1, extra.length);
+        builder.accept(Component.translatable("tooltip.lamplight.spellbook.bonus." + key, args)
+            .withStyle(ChatFormatting.DARK_GREEN));
     }
 }

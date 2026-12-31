@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:breeze_rod",
+    "R": "lamplight:windswept_pages",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:wind_tome",
+    "count": 1
+  }
+}

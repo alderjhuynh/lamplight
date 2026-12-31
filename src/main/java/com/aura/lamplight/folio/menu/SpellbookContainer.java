@@ -23,7 +23,7 @@ public final class SpellbookContainer extends SimpleContainer {
         final @Nullable ItemStack book,
         final Runnable onChanged
     ) {
-        super(book == null ? SpellbookItem.CAPACITY : SpellbookItem.capacity(book));
+        super(book == null ? com.aura.lamplight.folio.item.SpellbookTier.MAX_SLOTS : SpellbookItem.capacity(book));
         this.player = player;
         this.book = book;
         this.onChanged = onChanged;

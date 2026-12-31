@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:creeper_head",
+    "D": "minecraft:diamond",
+    "R": "lamplight:singed_almanac",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:lightning_grimoire",
+    "count": 1
+  }
+}

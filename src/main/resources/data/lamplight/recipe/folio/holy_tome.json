@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:glowstone",
+    "R": "lamplight:pristine_journal",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:holy_tome",
+    "count": 1
+  }
+}

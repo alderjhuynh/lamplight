@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:fermented_spider_eye",
+    "R": "lamplight:bloodstained_diary",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:blood_tome",
+    "count": 1
+  }
+}

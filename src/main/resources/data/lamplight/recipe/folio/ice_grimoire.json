@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:heart_of_the_sea",
+    "D": "minecraft:diamond",
+    "R": "lamplight:frozen_folio",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:ice_grimoire",
+    "count": 1
+  }
+}

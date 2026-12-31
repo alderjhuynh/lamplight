@@ -31,7 +31,7 @@ public class SpellbookMenu extends AbstractContainerMenu {
 
         int slots = this.container.capacity();
         for (int i = 0; i < slots; i++) {
-            this.addSlot(new SpellbookSlot(this.container, i, spellSlotX(i), spellSlotY(i)));
+            this.addSlot(new SpellbookSlot(this.container, i, spellSlotX(i, slots), spellSlotY(i, slots)));
         }
         this.addStandardInventorySlots(playerInventory, 8, INVENTORY_TOP);
     }
@@ -51,16 +51,20 @@ public class SpellbookMenu extends AbstractContainerMenu {
         if (this.equipped != null) {
             this.equipped.sync(this.player);
         }
-        // Inventory-target books live in this menu's player inventory slots, so
-        // the normal container sync sends their updated data automatically.
     }
 
-    public static int spellSlotX(final int index) {
-        return 44 + (index % COLUMNS) * 24;
+    public static int spellSlotX(final int index, final int count) {
+        int columns = columns(count);
+        int inRow = Math.min(columns, count - index / columns * columns);
+        return 88 - ((inRow - 1) * 24 + 16) / 2 + (index % columns) * 24;
     }
 
-    public static int spellSlotY(final int index) {
-        return 22 + (index / COLUMNS) * 24;
+    public static int spellSlotY(final int index, final int count) {
+        return count <= COLUMNS ? 34 : 22 + (index / columns(count)) * 24;
+    }
+
+    private static int columns(final int count) {
+        return count == 4 ? 2 : COLUMNS;
     }
 
     public SpellbookContainer container() {

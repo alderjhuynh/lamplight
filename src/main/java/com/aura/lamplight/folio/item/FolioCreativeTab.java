@@ -23,7 +23,8 @@ public final class FolioCreativeTab {
                     BuiltInRegistries.ITEM.getOptional(school.scrollItemId())
                             .ifPresent(output::accept);
                 }
-                output.accept(ModItems.APPRENTICES_SPELLBOOK);
+                ModItems.ruinedBooks().forEach(output::accept);
+                ModItems.spellbooks().forEach(output::accept);
 
                 for (Spell spell : Spells.all()) {
                     for (int level = 1; level <= Math.max(1, spell.maxLevel()); level++) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:wither_skeleton_skull",
+    "D": "minecraft:diamond",
+    "R": "lamplight:bloodstained_diary",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:blood_grimoire",
+    "count": 1
+  }
+}

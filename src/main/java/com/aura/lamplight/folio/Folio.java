@@ -71,6 +71,7 @@ public class Folio implements ModInitializer {
 		ShieldHandler.initialize();
 		GalefistHandler.initialize();
 		FlameStrikeHandler.initialize();
+		com.aura.lamplight.folio.server.SpellbookBonuses.initialize();
 		FolioManaHandler.initialize();
 		com.aura.lamplight.folio.server.TrustList.initialize();
 		FolioCastHandler.initialize();
@@ -80,6 +81,7 @@ public class Folio implements ModInitializer {
 		TemporalFields.initialize();
 		ModItems.initialize();
 		FolioCreativeTab.register();
+		com.aura.lamplight.folio.loot.RuinedBookLoot.initialize();
 		FolioTrades.initialize();
 	}
 

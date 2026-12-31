@@ -39,8 +39,8 @@ public class SpellbookScreen extends AbstractContainerScreen<SpellbookMenu> {
         int selected = this.menu.selected();
         for (int i = 0; i < this.menu.spellSlots(); i++) {
             if (i == selected) {
-                int x = this.leftPos + SpellbookMenu.spellSlotX(i);
-                int y = this.topPos + SpellbookMenu.spellSlotY(i);
+                int x = this.leftPos + SpellbookMenu.spellSlotX(i, this.menu.spellSlots());
+                int y = this.topPos + SpellbookMenu.spellSlotY(i, this.menu.spellSlots());
                 gfx.blit(RenderPipelines.GUI_TEXTURED, SLOT_SELECTED_TEXTURE,
                     x - 1, y - 1, 0.0F, 0.0F,
                     SLOT_SELECTED_SIZE, SLOT_SELECTED_SIZE, SLOT_SELECTED_SIZE, SLOT_SELECTED_SIZE);
@@ -52,7 +52,7 @@ public class SpellbookScreen extends AbstractContainerScreen<SpellbookMenu> {
         if (!this.menu.hasSpells()) {
             gfx.text(this.font,
                 Component.translatable("gui.lamplight.spellbook.empty_hint"),
-                this.leftPos + 42, this.topPos + 56, 0xFF8C8C8C);
+                this.leftPos + 42, this.topPos + 63, 0xFF8C8C8C);
         }
     }
 

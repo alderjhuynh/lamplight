@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:blaze_rod",
+    "R": "lamplight:charred_notebook",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:flame_tome",
+    "count": 1
+  }
+}

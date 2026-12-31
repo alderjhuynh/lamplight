@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:lightning_rod",
+    "R": "lamplight:singed_almanac",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:lightning_tome",
+    "count": 1
+  }
+}

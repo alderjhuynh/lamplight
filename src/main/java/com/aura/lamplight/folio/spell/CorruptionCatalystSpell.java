@@ -52,7 +52,6 @@ public final class CorruptionCatalystSpell extends Spell {
 
     @Override
     public void cast(final ServerLevel level, final Player caster, final ItemStack sourceItem) {
-        // Re-checked here: the omen can be lost mid-cast, and scrolls skip castBlocker.
         String key = blockerKey(caster);
         MobEffectInstance omen = caster.getEffect(MobEffects.BAD_OMEN);
         if (key != null || omen == null || !(caster instanceof ServerPlayer player)) {

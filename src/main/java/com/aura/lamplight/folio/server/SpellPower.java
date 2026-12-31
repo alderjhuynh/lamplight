@@ -18,7 +18,8 @@ public final class SpellPower {
         }
         AttributeInstance power = caster.getAttribute(
             BuiltInRegistries.ATTRIBUTE.wrapAsHolder(FolioAttributes.SPELL_DAMAGE));
-        return power == null ? amount : (float) (amount * power.getValue());
+        float scaled = power == null ? amount : (float) (amount * power.getValue());
+        return scaled * SpellbookBonuses.schoolPower(caster, SpellbookBonuses.schoolOf(source));
     }
 
     private static boolean isSpell(final DamageSource source) {

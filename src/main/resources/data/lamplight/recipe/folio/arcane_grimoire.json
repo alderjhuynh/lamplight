@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:echo_shard",
+    "D": "minecraft:diamond",
+    "R": "lamplight:rambling_notes",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:arcane_grimoire",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    " R ",
+    "ALA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:moss_block",
+    "R": "lamplight:rotting_spellbook",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "lamplight:nature_tome",
+    "count": 1
+  }
+}

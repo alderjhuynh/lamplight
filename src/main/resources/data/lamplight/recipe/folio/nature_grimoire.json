@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DRD",
+    " N "
+  ],
+  "key": {
+    "F": "minecraft:sniffer_egg",
+    "D": "minecraft:diamond",
+    "R": "lamplight:rotting_spellbook",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "lamplight:nature_grimoire",
+    "count": 1
+  }
+}

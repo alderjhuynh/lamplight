@@ -182,7 +182,8 @@ public final class HolySpells {
                     }
                 }
                 if (heldTicks % 10 == 5) {
-                    float healed = HolyHealing.heal(caster, e, base(spellLevel) * (0.25F + 1.75F * ramp));
+                    float healed = HolyHealing.heal(caster, e, base(spellLevel) * (0.25F + 1.75F * ramp)
+                        * com.aura.lamplight.folio.server.SpellbookBonuses.schoolPower(caster, SpellSchool.HOLY));
                     if (healed > 0.0F) {
                         fx.burst(center(e), ramp >= 1.0F ? 0xFFFFFFFF : GOLD, 0.5F + ramp * 0.4F);
                         fx.sprite(FxSprite.CROSS_HOLY, center(e).add(0.0D, 0.5D, 0.0D), PALE, 0.35F, 14, new Vec3(0.0D, 0.07D, 0.0D), 0.0F);
@@ -348,7 +349,8 @@ public final class HolySpells {
         SpellKit.sound(level, center(attacker), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.5F);
         for (LivingEntity ally : SpellCombat.friendliesNear(level, attacker, attacker.position(), 8.0D)) {
             float amount = taken * share * (ally == attacker ? 1.0F : 0.6F);
-            float healed = HolyHealing.heal(healer, ally, amount);
+            float healed = HolyHealing.heal(healer, ally, amount
+                * com.aura.lamplight.folio.server.SpellbookBonuses.schoolPower(healer, SpellSchool.HOLY));
             if (healed > 0.0F && ally != attacker) {
                 Vec3 from = center(attacker);
                 Vec3 to = center(ally);
@@ -468,7 +470,8 @@ public final class HolySpells {
             Fx fx = Fx.on(level);
             Vec3 from = target.position().add(0.0D, 1.0D, 0.0D);
             for (LivingEntity ally : SpellCombat.friendliesNear(level, caster, target.position(), 12.0D)) {
-                if (HolyHealing.heal(caster, ally, amount) > 0.0F) {
+                if (HolyHealing.heal(caster, ally, amount
+                    * com.aura.lamplight.folio.server.SpellbookBonuses.schoolPower(caster, SpellSchool.HOLY)) > 0.0F) {
                     Vec3 to = center(ally);
                     for (int i = 0; i < 8; i++) {
                         fx.glow(from.lerp(to, i / 8.0D).add(0.0D, Math.sin(i / 8.0D * Math.PI) * 0.8D, 0.0D), GOLD, 0.35F, 10, Vec3.ZERO);

@@ -5,7 +5,7 @@
     "minecraft:pumpkin_seeds",
     "minecraft:pumpkin_seeds",
     "minecraft:sugar",
-    "minecraft:glass_bottle"
+    "minecraft:bowl"
   ],
   "result": {
     "id": "lamplight:peanut_butter"

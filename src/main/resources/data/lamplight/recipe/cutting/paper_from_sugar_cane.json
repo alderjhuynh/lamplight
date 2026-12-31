@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:sugar_cane",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:paper",
+        "count": 1
+      }
+    }
+  ]
+}

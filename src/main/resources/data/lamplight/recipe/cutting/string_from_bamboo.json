@@ -1,0 +1,13 @@
+{
+  "type": "lamplight:cutting",
+  "ingredient": "minecraft:bamboo",
+  "tool": "#lamplight:knives",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:string",
+        "count": 1
+      }
+    }
+  ]
+}

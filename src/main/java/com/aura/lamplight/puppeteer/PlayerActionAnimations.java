@@ -43,7 +43,6 @@ public final class PlayerActionAnimations {
         start(player, ACTIONS, Puppeteer.id(headName + "_" + side));
     }
 
-    /** Stops whatever action or item draw is running. */
     public static void cancel(final ServerPlayer player) {
         stop(player, ACTIONS);
         stop(player, DRAWS);

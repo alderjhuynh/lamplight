@@ -51,6 +51,7 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
     private void puppeteer$applyAnimation(final T state, final CallbackInfo ci) {
         AnimationClientState.Preview preview = ((FabricRenderState) state).getData(AnimationClientState.PREVIEW);
         if (preview != null) {
+            puppeteer$riding = false;
             body.resetPose();
             rightArm.resetPose();
             leftArm.resetPose();
@@ -89,8 +90,12 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         body.resetPose();
         rightArm.resetPose();
         leftArm.resetPose();
-        rightLeg.resetPose();
-        leftLeg.resetPose();
+        puppeteer$riding = state.isPassenger;
+        boolean sitting = layers.stream().anyMatch(layer -> puppeteer$posesRider(layer.animationId()));
+        if (!puppeteer$riding || sitting) {
+            rightLeg.resetPose();
+            leftLeg.resetPose();
+        }
         ((Model<?>) (Object) this).root().resetPose();
 
         for (boolean replacing : new boolean[] {false, true}) {
@@ -210,6 +215,20 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
     }
 
     @Unique
+    private boolean puppeteer$riding;
+
+    @Unique
+    private static boolean puppeteer$posesRider(final Identifier id) {
+        String path = id.getPath();
+        return path.startsWith("sit") || path.equals("mount") || path.equals("dismount");
+    }
+
+    @Unique
+    private static boolean puppeteer$isSeatPart(final BodyPart part) {
+        return part == BodyPart.RIGHT_LEG || part == BodyPart.LEFT_LEG || part == BodyPart.ROOT;
+    }
+
+    @Unique
     private void puppeteer$restoreBaseScales() {
         for (Map.Entry<ModelPart, Vector3> entry : BASE_SCALES.entrySet()) {
             entry.getKey().xScale = entry.getValue().x();
@@ -244,7 +263,12 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
             tick = Math.min(phase, length);
         }
 
+        boolean seatLocked = puppeteer$riding && !puppeteer$posesRider(layer.animationId());
+
         for (BodyPart replaced : definition.replaces()) {
+            if (seatLocked && puppeteer$isSeatPart(replaced)) {
+                continue;
+            }
             for (ModelPart part : puppeteer$partsFor(replaced)) {
                 PartPose rest = part.getInitialPose();
                 part.xRot = lerp(part.xRot, rest.xRot(), weight);
@@ -257,6 +281,9 @@ public abstract class HumanoidModelAnimationMixin<T extends HumanoidRenderState>
         }
 
         for (AnimationChannel channel : definition.channels()) {
+            if (seatLocked && puppeteer$isSeatPart(channel.part())) {
+                continue;
+            }
             Vector3[] sampled = channel.sample(tick, cycling && !hasIntro ? definition.lengthTicks() : 0.0F);
             for (ModelPart part : puppeteer$partsFor(channel.part())) {
                 if (part == null) {

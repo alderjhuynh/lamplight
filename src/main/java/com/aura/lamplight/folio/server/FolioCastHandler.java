@@ -8,6 +8,7 @@ import com.aura.lamplight.folio.OpenSpellbookPayload;
 import com.aura.lamplight.folio.ReleaseSpellPayload;
 import com.aura.lamplight.folio.SelectSpellPayload;
 import com.aura.lamplight.folio.SpellCooldownPayload;
+import com.aura.lamplight.folio.TargetLockPayload;
 import com.aura.lamplight.folio.effect.FolioDamageTypes;
 import com.aura.lamplight.folio.effect.Frozen;
 import com.aura.lamplight.folio.effect.SwirlReset;
@@ -19,6 +20,7 @@ import com.aura.lamplight.folio.spell.ChargeSpell;
 import com.aura.lamplight.folio.spell.MultiCastSpell;
 import com.aura.lamplight.folio.spell.Spell;
 import com.aura.lamplight.folio.spell.SpellAim;
+import com.aura.lamplight.folio.spell.SpellTargeting;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -87,6 +89,7 @@ public final class FolioCastHandler {
                 COOLDOWNS.remove(id);
                 FOLLOW_UPS.remove(id);
                 SpellAim.clear(id);
+                SpellTargeting.storeLock(id, -1);
             });
 
         ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.TYPE, (payload, context) ->
@@ -103,6 +106,9 @@ public final class FolioCastHandler {
 
         ServerPlayNetworking.registerGlobalReceiver(AimUpdatePayload.TYPE, (payload, context) ->
             context.server().execute(() -> SpellAim.store(context.player().getUUID(), payload.aim())));
+
+        ServerPlayNetworking.registerGlobalReceiver(TargetLockPayload.TYPE, (payload, context) ->
+            context.server().execute(() -> SpellTargeting.storeLock(context.player().getUUID(), payload.entityId())));
 
         ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE, (payload, context) ->
             context.server().execute(() -> select(context.player(), payload.spellIndex())));

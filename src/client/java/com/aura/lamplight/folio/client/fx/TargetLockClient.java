@@ -1,6 +1,7 @@
 package com.aura.lamplight.folio.client.fx;
 
 import com.aura.lamplight.folio.Folio;
+import com.aura.lamplight.folio.TargetLockPayload;
 import com.aura.lamplight.folio.client.SpellbookClientState;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.item.SpellbookItem;
@@ -14,6 +15,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
@@ -59,10 +61,21 @@ public final class TargetLockClient {
     }
 
     private static @Nullable Lock lock;
+    private static int reported = -1;
+
+    private static void report(final int entityId) {
+        if (entityId != reported && ClientPlayNetworking.canSend(TargetLockPayload.TYPE)) {
+            ClientPlayNetworking.send(new TargetLockPayload(entityId));
+            reported = entityId;
+        }
+    }
 
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(TargetLockClient::tick);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> lock = null);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            lock = null;
+            reported = -1;
+        });
         LevelRenderEvents.COLLECT_SUBMITS.register(TargetLockClient::collect);
     }
 
@@ -90,6 +103,8 @@ public final class TargetLockClient {
                 }
             }
         }
+
+        report(target == null || spell == null ? -1 : target.getId());
 
         Lock current = lock;
         if (target == null || spell == null) {

@@ -407,6 +407,9 @@ public final class PlayerAnimationTracker {
             if (definition.eventKind().isPresent() || !definition.trigger().test(player)) {
                 continue;
             }
+            if (definition.id().getPath().startsWith("sprint_") && puppeteer$handsBusy(player)) {
+                continue;
+            }
             if (SIT_FAMILY.contains(definition.id()) && sitRoll != null && !sitRoll.equals(definition.id())) {
                 continue;
             }
@@ -488,8 +491,11 @@ public final class PlayerAnimationTracker {
             rate = baseDef.playbackRate().get().clamp(speed);
         }
 
+        List<Layer> ordered = new ArrayList<>(overlays);
+        ordered.sort(java.util.Comparator.comparingInt((Layer layer) -> puppeteer$isJump(layer) ? 0 : 1));
+
         List<Layer> entries = new ArrayList<>(continuous);
-        entries.addAll(overlays);
+        entries.addAll(ordered);
         float lastRate = state == null ? rate : state.broadcastedRate();
         float broadcastedRate = Math.abs(lastRate - rate) > RATE_BROADCAST_DELTA ? rate : lastRate;
         List<Layer> lastBroadcast = state == null ? List.of() : state.lastBroadcast();
@@ -594,13 +600,24 @@ public final class PlayerAnimationTracker {
         return state == null ? 0.0D : player.getZ() - state.lastZ();
     }
 
+    private static boolean puppeteer$handsBusy(final ServerPlayer player) {
+        return player.isUsingItem()
+            || net.minecraft.world.item.CrossbowItem.isCharged(player.getMainHandItem())
+            || net.minecraft.world.item.CrossbowItem.isCharged(player.getOffhandItem());
+    }
+
+    private static boolean puppeteer$isJump(final Layer layer) {
+        AnimationDefinition definition = AnimationDefinitions.byId(layer.animationId());
+        return definition != null && definition.eventKind().orElse(null) == EventKind.JUMP;
+    }
+
     private static boolean puppeteer$isInterruptedJump(
         final AnimationDefinition definition, final ServerPlayer player, final long elapsed
     ) {
         if (definition.eventKind().orElse(null) != EventKind.JUMP) {
             return false;
         }
-        if (FlowGlideHandler.isActivelyGliding(player)) {
+        if (FlowGlideHandler.isActivelyGliding(player) || puppeteer$handsBusy(player)) {
             return true;
         }
         return definition.overridesBase()

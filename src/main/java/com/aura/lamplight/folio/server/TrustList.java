@@ -17,7 +17,10 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 public final class TrustList {
     private TrustList() {}
@@ -25,6 +28,7 @@ public final class TrustList {
     private static final AttachmentType<List<String>> TRUSTED =
         AttachmentRegistry.<List<String>>builder()
             .persistent(Codec.STRING.listOf())
+            .syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly())
             .copyOnDeath()
             .buildAndRegister(Folio.id("trusted_players"));
 
@@ -41,7 +45,7 @@ public final class TrustList {
     }
 
     public static boolean trusts(final LivingEntity owner, final Entity other) {
-        if (!(owner instanceof ServerPlayer player) || other == owner) {
+        if (!(owner instanceof Player player) || other == owner) {
             return false;
         }
         List<String> ids = player.getAttached(TRUSTED);

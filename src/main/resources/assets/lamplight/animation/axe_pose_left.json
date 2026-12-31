@@ -12,6 +12,11 @@
         "hand": "off_hand"
       },
       {
+        "type": "lamplight:held_item_group",
+        "group": "empty",
+        "hand": "main_hand"
+      },
+      {
         "type": "lamplight:flag",
         "flag": "on_ground"
       },

@@ -4,6 +4,8 @@ import com.aura.lamplight.puppeteer.network.PlayerActionPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.phys.HitResult;
 
 public final class LocalActionDetector {
     private LocalActionDetector() {}
@@ -103,7 +105,9 @@ public final class LocalActionDetector {
             if (!lastAttackDown) {
                 lastAttackDown = true;
                 attackRefreshCounter = 0;
-                send("attack");
+                boolean chopping = client.player.getMainHandItem().is(ItemTags.AXES)
+                        && client.hitResult != null && client.hitResult.getType() == HitResult.Type.BLOCK;
+                send(chopping ? "attack_hold" : "attack");
             } else {
                 attackRefreshCounter++;
                 if (attackRefreshCounter >= HOLD_REFRESH_TICKS) {

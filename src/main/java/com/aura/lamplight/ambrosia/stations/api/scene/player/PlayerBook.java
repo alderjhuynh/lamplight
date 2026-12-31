@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 
 public record PlayerBook(boolean enabled, List<String> nodes, Identifier texture, float size, float linger, String pose) {
    public static final String BOOK_NODE = "book_open";
-   public static final Identifier BOOK_TEXTURE = Identifier.withDefaultNamespace("textures/entity/enchanting_table_book.png");
+   public static final Identifier BOOK_TEXTURE = Identifier.fromNamespaceAndPath("lamplight", "textures/entity/book.png");
    public static final PlayerBook DEFAULT = new PlayerBook(true, List.of("book_open"), BOOK_TEXTURE, 1.0F, 0.9F, "read");
    public static final PlayerBook OFF = new PlayerBook(false, List.of(), BOOK_TEXTURE, 1.0F, 0.0F, "read");
    public static final Codec<PlayerBook> CODEC = StrictCodecs.<PlayerBook>record(

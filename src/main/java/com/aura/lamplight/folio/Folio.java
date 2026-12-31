@@ -47,6 +47,7 @@ public class Folio implements ModInitializer {
 		CastSpellPayload.initialize();
 		ReleaseSpellPayload.initialize();
 		AimUpdatePayload.initialize();
+		TargetLockPayload.initialize();
 		SelectSpellPayload.initialize();
 		OpenSpellbookPayload.initialize();
 		CastingStatePayload.initialize();

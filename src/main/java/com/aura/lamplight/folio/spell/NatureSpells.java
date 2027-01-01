@@ -92,6 +92,7 @@ public final class NatureSpells {
                     }
                     SpellCombat.damage(level, caster, target, SpellSchool.NATURE, tickDamage(spellLevel), 1);
                     target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, spellLevel >= 4 ? 1 : 0));
+                    com.aura.lamplight.folio.warlock.Devotion.poisoned(target, caster, 60);
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1 + spellLevel / 3));
                     fx.sparks(target.position().add(0.0D, 0.2D, 0.0D), 3, 0.1D, Fx.Palette.NATURE.primary(), 0.08F, 8);
                     fx.sprite(FxSprite.THORN, target.position().add(0.0D, 0.2D, 0.0D), 0x5C8F3A, 0.9F, 10, new Vec3(0.0D, 0.05D, 0.0D), 0.0F);
@@ -150,6 +151,7 @@ public final class NatureSpells {
                 Vec3 to = target.getBoundingBox().getCenter();
                 int duration = Math.max(poison.getDuration(), 100);
                 target.addEffect(new MobEffectInstance(MobEffects.POISON, duration, poison.getAmplifier()));
+                com.aura.lamplight.folio.warlock.Devotion.poisoned(target, caster, duration);
                 SpellCombat.damage(level, caster, target, SpellSchool.NATURE, 1.5F + spellLevel * 0.5F, 1);
                 Vec3 span = to.subtract(from);
                 int steps = Math.max(4, (int) (span.length() * 2.5D));

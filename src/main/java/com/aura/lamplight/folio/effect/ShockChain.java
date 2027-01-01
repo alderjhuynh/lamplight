@@ -1,6 +1,7 @@
 package com.aura.lamplight.folio.effect;
 
 import com.aura.lamplight.folio.entity.BloodThrallEntity;
+import com.aura.lamplight.folio.warlock.Passives;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,7 +34,7 @@ final class ShockChain {
 
         Vec3 from = origin.position().add(0.0D, origin.getBbHeight() * 0.5D, 0.0D);
         int limit = StackRules.shockChainTargets(stacks);
-        float chained = damage * EffectTuning.SHOCK_CHAIN_DAMAGE_SHARE;
+        float chained = Passives.chainDamage(damage * EffectTuning.SHOCK_CHAIN_DAMAGE_SHARE, attacker);
         EffectScheduler.schedule(() -> arc(level, origin, attacker, from, limit, chained));
     }
 
@@ -45,7 +46,7 @@ final class ShockChain {
         final int limit,
         final float damage
     ) {
-        double radius = EffectTuning.SHOCK_CHAIN_RADIUS;
+        double radius = Passives.chainRadius(EffectTuning.SHOCK_CHAIN_RADIUS, attacker);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
                 origin.getBoundingBox().inflate(radius),
                 candidate -> canChainTo(origin, attacker, candidate)

@@ -80,6 +80,14 @@ public class Folio implements ModInitializer {
 		FolioBossBars.initialize();
 		TemporalFields.initialize();
 		ModItems.initialize();
+		com.aura.lamplight.folio.warlock.WarlockItems.initialize();
+		com.aura.lamplight.folio.warlock.Warlocks.initialize();
+		com.aura.lamplight.folio.warlock.Communion.initialize();
+		com.aura.lamplight.folio.warlock.Pacts.initialize();
+		com.aura.lamplight.folio.warlock.Devotion.initialize();
+		com.aura.lamplight.folio.warlock.Passives.initialize();
+		com.aura.lamplight.folio.warlock.WarlockCommand.initialize();
+		com.aura.lamplight.folio.warlock.WarlockLoot.initialize();
 		FolioCreativeTab.register();
 		com.aura.lamplight.folio.loot.RuinedBookLoot.initialize();
 		FolioTrades.initialize();

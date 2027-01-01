@@ -139,7 +139,6 @@ public class SpellbookItem extends CharmItem {
         return ScrollItem.attune(new ItemStack(item), spell, level);
     }
 
-    /** Stores {@code spells} and their parallel {@code levels} on the book. */
     public static void setSpells(final ItemStack book, final List<Identifier> spells, final List<Integer> levels) {
         book.set(ModDataComponents.SPELLBOOK_SPELLS, List.copyOf(spells));
         book.set(ModDataComponents.SPELLBOOK_LEVELS, List.copyOf(levels));
@@ -150,6 +149,9 @@ public class SpellbookItem extends CharmItem {
     }
 
     public static boolean addSpell(final ItemStack book, final Spell spell, final int level) {
+        if (book.getItem() instanceof com.aura.lamplight.folio.warlock.IdolItem) {
+            return false;
+        }
         List<Identifier> current = new ArrayList<>(getSpells(book));
         if (current.contains(spell.id()) || current.size() >= capacity(book)) {
             return false;
@@ -250,6 +252,10 @@ public class SpellbookItem extends CharmItem {
         if (equipped == null) {
             player.sendSystemMessage(Component.translatable("message.lamplight.spellbook.missing")
                 .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (equipped.stack().getItem() instanceof com.aura.lamplight.folio.warlock.IdolItem) {
+            com.aura.lamplight.folio.warlock.Communion.start(player);
             return;
         }
         if (ejectOverflow(player, equipped.stack())) {

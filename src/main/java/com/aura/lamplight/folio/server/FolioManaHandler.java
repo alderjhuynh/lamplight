@@ -122,6 +122,11 @@ public final class FolioManaHandler {
         LAST_COMBAT.put(player.getUUID(), player.level().getGameTime());
     }
 
+    public static boolean inCombat(final Player player) {
+        Long last = LAST_COMBAT.get(player.getUUID());
+        return last != null && player.level().getGameTime() - last < COMBAT_MEMORY_TICKS;
+    }
+
     private static void afterDamage(
         final LivingEntity entity,
         final net.minecraft.world.damagesource.DamageSource source,

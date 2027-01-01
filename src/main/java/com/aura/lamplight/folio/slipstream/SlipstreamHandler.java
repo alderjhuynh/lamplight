@@ -174,6 +174,7 @@ public final class SlipstreamHandler {
         if (player.hasInfiniteMaterials()) {
             arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         }
+        com.aura.lamplight.folio.warlock.Devotion.tagProjectile(arrow, com.aura.lamplight.folio.spell.SpellSchool.WIND);
         Projectile.spawnProjectile(arrow, level, loaded);
 
         PlayerAnimationTracker.playOnce(player, Puppeteer.id("windbow_release_" + side(player)));

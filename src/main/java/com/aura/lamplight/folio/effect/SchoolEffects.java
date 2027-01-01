@@ -2,6 +2,7 @@ package com.aura.lamplight.folio.effect;
 
 import net.minecraft.server.level.ServerLevel;
 import com.aura.lamplight.folio.server.FolioHooks;
+import com.aura.lamplight.folio.warlock.Passives;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -42,13 +43,14 @@ public final class SchoolEffects {
         StackRules.Result result = StackRules.apply(
             current == null ? 0 : StackRules.stacksFromAmplifier(current.getAmplifier()),
             current == null ? 0 : current.getDuration(),
-            stacks + FolioHooks.spell().bonusStacks(source));
+            stacks + FolioHooks.spell().bonusStacks(source) + Passives.bonusStacks(status, source));
 
         boolean cannotFreeze = status == SchoolStatus.CHILL && recipient.is(FolioEffectTags.FREEZE_IMMUNE);
         int newStacks = cannotFreeze ? Math.min(result.stacks(), StackRules.MAX_STACKS - 1) : result.stacks();
 
         MobEffectInstance next = new MobEffectInstance(
-            status.effect(), (int) Math.round(result.duration() * FolioHooks.spell().statusDurationScale(source)), newStacks - 1, false, true, true);
+            status.effect(), (int) Math.round(result.duration() * FolioHooks.spell().statusDurationScale(source)
+                * Passives.durationScale(status, source)), newStacks - 1, false, true, true);
         if (!recipient.canBeAffected(next)) {
             return false;
         }
@@ -62,6 +64,11 @@ public final class SchoolEffects {
         EffectSources.remember(recipient, status, source);
         recipient.forceAddEffect(next, source);
         return true;
+    }
+
+    public static @Nullable LivingEntity applier(final ServerLevel level, final LivingEntity entity,
+                                                 final SchoolStatus status) {
+        return EffectSources.applier(level, entity, status);
     }
 
     public static int stacks(final LivingEntity entity, final SchoolStatus status) {

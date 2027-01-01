@@ -1,6 +1,7 @@
 package com.aura.lamplight.folio.effect;
 
 import com.aura.lamplight.folio.server.Corruption;
+import com.aura.lamplight.folio.warlock.Passives;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -101,7 +102,9 @@ public final class DamageEffectHooks {
 
         if (source.getEntity() instanceof LivingEntity attacker && (melee || source.is(FolioEffectTags.RANGED))) {
             int judgement = SchoolEffects.stacks(attacker, SchoolStatus.JUDGEMENT);
-            damage *= reduction(judgement, EffectTuning.JUDGEMENT_REDUCTION_PER_STACK);
+            damage *= reduction(judgement, judgement == 0 ? 0.0F : Passives.judgementPerStack(
+                EffectTuning.JUDGEMENT_REDUCTION_PER_STACK,
+                SchoolEffects.applier(level, attacker, SchoolStatus.JUDGEMENT)));
         }
 
         if (melee && damage > 0.0F) {
@@ -109,6 +112,7 @@ public final class DamageEffectHooks {
             if (voidStacks > 0) {
                 damage *= 1.0F + voidStacks * EffectTuning.VOID_BONUS_PER_STACK;
                 target.removeEffect(FolioEffects.VOID);
+                Passives.voidStruck(source.getEntity());
                 level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY(0.5D), target.getZ(),
                     6 + voidStacks * 3, 0.25D, 0.35D, 0.25D, 0.08D);
             }
@@ -119,6 +123,7 @@ public final class DamageEffectHooks {
             if (resilience > 0) {
                 damage *= reduction(resilience, EffectTuning.RESILIENCE_REDUCTION_PER_STACK);
                 target.removeEffect(FolioEffects.RESILIENCE);
+                Passives.resilienceSpent(target);
                 level.playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.9F, 0.7F);
                 level.sendParticles(ParticleTypes.COMPOSTER, target.getX(), target.getY(0.5D), target.getZ(),

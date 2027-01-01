@@ -152,6 +152,11 @@ public final class JourneymanConfig {
 	public boolean allowSelfRespec = true;
 	public int respecCostLevels = 30;
 
+	// Warlock pacts. Pacting frees Sorcery points, so tune these against respecCostLevels.
+	public int warlockPactCostLevels = 5;
+	public int warlockBreakCostLevels = 15;
+	public int warlockBreakCostShards = 1;
+
 	public double abilityCooldownMultiplier = 1.0;
 	public double abilityManaMultiplier = 1.0;
 	public int abilityReadyTicks = 100;

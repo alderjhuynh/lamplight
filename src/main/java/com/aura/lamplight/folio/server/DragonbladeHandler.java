@@ -64,7 +64,8 @@ public final class DragonbladeHandler {
                 state.bossBar.setColor(BossEvent.BossBarColor.RED);
                 if (target instanceof LivingEntity living) {
                     requestForcedCrit(sp);
-                    sp.attack(living);
+                    com.aura.lamplight.folio.warlock.Devotion.asSpell(
+                        com.aura.lamplight.folio.spell.SpellSchool.ARCANE, () -> sp.attack(living));
                 }
 
                 level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.2F);

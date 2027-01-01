@@ -90,6 +90,7 @@ public final class BloodSpells {
             return 0.0F;
         }
         caster.setHealth(caster.getHealth() - paid);
+        com.aura.lamplight.folio.warlock.Devotion.paidHealth(caster);
         level.broadcastEntityEvent(caster, (byte) 2);
         Fx fx = Fx.on(level);
         Vec3 c = center(caster);
@@ -151,6 +152,9 @@ public final class BloodSpells {
             Vec3 from = giving ? center(caster) : center(ally);
             Vec3 to = giving ? center(ally) : center(caster);
             if (giving) {
+                if (casterTarget < caster.getHealth()) {
+                    com.aura.lamplight.folio.warlock.Devotion.paidHealth(caster);
+                }
                 caster.setHealth(casterTarget);
                 HolyHealing.heal(caster, ally, allyDelta);
             } else {

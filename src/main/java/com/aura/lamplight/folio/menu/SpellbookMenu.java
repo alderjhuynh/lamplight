@@ -38,10 +38,13 @@ public class SpellbookMenu extends AbstractContainerMenu {
 
     private @Nullable ItemStack resolveBook(final Inventory inventory) {
         if (this.targetSlot == EQUIPPED_TARGET) {
-            return this.equipped == null ? null : this.equipped.stack();
+            return this.equipped == null
+                || this.equipped.stack().getItem() instanceof com.aura.lamplight.folio.warlock.IdolItem
+                ? null : this.equipped.stack();
         }
         ItemStack stack = inventory.getItem(this.targetSlot);
-        return stack.getItem() instanceof SpellbookItem ? stack : null;
+        return stack.getItem() instanceof SpellbookItem
+            && !(stack.getItem() instanceof com.aura.lamplight.folio.warlock.IdolItem) ? stack : null;
     }
 
     private void syncTarget() {

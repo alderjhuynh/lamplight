@@ -19,9 +19,12 @@ public final class HolyHealing {
             return 0.0F;
         }
         float before = target.getHealth();
+        float overflow = Math.max(0.0F, amount - (target.getMaxHealth() - before));
         target.heal(amount);
         float restored = Math.max(0.0F, target.getHealth() - before);
+        com.aura.lamplight.folio.warlock.Passives.healed(healer, target, restored, overflow);
         if (restored > 0.0F) {
+            com.aura.lamplight.folio.warlock.Devotion.healed(healer, target, restored);
             DONE.computeIfAbsent(healer.getUUID(), id -> new ArrayList<>())
                 .add(new Entry(healer.level().getGameTime(), restored));
         }

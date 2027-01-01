@@ -4,6 +4,7 @@ import com.aura.lamplight.folio.entity.BloodThrallEntity;
 import com.aura.lamplight.folio.fx.Fx;
 import com.aura.lamplight.folio.fx.FxSprite;
 import com.aura.lamplight.folio.fx.HullFx;
+import com.aura.lamplight.folio.warlock.Passives;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +34,7 @@ final class EffectPayoffs {
 
     private static void freeze(final ServerLevel level, final LivingEntity target, final @Nullable LivingEntity source) {
         target.addEffect(new MobEffectInstance(
-            FolioEffects.FROZEN, EffectTuning.FREEZE_TICKS, 0, false, true, true), source);
+            FolioEffects.FROZEN, Passives.freezeTicks(EffectTuning.FREEZE_TICKS, source), 0, false, true, true), source);
         level.playSound(null, target.getX(), target.getY(), target.getZ(),
             SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
         level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.5D), target.getZ(),
@@ -48,6 +49,7 @@ final class EffectPayoffs {
         level.sendParticles(ParticleTypes.FLAME, x, y, z, 50, 0.3D, 0.4D, 0.3D, 0.18D);
         level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4F, 1.15F);
         SideDamage.deal(level, target, FolioDamageTypes.BURN_EXPLOSION, source, EffectTuning.EXPLODE_DAMAGE);
+        Passives.burnExploded(level, target, source, EffectTuning.EXPLODE_DAMAGE);
     }
 
     private static void rupture(final ServerLevel level, final LivingEntity target, final @Nullable LivingEntity source) {

@@ -25,6 +25,7 @@ public final class FolioCreativeTab {
                 }
                 ModItems.ruinedBooks().forEach(output::accept);
                 ModItems.spellbooks().forEach(output::accept);
+                output.accept(com.aura.lamplight.folio.warlock.WarlockItems.TARNISHED_IDOL);
 
                 for (Spell spell : Spells.all()) {
                     for (int level = 1; level <= Math.max(1, spell.maxLevel()); level++) {

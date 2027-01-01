@@ -1,5 +1,7 @@
 package com.aura.lamplight.journeyman.client;
 
+import com.aura.lamplight.folio.warlock.Pacts;
+import com.aura.lamplight.folio.warlock.Warlocks;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.net.JourneymanPackets;
 import com.aura.lamplight.journeyman.skill.Attr;
@@ -33,8 +35,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 @SuppressWarnings("all")
@@ -78,7 +82,7 @@ public final class JourneymanScreen extends Screen {
 	private static double savedZoom = 1.0;
 
 	private final AbilityTree tree = AbilityTree.get();
-	private final List<AbilityNode> nodes = new ArrayList<>(tree.all());
+	private List<AbilityNode> nodes = visibleNodes(tree, Minecraft.getInstance().player);
 	private final ItemStack[] tabIcons = new ItemStack[Tab.values().length];
 
 	private Tab tab = lastTab;
@@ -110,6 +114,14 @@ public final class JourneymanScreen extends Screen {
 	private Button respecButton;
 	private final Button[] minus = new Button[Attr.values().length];
 	private final Button[] plus = new Button[Attr.values().length];
+
+	private static List<AbilityNode> visibleNodes(final AbilityTree tree, final Player player) {
+		List<AbilityNode> visible = new ArrayList<>(tree.all());
+		if (player != null && Warlocks.isWarlock(player)) {
+			visible.removeIf(node -> Pacts.isSorceryNode(node.id()));
+		}
+		return visible;
+	}
 
 	public JourneymanScreen() {
 		super(Component.translatable("journeyman.screen.title"));
@@ -324,6 +336,7 @@ public final class JourneymanScreen extends Screen {
 		}
 		this.lastMouseX = mouseX;
 		this.lastMouseY = mouseY;
+		this.nodes = visibleNodes(this.tree, player);
 		this.hoveredNode = this.nodeAt(mouseX, mouseY);
 
 		SkillProgress progress = Skills.progress(player);
@@ -541,6 +554,10 @@ public final class JourneymanScreen extends Screen {
 			(int) Math.floor(-this.camX * this.zoom), (int) Math.floor(-this.camY * this.zoom));
 
 		Set<String> ids = unlocked.ids();
+		Map<String, AbilityNode> byId = new HashMap<>();
+		for (AbilityNode node : this.nodes) {
+			byId.put(node.id(), node);
+		}
 		gfx.enableScissor(ix, iy, ix + iw, iy + ih);
 		gfx.pose().pushMatrix();
 		gfx.pose().translate((float) (ix + iw / 2.0), (float) (iy + ih / 2.0));
@@ -549,7 +566,7 @@ public final class JourneymanScreen extends Screen {
 
 		for (AbilityNode node : this.nodes) {
 			for (String parentId : node.parents()) {
-				AbilityNode parent = this.tree.node(parentId);
+				AbilityNode parent = byId.get(parentId);
 				if (parent != null) {
 					this.extractConnector(gfx, parent, node, ids.contains(parentId) && ids.contains(node.id()), true);
 				}
@@ -557,7 +574,7 @@ public final class JourneymanScreen extends Screen {
 		}
 		for (AbilityNode node : this.nodes) {
 			for (String parentId : node.parents()) {
-				AbilityNode parent = this.tree.node(parentId);
+				AbilityNode parent = byId.get(parentId);
 				if (parent != null) {
 					this.extractConnector(gfx, parent, node, ids.contains(parentId) && ids.contains(node.id()), false);
 				}
@@ -565,7 +582,8 @@ public final class JourneymanScreen extends Screen {
 		}
 		for (AbilityNode node : this.nodes) {
 			boolean has = ids.contains(node.id());
-			if (node == this.hoveredNode) {
+			// The layout is rebuilt each frame, so compare by value.
+			if (node.equals(this.hoveredNode)) {
 				continue;
 			}
 			this.extractNode(gfx, node, has);
@@ -613,12 +631,13 @@ public final class JourneymanScreen extends Screen {
 
 	private void extractHover(final GuiGraphicsExtractor gfx, final AbilityNode node, final SkillNodes unlocked,
 	                          final int abilityPoints, final int playerLevel) {
-		boolean has = unlocked.has(node.id());
+		boolean has = unlocked.ids().contains(node.id());
 		int fs = FRAME_SIZE;
 		int fx = (int) Math.round(this.toScreenX(node.x() * CELL_X + FRAME_OFFSET_X + FRAME_SIZE / 2.0)) - fs / 2;
 		int fy = (int) Math.round(this.toScreenY(node.y() * CELL_Y + FRAME_SIZE / 2.0)) - fs / 2;
 
-		List<FormattedCharSequence> titleLines = this.font.split(Component.translatable(node.nameKey()), 163);
+		List<FormattedCharSequence> titleLines = this.font.split(
+			Component.translatable(node.nameKey()), 163);
 		Component cost = node.cost() == 0
 			? Component.translatable("journeyman.screen.cost_free")
 			: Component.translatable("journeyman.screen.cost_short", node.cost());
@@ -746,7 +765,7 @@ public final class JourneymanScreen extends Screen {
 	public boolean mouseReleased(final MouseButtonEvent event) {
 		if (this.pressing && event.button() == 0) {
 			this.pressing = false;
-			if (!this.dragged && this.pressedNode != null && this.nodeAt(event.x(), event.y()) == this.pressedNode) {
+			if (!this.dragged && this.pressedNode != null && this.pressedNode.equals(this.nodeAt(event.x(), event.y()))) {
 				Player player = Minecraft.getInstance().player;
 				if (player != null && !Skills.nodes(player).has(this.pressedNode.id())) {
 					ClientPlayNetworking.send(new JourneymanPackets.Unlock(this.pressedNode.id()));

@@ -1,5 +1,6 @@
 package com.aura.lamplight.folio.effect;
 
+import com.aura.lamplight.folio.warlock.Passives;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageType;
@@ -38,7 +39,9 @@ public class DamageOverTimeEffect extends SchoolEffect {
             float damage = damagePerStack * StackRules.stacksFromAmplifier(amplifier);
             EffectScheduler.schedule(() -> {
                 if (mob.isAlive() && mob.level() == level) {
-                    SideDamage.deal(level, mob, damageType, EffectSources.applier(level, mob, status), damage);
+                    LivingEntity applier = EffectSources.applier(level, mob, status);
+                    float dealt = status == SchoolStatus.BURN ? Passives.burnTick(damage, applier) : damage;
+                    SideDamage.deal(level, mob, damageType, applier, dealt);
                 }
             });
         }

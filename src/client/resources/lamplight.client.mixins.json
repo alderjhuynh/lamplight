@@ -152,6 +152,7 @@
     "journeyman.ItemCombinerScreenAccessor",
     "journeyman.LocalPlayerLogReachMixin",
     "journeyman.SlotPositionAccessor",
+    "folio.CommunionCameraMixin",
     "folio.DragonbladeAttackMixin",
     "folio.WindbowUseMixin",
     "folio.GaleWheelHeldItemMixin",

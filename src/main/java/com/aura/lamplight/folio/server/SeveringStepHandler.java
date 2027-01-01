@@ -221,7 +221,11 @@ public final class SeveringStepHandler {
         float health = victim.getHealth();
         Vec3 movement = victim.getDeltaMovement();
         victim.invulnerableTime = 0;
-        if (!victim.hurtServer(level, source, damage)) {
+        boolean[] hurt = new boolean[1];
+        final float dealt = damage;
+        com.aura.lamplight.folio.warlock.Devotion.asSpell(com.aura.lamplight.folio.spell.SpellSchool.ARCANE,
+            () -> hurt[0] = victim.hurtServer(level, source, dealt));
+        if (!hurt[0]) {
             return false;
         }
         if (primary) {

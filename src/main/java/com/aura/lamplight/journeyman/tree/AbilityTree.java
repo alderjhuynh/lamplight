@@ -233,7 +233,8 @@ public final class AbilityTree {
 		LEVEL,
 		BRANCH_POINTS,
 		EXCLUDED,
-		NO_POINTS
+		NO_POINTS,
+		WARLOCK
 	}
 
 	public boolean parentsMet(final Set<String> unlocked, final AbilityNode node) {

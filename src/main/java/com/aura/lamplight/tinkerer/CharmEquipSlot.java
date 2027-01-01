@@ -66,12 +66,15 @@ public class CharmEquipSlot extends Slot {
 		if (this.isLocked() || !(stack.getItem() instanceof CharmItem charm)) {
 			return false;
 		}
+		if (!com.aura.lamplight.folio.warlock.Warlocks.mayWear(this.owner, stack)) {
+			return false;
+		}
 		return this.slug.equals(charm.slotType());
 	}
 
 	@Override
 	public boolean mayPickup(final Player player) {
-		return !this.isLocked();
+		return !this.isLocked() && !(this.getItem().getItem() instanceof com.aura.lamplight.folio.warlock.IdolItem);
 	}
 
 	@Override

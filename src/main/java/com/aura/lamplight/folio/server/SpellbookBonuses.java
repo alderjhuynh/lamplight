@@ -36,7 +36,12 @@ public final class SpellbookBonuses {
 
     public static @Nullable SpellbookTier worn(final Player player) {
         SpellbookItem.Equipped equipped = SpellbookItem.findEquipped(player);
-        return equipped != null && equipped.stack().getItem() instanceof SpellbookItem book ? book.tier() : null;
+        if (equipped == null || !(equipped.stack().getItem() instanceof SpellbookItem book)) {
+            return null;
+        }
+        return book instanceof com.aura.lamplight.folio.warlock.IdolItem
+            ? com.aura.lamplight.folio.warlock.Warlocks.tier(player)
+            : book.tier();
     }
 
     public static float schoolPower(final LivingEntity caster, final @Nullable SpellSchool school) {

@@ -43,6 +43,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import com.aura.lamplight.apostasy.NullDimension;
+import com.aura.lamplight.folio.warlock.Devotion;
+import com.aura.lamplight.folio.warlock.DevotionTree;
+import com.aura.lamplight.folio.warlock.Warlocks;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -137,6 +140,9 @@ public final class FolioCastHandler {
     public static void castSelected(final ServerPlayer player, final int requestedIndex) {
         if (NullDimension.is(player.level())) {
             message(player, Component.literal("Spells cannot be cast here."), ChatFormatting.GRAY);
+            return;
+        }
+        if (com.aura.lamplight.folio.warlock.Communion.active(player)) {
             return;
         }
         if (!player.isAlive() || player.isRemoved() || Frozen.is(player)
@@ -254,6 +260,9 @@ public final class FolioCastHandler {
                 return;
             }
             CastGestures.play(player, multi.spell, multi.castsUsed);
+            if (multi.castsUsed == 0) {
+                Devotion.cast(player, multiSpell);
+            }
             multi.castsUsed++;
             if (multi.castsUsed >= multi.total) {
                 MULTICAST.remove(uuid);
@@ -270,7 +279,7 @@ public final class FolioCastHandler {
             return;
         }
 
-        int total = Math.max(0, spell.castTime());
+        int total = (int) Math.round(Math.max(0, spell.castTime()) * castTimeScale(player));
         if (total <= 0) {
             complete(player, spell, source, now, manaPaid);
             return;
@@ -360,6 +369,7 @@ public final class FolioCastHandler {
             return;
         }
         CastGestures.play(player, spell);
+        Devotion.cast(player, spell);
 
         if (followUp(player.getUUID(), spell.id()) == null) {
             if (cooldownOverride < 0) {
@@ -458,6 +468,14 @@ public final class FolioCastHandler {
         return FolioHooks.spell().cooldownScale(player) * Corruption.cooldownScale(player);
     }
 
+    private static double castTimeScale(final ServerPlayer player) {
+        return 1.0D - Warlocks.node(player, DevotionTree.CAST_SPEED) * DevotionTree.CAST_SPEED_PER_RANK;
+    }
+
+    private static int hastened(final ServerPlayer player, final ChargeSpell spell, final int held) {
+        return spell instanceof ChanneledSpell ? held : (int) Math.floor(held / castTimeScale(player) + 1.0E-6D);
+    }
+
     private static void startLockout(final ServerPlayer player, final Spell spell, final long now) {
         long end = now + FIZZLE_LOCKOUT_TICKS;
         Map<Identifier, Cooldown> cooldowns = COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>());
@@ -552,6 +570,9 @@ public final class FolioCastHandler {
         }
 
         int holdTicks = Math.max(1, spell.maxHoldTicks(spellLevel));
+        if (!(spell instanceof ChanneledSpell)) {
+            holdTicks = Math.max(1, (int) Math.ceil(holdTicks * castTimeScale(player)));
+        }
         sendCastingState(player, spell, holdTicks, holdTicks, false);
         CastAnimations.begin(player, spell);
         return true;
@@ -566,7 +587,8 @@ public final class FolioCastHandler {
             return;
         }
 
-        int held = (int) Math.min(Integer.MAX_VALUE, player.level().getGameTime() - holding.startTick);
+        int held = hastened(player, holding.spell,
+            (int) Math.min(Integer.MAX_VALUE, player.level().getGameTime() - holding.startTick));
         if (!holding.spell.chargeTick(player.level(), player, holding.source, holding.origin, held)) {
             cancelHold(player, false);
             return;
@@ -589,7 +611,7 @@ public final class FolioCastHandler {
         clearSlow(player);
 
         long now = player.level().getGameTime();
-        int held = (int) Math.min(Integer.MAX_VALUE, now - holding.startTick);
+        int held = hastened(player, holding.spell, (int) Math.min(Integer.MAX_VALUE, now - holding.startTick));
         boolean fizzled = guarded(player,
             () -> holding.spell.chargeRelease(player.level(), player, holding.source, holding.origin, held));
 
@@ -602,6 +624,9 @@ public final class FolioCastHandler {
             }
         }
         sendCastingState(player, null, 0, 0, false);
+        if (!fizzled) {
+            Devotion.cast(player, holding.spell);
+        }
         if (fizzled) {
             CastAnimations.end(player);
         } else {
@@ -679,6 +704,21 @@ public final class FolioCastHandler {
         return source.getEntity() != null || source.getDirectEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION);
     }
 
+    public static void abortCasting(final ServerPlayer player) {
+        cancelHold(player, false);
+        cancel(player, false);
+        Map<Identifier, FollowUp> open = FOLLOW_UPS.get(player.getUUID());
+        if (open != null) {
+            for (FollowUp follow : new ArrayList<>(open.values())) {
+                endFollowUp(player, follow);
+            }
+        }
+        MultiCasting multi = MULTICAST.remove(player.getUUID());
+        if (multi != null) {
+            startCooldown(player, multi.spell, multi.level, player.level().getGameTime());
+        }
+    }
+
     public static boolean isCasting(final ServerPlayer player) {
         return CASTING.containsKey(player.getUUID()) || HOLDING.containsKey(player.getUUID());
     }
@@ -696,7 +736,8 @@ public final class FolioCastHandler {
     public static @Nullable CastView castView(final ServerPlayer player) {
         Holding holding = HOLDING.get(player.getUUID());
         if (holding != null) {
-            int held = (int) Math.min(Integer.MAX_VALUE, player.level().getGameTime() - holding.startTick);
+            int held = hastened(player, holding.spell,
+                (int) Math.min(Integer.MAX_VALUE, player.level().getGameTime() - holding.startTick));
             return new CastView(holding.spell, holding.spell.chargeProgress(player, held, holding.level));
         }
         Casting casting = CASTING.get(player.getUUID());

@@ -65,6 +65,15 @@ public class ScrollItem extends Item {
             return InteractionResult.PASS;
         }
 
+        com.aura.lamplight.folio.spell.SpellSchool pact = com.aura.lamplight.folio.warlock.Warlocks.pact(player);
+        if (pact != null && pact != spell.school()) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendSystemMessage(Component.translatable("message.lamplight.pact.refuses",
+                    com.aura.lamplight.folio.warlock.God.name(pact)).withStyle(ChatFormatting.RED), true);
+            }
+            return InteractionResult.FAIL;
+        }
+
         if (spell.type() == SpellType.MULTICAST) {
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.sendSystemMessage(Component.translatable(
@@ -90,6 +99,9 @@ public class ScrollItem extends Item {
             }
             if (player instanceof ServerPlayer gesturer) {
                 com.aura.lamplight.folio.server.CastGestures.play(gesturer, spell);
+            }
+            if (player instanceof ServerPlayer caster) {
+                com.aura.lamplight.folio.warlock.Devotion.cast(caster, spell);
             }
             stack.consume(1, player);
         }

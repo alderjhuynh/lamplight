@@ -49,6 +49,7 @@ public class FolioClient implements ClientModInitializer {
 		com.aura.lamplight.folio.client.fx.EntityFxClient.init();
 		com.aura.lamplight.folio.client.fx.TargetLockClient.init();
 		SpellAimClient.init();
+		com.aura.lamplight.folio.client.warlock.WarlockClient.initialize();
 
 		ClientPlayNetworking.registerGlobalReceiver(DragonbladeStatePayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> DragonbladeVignette.setActive(payload.active(), payload.range()));

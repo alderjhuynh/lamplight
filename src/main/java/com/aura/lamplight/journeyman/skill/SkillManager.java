@@ -1,5 +1,7 @@
 package com.aura.lamplight.journeyman.skill;
 
+import com.aura.lamplight.folio.warlock.Pacts;
+import com.aura.lamplight.folio.warlock.Warlocks;
 import com.aura.lamplight.journeyman.Journeyman;
 import com.aura.lamplight.journeyman.JourneymanConfig;
 import com.aura.lamplight.journeyman.gear.GearLoad;
@@ -312,6 +314,9 @@ public final class SkillManager {
 	public static AbilityTree.Check unlock(final ServerPlayer player, final String nodeId) {
 		AbilityTree tree = AbilityTree.get();
 		SkillNodes nodes = Skills.nodes(player);
+		if (Warlocks.isWarlock(player) && Pacts.isSorceryNode(nodeId)) {
+			return AbilityTree.Check.WARLOCK;
+		}
 		AbilityTree.Check check = tree.check(nodes.ids(), nodeId, Skills.abilityPointsAvailable(player), Skills.level(player));
 		if (check == AbilityTree.Check.OK) {
 			player.setAttached(SkillAttachments.NODES, nodes.with(nodeId));

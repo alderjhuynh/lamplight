@@ -2,6 +2,7 @@ package com.aura.lamplight.folio.effect;
 
 import com.aura.lamplight.folio.spell.Spell;
 import com.aura.lamplight.folio.spell.SpellSchool;
+import com.aura.lamplight.folio.warlock.Passives;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,10 +13,11 @@ public final class SwirlReset {
 
     public static boolean tryConsume(final ServerPlayer player, final Spell spell) {
         if (spell.school() != SpellSchool.WIND
-            || SchoolEffects.stacks(player, SchoolStatus.SWIRL) < StackRules.MAX_STACKS) {
+            || SchoolEffects.stacks(player, SchoolStatus.SWIRL) < Passives.swirlNeeded(player, StackRules.MAX_STACKS)) {
             return false;
         }
         player.removeEffect(FolioEffects.SWIRL);
+        Passives.swirlReset(player);
         player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.5D), player.getZ(),
             20, 0.5D, 0.5D, 0.5D, 0.08D);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),

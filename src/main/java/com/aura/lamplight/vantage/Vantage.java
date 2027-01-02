@@ -17,6 +17,7 @@ public class Vantage implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		BandedSpreadPlacement.register();
 		SpawnWaystonePlacer.init();
 	}
 

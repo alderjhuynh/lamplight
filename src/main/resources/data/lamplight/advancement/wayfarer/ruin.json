@@ -13,7 +13,7 @@
   },
   "parent": "lamplight:wayfarer/root",
   "criteria": {
-    "ruin": {
+    "small": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -28,6 +28,113 @@
           }
         ]
       }
+    },
+    "medium_temperate": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_medium_temperate"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "medium_snowy": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_medium_snowy"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "medium_desert": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_medium_desert"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "medium_badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_medium_badlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "medium_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_medium_jungle"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "medium_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_medium_savanna"
+              }
+            }
+          }
+        ]
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "small",
+      "medium_temperate",
+      "medium_snowy",
+      "medium_desert",
+      "medium_badlands",
+      "medium_jungle",
+      "medium_savanna"
+    ]
+  ]
 }

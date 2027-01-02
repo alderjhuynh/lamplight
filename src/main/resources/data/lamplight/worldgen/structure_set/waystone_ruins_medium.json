@@ -1,0 +1,39 @@
+{
+  "placement": {
+    "type": "lamplight:banded_spread",
+    "min_band": 3,
+    "spacing": 44,
+    "separation": 18,
+    "salt": 1284557031,
+    "exclusion_zone": {
+      "other_set": "lamplight:waystone_ruins",
+      "chunk_count": 8
+    }
+  },
+  "structures": [
+    {
+      "structure": "lamplight:waystone_ruin_medium_temperate",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_medium_snowy",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_medium_desert",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_medium_badlands",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_medium_jungle",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_medium_savanna",
+      "weight": 1
+    }
+  ]
+}

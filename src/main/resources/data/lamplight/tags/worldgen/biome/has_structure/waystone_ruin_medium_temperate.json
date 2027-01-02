@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#lamplight:has_structure/ruins_temperate",
+    "#lamplight:is_swamp",
+    "#lamplight:is_cliff",
+    "#lamplight:reference/swamp",
+    "#lamplight:reference/windswept",
+    "#minecraft:is_hill"
+  ]
+}

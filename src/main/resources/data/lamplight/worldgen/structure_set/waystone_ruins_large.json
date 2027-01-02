@@ -1,0 +1,27 @@
+{
+  "placement": {
+    "type": "lamplight:banded_spread",
+    "min_band": 4,
+    "spacing": 72,
+    "separation": 28,
+    "salt": 905512347,
+    "exclusion_zone": {
+      "other_set": "lamplight:waystone_ruins_medium",
+      "chunk_count": 10
+    }
+  },
+  "structures": [
+    {
+      "structure": "lamplight:waystone_ruin_large_temperate_abbey",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_large_temperate_beacon_keep",
+      "weight": 1
+    },
+    {
+      "structure": "lamplight:waystone_ruin_large_temperate_heart_oak",
+      "weight": 1
+    }
+  ]
+}

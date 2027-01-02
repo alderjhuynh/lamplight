@@ -124,6 +124,54 @@
           }
         ]
       }
+    },
+    "large_temperate_abbey": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_large_temperate_abbey"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "large_temperate_beacon_keep": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_large_temperate_beacon_keep"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "large_temperate_heart_oak": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "lamplight:waystone_ruin_large_temperate_heart_oak"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -134,7 +182,10 @@
       "medium_desert",
       "medium_badlands",
       "medium_jungle",
-      "medium_savanna"
+      "medium_savanna",
+      "large_temperate_abbey",
+      "large_temperate_beacon_keep",
+      "large_temperate_heart_oak"
     ]
   ]
 }
